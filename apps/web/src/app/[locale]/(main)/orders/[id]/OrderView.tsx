@@ -12,6 +12,7 @@ import {
 } from "@/components/InvoiceFields";
 import { codeOf, commonErrorKey } from "@/lib/account";
 import { ComplaintForm } from "./ComplaintForm";
+import { RatingForm } from "./RatingForm";
 import { ReturnForm } from "./ReturnForm";
 import { useLocale, useT } from "@/lib/locale";
 import { fragmentValue, shopApi, useCart } from "@/lib/shop";
@@ -325,6 +326,7 @@ export function OrderView({ id }: { id: string }) {
         </div>
       ) : null}
 
+      <RatingForm order={order} orderKey={key} onChange={setOrder} />
       <ReturnForm order={order} orderKey={key} onChange={setOrder} />
       <ComplaintForm order={order} orderKey={key} onChange={setOrder} />
 

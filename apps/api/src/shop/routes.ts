@@ -7,6 +7,7 @@ import {
   IdParams,
   ComplaintRequest,
   InvoiceRequest,
+  RatingRequest,
   ReturnRequest,
   MAX_LINE_QTY,
   OrderDetail,
@@ -38,6 +39,7 @@ import { documentFileName, renderDocumentPdf } from "../documents/pdf";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
 import { changeOrderStatus, StatusChangeError } from "./lifecycle";
 import { ComplaintError, fileCustomerComplaint } from "../complaints/service";
+import { rateOrder, RatingError } from "../ratings/service";
 import { requestReturn, ReturnError } from "../returns/service";
 import { InvoiceNotPossible, NumberRangeExhausted } from "../documents/issue";
 import {
@@ -403,6 +405,30 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         deps.kick?.();
         const [fresh] = await db.select().from(orders).where(eq(orders.id, order.id));
         return orderDetail(db, fresh ?? order);
+      },
+    );
+
+    app.post(
+      "/orders/:id/rating",
+      {
+        config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+        schema: {
+          params: IdParams,
+          body: RatingRequest,
+          response: { 200: OrderDetail, 404: ApiError, 409: ApiError },
+        },
+      },
+      async (request, reply) => {
+        const order = await accessibleOrder(request, request.params.id);
+        if (!order) return reply.code(404).send(notFound);
+        try {
+          await rateOrder(db, order, request.body, deps.kick);
+        } catch (error) {
+          if (error instanceof RatingError)
+            return reply.code(409).send({ error: "rating_not_possible", message: error.message });
+          throw error;
+        }
+        return orderDetail(db, order);
       },
     );
 

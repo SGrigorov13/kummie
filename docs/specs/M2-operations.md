@@ -105,7 +105,8 @@ adapters replace them without changing the flow.
     margin per product and order, export for the ERP.
 19. **Order ratings:** the customer rates a delivered order — with an account or as a guest through the link to the order (D-066); staff see low ratings at once to make
     it right. Compensation never depends on the rating; no bought or filtered ratings; public
-    display only with a note on how they are checked; never on Teen routes.
+    display only with a note on how they are checked; never on Teen routes. *(done, D-072,
+    migration 0013: Admin → Оценки)*
 20. **Real adapters** for Speedy, Econt, BoxNow and the supplier once the contracts exist.
 21. **Numbering ranges and invoices after the sale (D-067)** *(done, migration 0008)*: a range per
     document series set by the accountant and locked after the first document; "Поискай фактура"

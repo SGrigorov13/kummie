@@ -17,6 +17,7 @@ import {
 import { CategoryList, GroupList } from "./catalogue";
 import { ApiRequestError, type FetchLike } from "./client";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
+import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
 import {
   BatchDetail,
@@ -118,6 +119,9 @@ export function createAdminClient({
     getOrder: (id: string) => call("GET", `/admin-api/orders/${id}`, AdminOrder),
     changeOrderStatus: (id: string, change: OrderStatusChange) =>
       call("POST", `/admin-api/orders/${id}/status`, AdminOrder, change),
+    ratings: (low = false) => call("GET", `/admin-api/ratings${low ? "?low=1" : ""}`, RatingList),
+    ratingHandled: (id: string, input: RatingHandledInput) =>
+      call("POST", `/admin-api/ratings/${id}/handled`, RatingList, input),
     complaints: (status?: "open" | "all") =>
       call("GET", `/admin-api/complaints${status === "all" ? "?status=all" : ""}`, ComplaintList),
     addComplaint: (input: StaffComplaintInput) => call("POST", "/admin-api/complaints", ComplaintList, input),

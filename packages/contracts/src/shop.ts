@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { OrderComplaint } from "./complaints";
+import { OrderRating } from "./ratings";
 import { OrderReturn, WithdrawalInfo } from "./returns";
 import { ParcelTracking } from "./operations";
 import { AddressInput, ShippingCountry } from "./account";
@@ -194,6 +195,9 @@ export const OrderDetail = z.object({
   /** "Откажи се" is offered: 14 days after delivery, with what can still go back (D-070). */
   withdrawal: WithdrawalInfo.nullable(),
   returns: z.array(OrderReturn),
+  /** The rating can be given or changed (until 30 days after delivery, D-072). */
+  canRate: z.boolean(),
+  rating: OrderRating.nullable(),
 });
 export type OrderDetail = z.infer<typeof OrderDetail>;
 
