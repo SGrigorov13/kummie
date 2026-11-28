@@ -81,11 +81,12 @@ describe("free delivery when goods are worth more than €79.99 (D-026)", () => 
     expect(shippingCents(12000)).toBe(0);
   });
 
-  it("applies the threshold to the goods in the cart, not to the total after a discount", () => {
+  it("applies the threshold to the goods after the Kummies discount (D-075)", () => {
     expect(quoteCart([{ priceCents: 7999, qty: 1 }], "BG", 0, NOV_2026).shippingCents).toBe(490);
-    const discounted = quoteCart([{ priceCents: 8000, qty: 1 }], "BG", 1000, NOV_2026);
-    expect(discounted.shippingCents).toBe(0);
-    expect(discounted.totalCents).toBe(7000);
+    const discounted = quoteCart([{ priceCents: 8500, qty: 1 }], "BG", 1000, NOV_2026);
+    expect(discounted.shippingCents).toBe(490);
+    expect(discounted.totalCents).toBe(7990);
+    expect(quoteCart([{ priceCents: 9000, qty: 1 }], "BG", 1000, NOV_2026).shippingCents).toBe(0);
   });
 
   it("ships nothing for an empty cart", () => {
@@ -102,11 +103,11 @@ describe("store credit", () => {
     expect(quote.vatCents).toBe(vatIncludedCents(2990, 0.2));
   });
 
-  it("never exceeds goods plus delivery", () => {
+  it("covers the goods at most, never the delivery (D-075)", () => {
     const quote = quoteCart([{ priceCents: 500, qty: 1 }], "BG", 5000, NOV_2026);
-    expect(quote.creditCents).toBe(500 + 490);
-    expect(quote.totalCents).toBe(0);
-    expect(quote.vatCents).toBe(0);
+    expect(quote.creditCents).toBe(500);
+    expect(quote.shippingCents).toBe(490);
+    expect(quote.totalCents).toBe(490);
   });
 
   it("ignores negative credit", () => {

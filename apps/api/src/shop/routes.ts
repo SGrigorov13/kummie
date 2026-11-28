@@ -31,7 +31,15 @@ import {
   variants,
   salesDocuments,
 } from "../db/schema";
-import { customerCanCancel, formatDeliveryWindow } from "@kummie/core";
+import {
+  customerCanCancel,
+  formatDeliveryWindow,
+  KUMMIES_REDEEM_CENTS,
+  KUMMIES_REDEEM_COST,
+  maxKummiesBlocks,
+  splitCents,
+} from "@kummie/core";
+import { kummiesState } from "../kummies/service";
 import { t } from "@kummie/i18n";
 import { cartView, priceCart, pricedLines, resolveCart } from "./cart-store";
 import { supplierAvailable } from "../catalogue/availability";
@@ -84,10 +92,19 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
   return async (app) => {
     // ---- Cart ----
 
-    app.get("/cart", { schema: { response: { 200: Cart } } }, async (request, reply) => {
-      const { cart, customerId } = await resolveCart(db, request, reply, { create: false, cookieSecure });
-      return cartView(db, cart, !!customerId);
-    });
+    app.get(
+      "/cart",
+      {
+        schema: {
+          querystring: z.object({ kummies: z.coerce.number().int().min(0).max(10_000).optional() }),
+          response: { 200: Cart },
+        },
+      },
+      async (request, reply) => {
+        const { cart, customerId } = await resolveCart(db, request, reply, { create: false, cookieSecure });
+        return cartView(db, cart, !!customerId, customerId ?? null, request.query.kummies ?? 0);
+      },
+    );
 
     app.put(
       "/cart/lines",
@@ -140,7 +157,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           await db.insert(cartLines).values({ cartId: cart.id, variantId, qty: next });
         }
         await db.update(carts).set({ updatedAt: new Date() }).where(eq(carts.id, cart.id));
-        return cartView(db, cart, !!customerId);
+        return cartView(db, cart, !!customerId, customerId ?? null);
       },
     );
 
@@ -155,7 +172,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           .set({ country: request.body.country, updatedAt: new Date() })
           .where(eq(carts.id, cart.id))
           .returning();
-        return cartView(db, updated ?? cart, !!customerId);
+        return cartView(db, updated ?? cart, !!customerId, customerId ?? null);
       },
     );
 
@@ -199,9 +216,33 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         const email = customer?.email ?? input.email;
         if (!email) return reply.code(400).send({ error: "email_required", message: "Enter your e-mail" });
 
-        const { quote, vatCountry } = await priceCart(db, lines, country, !!customer);
-        const shares = vatShares(
+        // Kummies (D-075): whole blocks of 100, only for accounts, up to the balance and the goods.
+        let blocks = 0;
+        if (input.kummiesBlocks > 0) {
+          const goods = lines.reduce((s, l) => s + l.lineTotalCents, 0);
+          const balance = customer ? (await kummiesState(db, customer.id)).balance : 0;
+          if (!customer || input.kummiesBlocks > maxKummiesBlocks(balance, goods)) {
+            return reply
+              .code(409)
+              .send({ error: "kummies_not_available", message: "These Kummies cannot be used now" });
+          }
+          blocks = input.kummiesBlocks;
+        }
+        const { quote, vatCountry } = await priceCart(
+          db,
+          lines,
+          country,
+          !!customer,
+          new Date(),
+          blocks * KUMMIES_REDEEM_CENTS,
+        );
+        // The discount is spread over the lines by value, so VAT, documents and refunds stay exact.
+        const discounts = splitCents(
+          quote.kummiesDiscountCents,
           lines.map((l) => l.lineTotalCents),
+        );
+        const shares = vatShares(
+          lines.map((l, i) => l.lineTotalCents - (discounts[i] ?? 0)),
           quote.shippingCents,
           quote.vatCents,
         );
@@ -229,6 +270,8 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
               vatCents: quote.vatCents,
               shippingVatCents: shares.shipping,
               kummies: quote.kummies,
+              kummiesSpent: blocks * KUMMIES_REDEEM_COST,
+              kummiesDiscountCents: quote.kummiesDiscountCents,
               termsVersion: TERMS_VERSION,
             })
             .returning();
@@ -246,6 +289,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
               qty: l.qty,
               lineTotalCents: l.lineTotalCents,
               vatCents: shares.lines[position] ?? 0,
+              discountCents: discounts[position] ?? 0,
               // The calculated window is frozen with the order (D-071); otherwise the product's text.
               dispatchEstimate: l.deliveryWindow
                 ? {

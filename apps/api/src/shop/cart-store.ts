@@ -2,13 +2,16 @@ import type { Cart, CartLine } from "@kummie/contracts";
 import {
   businessDay,
   FREE_SHIPPING_FROM_CENTS,
+  KUMMIES_REDEEM_CENTS,
   latestWindow,
+  maxKummiesBlocks,
   quoteCart,
   vatCountryFor,
   type Country,
 } from "@kummie/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { deliveryWindows } from "../catalogue/delivery";
+import { kummiesState } from "../kummies/service";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { customerFromRequest } from "../accounts/context";
 import { randomToken, sha256 } from "../auth/crypto";
@@ -170,6 +173,7 @@ export async function priceCart(
   country: "BG" | "RO" | "GR",
   signedIn: boolean,
   now = new Date(),
+  kummiesDiscountCents = 0,
 ) {
   const company = await loadCompanySettings(db);
   const shippingFeeCents = company.deliveryFeesCents[country];
@@ -177,7 +181,7 @@ export async function priceCart(
   const quote = quoteCart(
     lines.filter((l) => l.available).map((l) => ({ priceCents: l.priceCents, qty: l.qty })),
     country,
-    0,
+    kummiesDiscountCents,
     now,
     { shippingFeeCents, vatCountry },
   );
@@ -193,21 +197,34 @@ export async function priceCart(
       kummiesBaseCents: quote.kummiesBaseCents,
       shippingFeeCents,
       freeShippingFromCents: FREE_SHIPPING_FROM_CENTS,
+      kummiesDiscountCents: quote.creditCents,
     },
     vatCountry,
   };
 }
 
-export async function cartView(db: Database, cart: CartRow | null, signedIn: boolean): Promise<Cart> {
+export async function cartView(
+  db: Database,
+  cart: CartRow | null,
+  signedIn: boolean,
+  customerId: string | null = null,
+  wantedBlocks = 0,
+): Promise<Cart> {
   const country = cart?.country ?? "BG";
   const lines = cart ? await pricedLines(db, cart.id, country) : [];
-  const { quote } = await priceCart(db, lines, country, signedIn);
+  const goods = lines.filter((l) => l.available).reduce((s, l) => s + l.lineTotalCents, 0);
+  // Kummies: accounts only; whole blocks of 100, up to the balance and the goods (D-075).
+  const balance = customerId ? (await kummiesState(db, customerId)).balance : 0;
+  const maxBlocks = maxKummiesBlocks(balance, goods);
+  const blocks = Math.min(Math.max(0, Math.floor(wantedBlocks)), maxBlocks);
+  const { quote } = await priceCart(db, lines, country, signedIn, new Date(), blocks * KUMMIES_REDEEM_CENTS);
   return {
     lines: lines.map(({ productId: _p, sourcing: _s, ...line }) => line),
     country,
     count: lines.reduce((sum, l) => sum + l.qty, 0),
     quote,
     deliveryWindow: latestWindow(lines.filter((l) => l.available).map((l) => l.deliveryWindow)),
+    kummies: customerId ? { balance, maxBlocks, blocks } : null,
   };
 }
 

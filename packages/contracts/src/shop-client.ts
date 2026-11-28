@@ -59,7 +59,9 @@ export function createShopClient({
   const keyHeader = (key?: string | null): Record<string, string> => (key ? { "x-order-key": key } : {});
 
   return {
-    cart: () => call("GET", "/cart", Cart),
+    /** `kummiesBlocks`: preview the totals with that many blocks of 100 Kummies (D-075). */
+    cart: (kummiesBlocks = 0) =>
+      call("GET", kummiesBlocks > 0 ? `/cart?kummies=${kummiesBlocks}` : "/cart", Cart),
     setLine: (update: CartLineUpdate) => call("PUT", "/cart/lines", Cart, update),
     setCountry: (country: "BG" | "RO" | "GR") => call("PUT", "/cart/country", Cart, { country }),
     checkout: (input: CheckoutRequest) => call("POST", "/checkout", CheckoutResponse, input),

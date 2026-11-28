@@ -43,19 +43,23 @@ export function shortfalls(lines: readonly ShortLine[], damagedQty: number): Sho
 }
 
 /**
- * Money for `qty` units of an order line: the unit price incl. VAT and the matching share of the
- * line's VAT (the whole line's VAT when every unit goes back, so nothing is lost to rounding).
+ * Money for `qty` units of an order line: what was paid for them (the unit price minus their share
+ * of the Kummies discount, D-075), the matching VAT, and the discount share itself — so the spent
+ * Kummies can be given back. The whole line's amounts when every unit goes back (no rounding loss).
  */
 export function refundOfUnits(
-  line: { qty: number; unitPriceCents: number; vatCents: number },
+  line: { qty: number; unitPriceCents: number; vatCents: number; discountCents?: number },
   qty: number,
-): { totalCents: number; vatCents: number } {
+): { totalCents: number; vatCents: number; discountCents: number } {
   if (!Number.isInteger(qty) || qty < 1 || qty > line.qty)
     throw new Error(`Cannot refund ${qty} of ${line.qty}`);
-  if (qty === line.qty) return { totalCents: line.unitPriceCents * qty, vatCents: line.vatCents };
+  const discount = line.discountCents ?? 0;
+  const paid = line.unitPriceCents * line.qty - discount;
+  if (qty === line.qty) return { totalCents: paid, vatCents: line.vatCents, discountCents: discount };
   return {
-    totalCents: line.unitPriceCents * qty,
+    totalCents: Math.round((paid * qty) / line.qty),
     vatCents: Math.round((line.vatCents * qty) / line.qty),
+    discountCents: Math.round((discount * qty) / line.qty),
   };
 }
 

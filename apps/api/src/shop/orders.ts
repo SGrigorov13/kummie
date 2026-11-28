@@ -30,6 +30,7 @@ import { canComplain, orderComplaints } from "../complaints/service";
 import { canRate, orderRating } from "../ratings/service";
 import { orderReturns, withdrawalInfo } from "../returns/view";
 import { issueLateInvoice, issueSaleDocuments } from "../documents/issue";
+import { spendForOrder } from "../kummies/service";
 import { orderNumber, type OrderRow, type Tx } from "./basics";
 import { clearBought } from "./cart-store";
 
@@ -201,6 +202,8 @@ export async function processPaymentEvent(
       company,
     );
     const lines = await tx.select().from(orderLines).where(eq(orderLines.orderId, locked.id));
+    // The Kummies used on the order are taken on payment, soonest-expiring first (D-031, D-075).
+    if (locked.customerId) await spendForOrder(tx, locked.customerId, locked.id, locked.kummiesSpent);
     if (locked.customerId && locked.kummies > 0) {
       const earnedOn = businessDay(new Date());
       await tx
@@ -381,6 +384,8 @@ export async function orderDetail(db: Database, order: OrderRow): Promise<OrderD
     vatRate: order.vatRateBp / 10_000,
     vatCents: order.vatCents,
     kummies: order.customerId ? order.kummies : 0,
+    kummiesSpent: order.kummiesSpent,
+    kummiesDiscountCents: order.kummiesDiscountCents,
     events: events
       .filter((e) => e.toStatus !== null)
       .map((e) => ({ status: e.toStatus as OrderRow["status"], at: e.at.toISOString() })),

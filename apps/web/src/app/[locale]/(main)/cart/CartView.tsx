@@ -30,6 +30,12 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
           <dt>{t("subtotal")}</dt>
           <dd>{formatMoney(q.goodsCents, locale)}</dd>
         </div>
+        {q.kummiesDiscountCents > 0 ? (
+          <div>
+            <dt>{t("kummiesDiscount", { count: (q.kummiesDiscountCents / 500) * 100 })}</dt>
+            <dd>−{formatMoney(q.kummiesDiscountCents, locale)}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>{t("shipping")}</dt>
           <dd>{q.shippingCents === 0 ? t("shippingFree") : formatMoney(q.shippingCents, locale)}</dd>
