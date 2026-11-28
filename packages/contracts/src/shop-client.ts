@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { ApiRequestError, type FetchLike } from "./client";
 import type { ComplaintRequest } from "./complaints";
+import type { RatingRequest } from "./ratings";
 import type { ReturnRequest } from "./returns";
 import {
   Cart,
@@ -86,6 +87,9 @@ export function createShopClient({
     /** "Откажи се" within 14 days of delivery: registered with a return number (D-070). */
     requestReturn: (id: string, request: ReturnRequest, key?: string | null) =>
       call("POST", `/orders/${id}/returns`, OrderDetail, request, keyHeader(key)),
+    /** Rates a delivered order (1–5 stars); changeable for 30 days after delivery (D-072). */
+    rateOrder: (id: string, rating: RatingRequest, key?: string | null) =>
+      call("POST", `/orders/${id}/rating`, OrderDetail, rating, keyHeader(key)),
     fileComplaint: (id: string, request: ComplaintRequest, key?: string | null) =>
       call("POST", `/orders/${id}/complaints`, OrderDetail, request, keyHeader(key)),
   };

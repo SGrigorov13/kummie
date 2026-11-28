@@ -26,6 +26,7 @@ import {
 import { enqueue } from "../jobs/outbox";
 import { loadCompanySettings } from "../admin/settings-routes";
 import { canComplain, orderComplaints } from "../complaints/service";
+import { canRate, orderRating } from "../ratings/service";
 import { orderReturns, withdrawalInfo } from "../returns/view";
 import { issueLateInvoice, issueSaleDocuments } from "../documents/issue";
 import { orderNumber, type OrderRow, type Tx } from "./basics";
@@ -358,6 +359,8 @@ export async function orderDetail(db: Database, order: OrderRow): Promise<OrderD
     complaints: await orderComplaints(db, order.id),
     withdrawal: await withdrawalInfo(db, order, lines),
     returns: await orderReturns(db, order.id),
+    canRate: await canRate(db, order),
+    rating: await orderRating(db, order.id),
     invoiceRequestUntil: invoiceWindow(
       order,
       documents.map((d) => d.kind),

@@ -9,7 +9,7 @@ type LineRow = typeof orderLines.$inferSelect;
 export const OPEN: ("requested" | "received")[] = ["requested", "received"];
 
 /** The day (Sofia) the order reached the customer, from its history. */
-async function deliveredDay(db: Database | Tx, orderId: string): Promise<string | null> {
+export async function deliveredDay(db: Database | Tx, orderId: string): Promise<string | null> {
   const [event] = await db
     .select({ at: orderEvents.at })
     .from(orderEvents)

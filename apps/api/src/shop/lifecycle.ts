@@ -45,6 +45,8 @@ export async function queueStatusEmail(
   const key = `order-status:${order.id}:${to}`;
   const text = [
     t(locale, "email.status.body", { name: order.address.name, number, line, link }),
+    // An invitation only — no reward for rating, and the same for every customer (D-072).
+    ...(to === "delivered" ? ["", t(locale, "email.rateInvite", { link })] : []),
     "",
     t(locale, "email.signoff", { site }),
   ].join("\n");

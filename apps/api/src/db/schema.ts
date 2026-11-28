@@ -1052,6 +1052,32 @@ export const returnLines = pgTable(
   ],
 );
 
+/**
+ * Order ratings (D-064, D-066, D-072): one per delivered order, 1–5 stars and an optional comment,
+ * changeable for 30 days after delivery. Staff mark low ratings as handled with what they did.
+ * Never filtered, never rewarded.
+ */
+export const orderRatings = pgTable(
+  "order_ratings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id),
+    stars: integer("stars").notNull(),
+    comment: text("comment"),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+    handledBy: text("handled_by"),
+    handledNote: text("handled_note"),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("order_ratings_order_unique").on(t.orderId),
+    index("order_ratings_stars_idx").on(t.stars),
+    check("order_ratings_stars", sql`${t.stars} between 1 and 5`),
+  ],
+);
+
 export const parcelStatusEnum = pgEnum("parcel_status", [
   "labelled",
   "handed_over",
