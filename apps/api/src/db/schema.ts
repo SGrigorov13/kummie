@@ -491,6 +491,9 @@ export const orders = pgTable(
     vatCents: integer("vat_cents").notNull(),
     shippingVatCents: integer("shipping_vat_cents").notNull(),
     kummies: integer("kummies").notNull(),
+    /** Kummies the customer used on this order and the discount they gave (D-030, D-075). */
+    kummiesSpent: integer("kummies_spent").notNull().default(0),
+    kummiesDiscountCents: integer("kummies_discount_cents").notNull().default(0),
     termsVersion: text("terms_version").notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     ...timestamps,
@@ -500,7 +503,7 @@ export const orders = pgTable(
     index("orders_status_idx").on(t.status),
     check(
       "orders_total",
-      sql`${t.totalCents} = ${t.goodsCents} + ${t.shippingCents} and ${t.totalCents} > 0`,
+      sql`${t.totalCents} = ${t.goodsCents} + ${t.shippingCents} - ${t.kummiesDiscountCents} and ${t.totalCents} > 0`,
     ),
   ],
 );
@@ -525,6 +528,8 @@ export const orderLines = pgTable(
     vatCents: integer("vat_cents").notNull(),
     dispatchEstimate: jsonb("dispatch_estimate").$type<Localized>().notNull(),
     position: integer("position").notNull(),
+    /** This line's share of the order's Kummies discount (exact cents, D-075). */
+    discountCents: integer("discount_cents").notNull().default(0),
     /** Units refunded instead of shipped (missing or damaged, D-064); they are not packed. */
     refundedQty: integer("refunded_qty").notNull().default(0),
   },
@@ -586,7 +591,14 @@ export const payments = pgTable(
   ],
 );
 
-export const kummiesEntryEnum = pgEnum("kummies_entry", ["earn", "spend", "expire", "revoke", "adjust"]);
+export const kummiesEntryEnum = pgEnum("kummies_entry", [
+  "earn",
+  "spend",
+  "expire",
+  "revoke",
+  "adjust",
+  "restore",
+]);
 
 /**
  * Append-only Kummies ledger (D-027, D-031, D-032). Earn rows carry the validity window; the
@@ -605,11 +617,13 @@ export const kummiesLedger = pgTable(
     amount: integer("amount").notNull(),
     earnedOn: date("earned_on", { mode: "string" }),
     validUntil: date("valid_until", { mode: "string" }),
+    /** Tells apart several rows of one kind for one order (e.g. a restore per refund); "" otherwise. */
+    ref: text("ref").notNull().default(""),
     at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("kummies_ledger_customer_idx").on(t.customerId),
-    uniqueIndex("kummies_ledger_order_kind_unique").on(t.orderId, t.kind),
+    uniqueIndex("kummies_ledger_order_kind_ref_unique").on(t.orderId, t.kind, t.ref),
   ],
 );
 
@@ -838,8 +852,12 @@ export const batches = pgTable(
     orderedAt: timestamp("ordered_at", { withTimezone: true }),
     shippedAt: timestamp("shipped_at", { withTimezone: true }),
     receivedAt: timestamp("received_at", { withTimezone: true }),
-    /** Shipping, duty and handling of the whole batch (landed cost, cents). */
+    /** Other costs of the whole shipment: handling, bank fees… (landed cost, cents, D-074). */
     extraCostCents: integer("extra_cost_cents").notNull().default(0),
+    /** Transport from the supplier to the hub, from the carrier's invoice (cents, D-074). */
+    transportCents: integer("transport_cents").notNull().default(0),
+    /** Customs duties and import VAT not reclaimed (non-EU suppliers; 0 inside the EU). */
+    dutyCents: integer("duty_cents").notNull().default(0),
     ...timestamps,
   },
   (t) => [

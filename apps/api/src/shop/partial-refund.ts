@@ -1,8 +1,9 @@
-import { kummiesAfterRefund, refundOfUnits } from "@kummie/core";
+import { kummiesAfterRefund, kummiesForCents, refundOfUnits } from "@kummie/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { RefundInput } from "../adapters/payment";
 import { kummiesLedger, orderLines, orders, payments, refunds } from "../db/schema";
 import { issuePartialRefundDocuments } from "../documents/issue";
+import { restoreForOrder } from "../kummies/service";
 import type { OrderRow, Tx } from "./basics";
 import { queueStatusEmail } from "./lifecycle";
 import { transition, type ShopDeps } from "./orders";
@@ -129,12 +130,13 @@ export async function refundUnits(
       .set({ status: whole ? "refunded" : "partially_refunded", updatedAt: new Date() })
       .where(eq(payments.id, payment.id));
 
-    // Kummies re-counted without the refunded goods (D-032): one "revoke" row per order, updated.
-    const refundedGoods = lines.reduce(
-      (sum, l) => sum + l.unitPriceCents * (l.refundedQty + (wanted.get(l.id) ?? 0)),
-      0,
-    );
-    const kummies = kummiesAfterRefund(locked.goodsCents, refundedGoods);
+    // Kummies re-counted on what was paid for the goods that stay (D-027, D-032): one "revoke" row
+    // per order, updated.
+    const refundedGoods = lines.reduce((sum, l) => {
+      const units = l.refundedQty + (wanted.get(l.id) ?? 0);
+      return sum + (units > 0 ? refundOfUnits(l, units).totalCents : 0);
+    }, 0);
+    const kummies = kummiesAfterRefund(locked.goodsCents - locked.kummiesDiscountCents, refundedGoods);
     if (locked.customerId) {
       const [earned] = await tx
         .select({ amount: kummiesLedger.amount })
@@ -146,18 +148,23 @@ export async function refundUnits(
           .insert(kummiesLedger)
           .values({ customerId: locked.customerId, orderId: order.id, kind: "revoke", amount: -revoke })
           .onConflictDoUpdate({
-            target: [kummiesLedger.orderId, kummiesLedger.kind],
+            target: [kummiesLedger.orderId, kummiesLedger.kind, kummiesLedger.ref],
             set: { amount: -revoke, at: new Date() },
           });
       }
     }
     await tx.update(orders).set({ kummies, updatedAt: new Date() }).where(eq(orders.id, order.id));
+    // The Kummies used on the refunded units come back with their expiry (D-075).
+    if (locked.customerId) {
+      const discount = parts.reduce((sum, p) => sum + p.discountCents, 0);
+      await restoreForOrder(tx, locked.customerId, order.id, kummiesForCents(discount), refund.id);
+    }
 
     const docLines = [
       ...parts.map((p) => ({
-        name: `${p.line.title} (${p.line.version})`,
+        name: `${p.line.title} (${p.line.version})${p.discountCents > 0 ? " — след отстъпка Kummies" : ""}`,
         qty: p.qty,
-        unitPriceCents: p.line.unitPriceCents,
+        unitPriceCents: Math.round(p.totalCents / p.qty),
         totalCents: -p.totalCents,
         vatCents: -p.vatCents,
       })),

@@ -113,7 +113,16 @@ export const BatchItem = z.object({
 });
 export type BatchItem = z.infer<typeof BatchItem>;
 
+/** What the shipment cost besides the goods, entered when it arrives (D-074). */
+export const BatchCosts = z.object({
+  transportCents: z.number().int().min(0),
+  dutyCents: z.number().int().min(0),
+  otherCents: z.number().int().min(0),
+});
+export type BatchCosts = z.infer<typeof BatchCosts>;
+
 export const BatchDetail = BatchSummary.extend({
+  costs: BatchCosts,
   items: z.array(BatchItem),
   orderNumbers: z.array(z.string()),
 });
@@ -257,3 +266,43 @@ export const OperationsRun = z.object({
   waitingWithoutOffer: z.array(z.string()),
 });
 export type OperationsRun = z.infer<typeof OperationsRun>;
+
+// ---------- Landed cost and margin report (D-074) ----------
+
+export const MarginRow = z.object({
+  orderNumber: z.string(),
+  paidOn: z.iso.date(),
+  sku: z.string(),
+  title: z.string(),
+  version: z.string(),
+  units: z.number().int(),
+  revenueCents: z.number().int(),
+  /** Null while the goods are not ordered from a supplier yet. */
+  costCents: z.number().int().nullable(),
+  marginCents: z.number().int().nullable(),
+  supplier: z.string().nullable(),
+  poReference: z.string().nullable(),
+});
+export type MarginRow = z.infer<typeof MarginRow>;
+
+const MarginTotals = z.object({
+  revenueCents: z.number().int(),
+  costCents: z.number().int(),
+  marginCents: z.number().int(),
+  marginPercent: z.number().nullable(),
+});
+
+export const MarginReport = z.object({
+  year: z.number().int(),
+  month: z.number().int(),
+  /** Goods only, without VAT; lines without a known cost are left out of these sums. */
+  totals: MarginTotals.extend({
+    /** Delivery paid by customers, without VAT (courier costs are not known yet). */
+    shippingRevenueCents: z.number().int(),
+    linesWithoutCost: z.number().int(),
+  }),
+  byOrder: z.array(MarginTotals.extend({ orderNumber: z.string(), paidOn: z.iso.date() })),
+  byProduct: z.array(MarginTotals.extend({ sku: z.string(), title: z.string(), units: z.number().int() })),
+  rows: z.array(MarginRow),
+});
+export type MarginReport = z.infer<typeof MarginReport>;

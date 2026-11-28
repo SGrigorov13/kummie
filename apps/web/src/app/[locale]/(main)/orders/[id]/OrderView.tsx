@@ -235,6 +235,12 @@ export function OrderView({ id }: { id: string }) {
           <dt>{t("subtotal")}</dt>
           <dd>{formatMoney(order.goodsCents, locale)}</dd>
         </div>
+        {order.kummiesDiscountCents > 0 ? (
+          <div>
+            <dt>{t("kummiesDiscount", { count: order.kummiesSpent })}</dt>
+            <dd>−{formatMoney(order.kummiesDiscountCents, locale)}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>{t("shipping")}</dt>
           <dd>{order.shippingCents === 0 ? t("shippingFree") : formatMoney(order.shippingCents, locale)}</dd>

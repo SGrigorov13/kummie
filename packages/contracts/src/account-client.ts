@@ -8,6 +8,7 @@ import {
   type AddressInput,
   type ProfileUpdate,
   type SignUpRequest,
+  KummiesAccount,
 } from "./account";
 import { OkResponse } from "./admin";
 import { ApiRequestError, type FetchLike } from "./client";
@@ -74,6 +75,8 @@ export function createAccountClient({
       call("PUT", `/account/addresses/${id}`, Address, input),
     deleteAddress: (id: string) => call("DELETE", `/account/addresses/${id}`, OkResponse),
     preferences: () => call("GET", "/account/preferences", Preferences),
+    /** Balance, next expiry and history of the Kummies (D-075). */
+    kummies: () => call("GET", "/account/kummies", KummiesAccount),
     savePreferences: (input: Preferences) => call("PUT", "/account/preferences", Preferences, input),
     /** GDPR Art. 15/20: everything we hold about the account, as JSON. */
     exportData: () => call("GET", "/account/export", z.record(z.string(), z.unknown())),

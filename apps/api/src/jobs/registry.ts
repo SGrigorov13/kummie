@@ -2,6 +2,7 @@ import { accountJobHandlers } from "../accounts/erasure";
 import type { EmailAdapter } from "../adapters/email";
 import type { Database } from "../db/client";
 import { sendComplaintReminders } from "../complaints/service";
+import { sendKummiesReminders } from "../kummies/service";
 import { runOperations, type OperationsDeps } from "../operations/service";
 import { processDueJobs } from "./outbox";
 import type { Job } from "./types";
@@ -38,6 +39,18 @@ export function createJobs(
   if (deps.db) {
     const db = deps.db;
     // Before the outbox, so the reminders go out in the same tick (D-069).
+    // Kummies about to expire: 14, 3 and 1 day before (D-031). Needs the shop's web address.
+    const webUrl = deps.operations?.webUrl;
+    if (webUrl) {
+      list.push({
+        name: "kummies-reminders",
+        schedule: "daily",
+        timeoutMs: 120_000,
+        run: async ({ log }) => {
+          log.info(`[kummies] ${await sendKummiesReminders(db, webUrl)} reminder(s) queued`);
+        },
+      });
+    }
     list.push({
       name: "complaint-reminders",
       schedule: "daily",
