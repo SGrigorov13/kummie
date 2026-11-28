@@ -13,6 +13,8 @@ import {
   nextBatchCloseAt,
   ORDER_STATUSES,
   orderProgressFromBatches,
+  packPlan,
+  type PackPlan,
   pickOffer,
   purchaseOrderCsv,
   purchaseOrderReference,
@@ -20,7 +22,7 @@ import {
   type OrderStatus,
   waitForMinimum,
 } from "@kummie/core";
-import { and, asc, desc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { CarrierAdapter, TrackingStatus } from "../adapters/carrier";
 import type { SupplierAdapter } from "../adapters/supplier";
 import type { Database } from "../db/client";
@@ -28,8 +30,10 @@ import {
   batchDamage,
   batches,
   batchLines,
+  orderEvents,
   orderLines,
   orders,
+  parcelLines,
   parcels,
   productCompliance,
   settings,
@@ -39,7 +43,9 @@ import {
 } from "../db/schema";
 import { orderNumber, type OrderRow, type Tx } from "../shop/basics";
 import { queueStatusEmail } from "../shop/lifecycle";
-import { transition } from "../shop/orders";
+import { orderLink, transition } from "../shop/orders";
+import { enqueue } from "../jobs/outbox";
+import { t } from "@kummie/i18n";
 
 /** Everything the operations need: the database, the test or real partners and the shop address. */
 import { createShortages } from "./shortage-records";
@@ -113,8 +119,36 @@ export async function syncOrders(deps: OperationsDeps, tx: Tx, orderIds: readonl
   for (const order of locked) {
     if (!(BATCH_ORDER_STATUSES as readonly string[]).includes(order.status)) continue;
     const target = orderProgressFromBatches(rows.filter((r) => r.orderId === order.id));
-    if (target) await advance(deps, tx, order, target);
+    if (target && (await advance(deps, tx, order, target))) {
+      const [moved] = await tx.select().from(orders).where(eq(orders.id, order.id));
+      if (moved) await settleShipped(deps, tx, moved);
+    }
   }
+}
+
+/**
+ * Everything still owed is already in parcels (a part went ahead and the rest was refunded,
+ * D-073): the order follows its parcels instead of waiting to be packed.
+ */
+async function settleShipped(deps: OperationsDeps, tx: Tx, order: OrderRow) {
+  if (order.status !== "received_at_hub") return;
+  const plan = (await packPlans(tx, [order.id])).get(order.id);
+  if (!plan?.final || plan.lines.length > 0) return;
+  const states = (
+    await tx
+      .select({ status: parcels.status })
+      .from(parcels)
+      .where(and(eq(parcels.orderId, order.id), ne(parcels.status, "cancelled")))
+  ).map((p) => p.status);
+  if (states.length === 0) return;
+  const target: OrderStatus = states.every((st) => st === "delivered")
+    ? "delivered"
+    : states.every((st) => st === "delivered" || st === "out_for_delivery")
+      ? "out_for_delivery"
+      : states.every((st) => st !== "labelled")
+        ? "handed_to_carrier"
+        : "packed";
+  await advance(deps, tx, order, target);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -478,44 +512,118 @@ export function carrierFor(deps: OperationsDeps, country: string): CarrierAdapte
   return deps.carriers.find((c) => c.countries.includes(country));
 }
 
-/** Orders ready to pack, and packed orders waiting for the courier. */
-export async function packQueue(db: Database): Promise<PackOrder[]> {
+/** Order statuses in which a part of the order can already be at the hub. */
+const AT_HUB_STATUSES = ["ordered_from_supplier", "supplier_shipped", "received_at_hub", "packed"] as const;
+
+/**
+ * What can go into the next parcel of each order (D-073): per line the units counted at the hub
+ * minus those already in a parcel; ready when everything is here or the first part has waited
+ * at the hub more than 3 days for the rest.
+ */
+async function packPlans(db: Database | Tx, orderIds: readonly string[], now = new Date()) {
+  const plans = new Map<string, PackPlan>();
+  if (orderIds.length === 0) return plans;
+  const [lines, packedRows] = await Promise.all([
+    db
+      .select({
+        id: orderLines.id,
+        orderId: orderLines.orderId,
+        qty: orderLines.qty,
+        refundedQty: orderLines.refundedQty,
+        received: batchLines.receivedQty,
+        batchStatus: batches.status,
+        arrivedAt: batches.receivedAt,
+      })
+      .from(orderLines)
+      .leftJoin(batchLines, eq(batchLines.orderLineId, orderLines.id))
+      .leftJoin(batches, eq(batches.id, batchLines.batchId))
+      .where(inArray(orderLines.orderId, [...orderIds]))
+      .orderBy(asc(orderLines.position)),
+    db
+      .select({ orderLineId: parcelLines.orderLineId, qty: sql<number>`sum(${parcelLines.qty})::int` })
+      .from(parcelLines)
+      .innerJoin(parcels, eq(parcels.id, parcelLines.parcelId))
+      .where(and(inArray(parcels.orderId, [...orderIds]), ne(parcels.status, "cancelled")))
+      .groupBy(parcelLines.orderLineId),
+  ]);
+  for (const orderId of orderIds) {
+    plans.set(
+      orderId,
+      packPlan(
+        lines
+          .filter((l) => l.orderId === orderId)
+          .map((l) => ({
+            id: l.id,
+            need: Math.max(0, l.qty - l.refundedQty),
+            received: l.batchStatus === "received" ? (l.received ?? 0) : 0,
+            arrivedAt: l.batchStatus === "received" ? l.arrivedAt : null,
+            packed: packedRows.find((p) => p.orderLineId === l.id)?.qty ?? 0,
+          })),
+        now,
+      ),
+    );
+  }
+  return plans;
+}
+
+/**
+ * Orders ready to pack (all of it, or a part that waited long enough, D-073), and packed parcels
+ * waiting for the courier.
+ */
+export async function packQueue(db: Database, now = new Date()): Promise<PackOrder[]> {
   const rows = await db
     .select()
     .from(orders)
-    .where(inArray(orders.status, ["received_at_hub", "packed"]))
+    .where(inArray(orders.status, [...AT_HUB_STATUSES]))
     .orderBy(asc(orders.paidAt));
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
-  const [lines, offerSkus, parcelRows] = await Promise.all([
+  const [plans, lines, offerSkus, labelled] = await Promise.all([
+    packPlans(db, ids, now),
     db.select().from(orderLines).where(inArray(orderLines.orderId, ids)).orderBy(asc(orderLines.position)),
     db
       .select({ orderLineId: batchLines.orderLineId, supplierSku: batchLines.supplierSku })
       .from(batchLines)
       .where(inArray(batchLines.orderId, ids)),
     db
-      .select()
+      .select({ parcel: parcels, line: parcelLines })
       .from(parcels)
+      .innerJoin(parcelLines, eq(parcelLines.parcelId, parcels.id))
       .where(and(inArray(parcels.orderId, ids), eq(parcels.status, "labelled"))),
   ]);
-  return rows.map((order) => {
-    const parcel = parcelRows.find((p) => p.orderId === order.id);
-    return {
+  const queue: PackOrder[] = [];
+  for (const order of rows) {
+    const inParcel = labelled.filter((p) => p.parcel.orderId === order.id);
+    const plan = plans.get(order.id);
+    const parcel = inParcel[0]?.parcel;
+    const contents = parcel
+      ? inParcel.map((p) => ({ id: p.line.orderLineId, qty: p.line.qty }))
+      : plan?.ready
+        ? plan.lines
+        : [];
+    if (contents.length === 0) continue;
+    queue.push({
       id: order.id,
       number: orderNumber(order.seq),
-      status: order.status as "received_at_hub" | "packed",
+      status: parcel ? "packed" : "received_at_hub",
+      partial: parcel ? order.status !== "packed" : !plan?.final,
       name: order.address.name,
       city: order.address.city,
       country: order.country,
-      lines: lines
-        .filter((l) => l.orderId === order.id && l.qty > l.refundedQty)
-        .map((l) => ({
-          sku: l.sku,
-          supplierSku: offerSkus.find((o) => o.orderLineId === l.id)?.supplierSku ?? null,
-          title: l.title,
-          version: l.version,
-          qty: l.qty - l.refundedQty,
-        })),
+      lines: contents.flatMap((c) => {
+        const l = lines.find((x) => x.id === c.id);
+        return l
+          ? [
+              {
+                sku: l.sku,
+                supplierSku: offerSkus.find((o) => o.orderLineId === l.id)?.supplierSku ?? null,
+                title: l.title,
+                version: l.version,
+                qty: c.qty,
+              },
+            ]
+          : [];
+      }),
       parcel: parcel
         ? {
             id: parcel.id,
@@ -524,25 +632,29 @@ export async function packQueue(db: Database): Promise<PackOrder[]> {
             weightGrams: parcel.weightGrams,
           }
         : null,
-    };
-  });
+    });
+  }
+  return queue;
 }
 
 /**
- * The packer scanned every item: the server checks the counts against the order (a wrong or
- * missing product is refused), creates the courier label and moves the order to "packed".
+ * The packer scanned every item of the next parcel: the server checks the counts against what is
+ * ready (a wrong or missing product is refused) and creates the courier label. The last parcel
+ * moves the order to "packed"; an earlier part leaves the order where it is (D-073).
  */
 export async function packOrder(deps: OperationsDeps, orderId: string, input: PackInput) {
   const { db } = deps;
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
   if (!order) throw new OperationsError("not_found", "No such order");
-  if (order.status !== "received_at_hub")
+  if (!(AT_HUB_STATUSES as readonly string[]).includes(order.status) || order.status === "packed")
     throw new OperationsError("not_allowed", "This order is not waiting to be packed");
+  const plan = (await packPlans(db, [orderId])).get(orderId);
+  if (!plan?.ready) throw new OperationsError("not_allowed", "This order is not waiting to be packed");
   const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, orderId));
   const want = new Map<string, number>();
-  for (const l of lines) {
-    const qty = l.qty - l.refundedQty;
-    if (qty > 0) want.set(l.sku.toUpperCase(), (want.get(l.sku.toUpperCase()) ?? 0) + qty);
+  for (const p of plan.lines) {
+    const sku = lines.find((l) => l.id === p.id)?.sku.toUpperCase() ?? "";
+    want.set(sku, (want.get(sku) ?? 0) + p.qty);
   }
   const got = new Map<string, number>();
   for (const i of input.items) got.set(i.sku.toUpperCase(), (got.get(i.sku.toUpperCase()) ?? 0) + i.qty);
@@ -553,6 +665,10 @@ export async function packOrder(deps: OperationsDeps, orderId: string, input: Pa
   if (!carrier) throw new OperationsError("no_carrier", `No courier for ${order.country}`);
   const parcelId = crypto.randomUUID();
   const a = order.address;
+  const valueCents = plan.lines.reduce(
+    (sum, p) => sum + (lines.find((l) => l.id === p.id)?.unitPriceCents ?? 0) * p.qty,
+    0,
+  );
   const label = await carrier.createShipment({
     orderId: orderNumber(order.seq),
     parcelId,
@@ -566,12 +682,19 @@ export async function packOrder(deps: OperationsDeps, orderId: string, input: Pa
       country: a.country,
     },
     weightGrams: input.weightGrams,
-    valueCents: order.goodsCents,
+    valueCents,
   });
   try {
     await db.transaction(async (tx) => {
       const [locked] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");
-      if (!locked || locked.status !== "received_at_hub")
+      if (
+        !locked ||
+        locked.status === "packed" ||
+        !(AT_HUB_STATUSES as readonly string[]).includes(locked.status)
+      )
+        throw new OperationsError("not_allowed", "Changed meanwhile");
+      const again = (await packPlans(tx, [orderId])).get(orderId);
+      if (!again?.ready || JSON.stringify(again.lines) !== JSON.stringify(plan.lines))
         throw new OperationsError("not_allowed", "Changed meanwhile");
       await tx.insert(parcels).values({
         id: parcelId,
@@ -581,7 +704,19 @@ export async function packOrder(deps: OperationsDeps, orderId: string, input: Pa
         labelPdf: label.labelPdf,
         weightGrams: input.weightGrams,
       });
-      await advance(deps, tx, locked, "packed", { trackingNumber: label.trackingNumber });
+      await tx
+        .insert(parcelLines)
+        .values(plan.lines.map((p) => ({ parcelId, orderLineId: p.id, qty: p.qty })));
+      if (plan.final && locked.status === "received_at_hub") {
+        await advance(deps, tx, locked, "packed", { trackingNumber: label.trackingNumber });
+      } else {
+        await tx.insert(orderEvents).values({
+          orderId,
+          type: "partial_packed",
+          actor: "system",
+          data: { trackingNumber: label.trackingNumber },
+        });
+      }
     });
   } catch (error) {
     await carrier.cancelShipment(label.trackingNumber).catch(() => undefined);
@@ -628,7 +763,13 @@ export async function handOver(deps: OperationsDeps, trackingNumber: string) {
       .where(eq(parcels.id, parcel.id));
     const [order] = await tx.select().from(orders).where(eq(orders.id, parcel.orderId)).for("update");
     if (!order) throw new OperationsError("not_found", "No such order");
-    await advance(deps, tx, order, "handed_to_carrier", { trackingNumber: parcel.trackingNumber });
+    if (order.status === "packed") {
+      // The last (or only) parcel: the order moves on.
+      await advance(deps, tx, order, "handed_to_carrier", { trackingNumber: parcel.trackingNumber });
+    } else {
+      // A part goes ahead of the rest (D-073): the customer hears about it, the order waits.
+      await queuePartialEmail(deps, tx, order, parcel.id, parcel.trackingNumber);
+    }
     return { orderNumber: orderNumber(order.seq), trackingNumber: parcel.trackingNumber };
   });
   deps.kick?.();
@@ -655,8 +796,9 @@ export async function packingSlip(deps: OperationsDeps, orderId: string): Promis
   const { db } = deps;
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
   if (!order) throw new OperationsError("not_found", "No such order");
-  if (order.status !== "received_at_hub" && order.status !== "packed")
-    throw new OperationsError("not_allowed", "Only orders at the hub have a packing list");
+  // The parcel being packed: a labelled one, else what is ready now (all of it or a part, D-073).
+  const queued = (await packQueue(db)).find((o) => o.id === orderId);
+  if (!queued) throw new OperationsError("not_allowed", "Only orders at the hub have a packing list");
   const lines = await db
     .select()
     .from(orderLines)
@@ -681,15 +823,66 @@ export async function packingSlip(deps: OperationsDeps, orderId: string): Promis
     orderedAt: (order.paidAt ?? order.createdAt).toISOString(),
     locale,
     recipient: { name: order.address.name, city: order.address.city, country: order.country },
-    lines: lines
-      .filter((l) => l.qty > l.refundedQty)
-      .map((l) => ({ sku: l.sku, title: l.title, version: l.version, qty: l.qty - l.refundedQty })),
+    lines: queued.lines.map((l) => ({ sku: l.sku, title: l.title, version: l.version, qty: l.qty })),
     safety,
     returnAddress: await readHubAddress(db),
     orderUrl: `${site}/orders/${order.id}`,
     withdrawalUrl: `${site}/legal/withdrawal`,
     withdrawalDays: WITHDRAWAL_DAYS,
   };
+}
+
+/** True when every parcel of the order (not cancelled) reached `status` or went further. */
+async function allParcelsAt(tx: Tx, orderId: string, status: "out_for_delivery" | "delivered") {
+  const rows = await tx
+    .select({ status: parcels.status })
+    .from(parcels)
+    .where(and(eq(parcels.orderId, orderId), ne(parcels.status, "cancelled")));
+  const done = status === "delivered" ? ["delivered"] : ["out_for_delivery", "delivered"];
+  return rows.length > 0 && rows.every((r) => done.includes(r.status));
+}
+
+/** "Изпратихме част от поръчката" with what is inside and the tracking number (D-073). */
+async function queuePartialEmail(
+  deps: OperationsDeps,
+  tx: Tx,
+  order: OrderRow,
+  parcelId: string,
+  trackingNumber: string,
+) {
+  const inside = await tx
+    .select({ title: orderLines.title, version: orderLines.version, qty: parcelLines.qty })
+    .from(parcelLines)
+    .innerJoin(orderLines, eq(orderLines.id, parcelLines.orderLineId))
+    .where(eq(parcelLines.parcelId, parcelId));
+  const locale = order.locale;
+  const site = `${deps.webUrl.replace(/\/$/, "")}/${locale}`;
+  const number = orderNumber(order.seq);
+  const key = `order-partial:${parcelId}`;
+  await enqueue(
+    tx,
+    "email",
+    {
+      to: order.email,
+      subject: t(locale, "email.partial.subject", { number }),
+      text: [
+        t(locale, "email.partial.body", {
+          name: order.address.name,
+          number,
+          items: inside.map((i) => `- ${i.title} (${i.version}) × ${i.qty}`).join("\n"),
+          tracking: trackingNumber,
+          link: orderLink(deps, order),
+        }),
+        "",
+        t(locale, "email.signoff", { site }),
+      ].join("\n"),
+      locale,
+      category: "transactional",
+      idempotencyKey: key,
+      cta: { label: t(locale, "email.cta.order"), url: orderLink(deps, order) },
+    },
+    key,
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -748,7 +941,12 @@ export async function trackParcels(deps: OperationsDeps, now = new Date()): Prom
           });
           await queueStatusEmail(deps, tx, order, "exception");
         }
-      } else {
+      } else if (
+        // Only after the last parcel left (the order is with the courier) and all got there.
+        (order.status === "handed_to_carrier" || order.status === "out_for_delivery") &&
+        (await allParcelsAt(tx, order.id, next))
+      ) {
+        // An order made of parts moves on only when its parcels all got there (D-073).
         await advance(deps, tx, order, next);
       }
       changed += 1;

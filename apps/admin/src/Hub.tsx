@@ -393,6 +393,7 @@ function Pack() {
         <h2>
           {current.number} · {current.name} · {current.city}, {current.country}
         </h2>
+        {current.partial ? <p className="warning">{t("admin.hub.partial")}</p> : null}
         <p>{slipButton(current.id)}</p>
         <ScanField label={t("admin.hub.scanProduct")} onScan={scan} disabled={busy} />
         {message ? (
@@ -484,7 +485,8 @@ function Pack() {
                 {o.number}
               </button>{" "}
               · {o.name} · {o.city}, {o.country} · {o.lines.reduce((n, l) => n + l.qty, 0)}{" "}
-              {t("admin.hub.units")} · {slipButton(o.id)}
+              {t("admin.hub.units")}
+              {o.partial ? ` · ${t("admin.hub.partial")}` : ""} · {slipButton(o.id)}
             </li>
           ))}
         </ul>
@@ -495,7 +497,8 @@ function Pack() {
         <ul className="checklist">
           {packed.map((o) => (
             <li key={o.id}>
-              {o.number} · {o.parcel?.trackingNumber} ·{" "}
+              {o.number} · {o.parcel?.trackingNumber}
+              {o.partial ? ` · ${t("admin.hub.partial")}` : ""} ·{" "}
               <a href={api.labelUrl(o.parcel?.id ?? "")} target="_blank" rel="noreferrer">
                 {t("admin.hub.printLabel")}
               </a>{" "}

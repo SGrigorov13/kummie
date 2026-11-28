@@ -1111,3 +1111,23 @@ export const parcels = pgTable(
     index("parcels_status_idx").on(t.status),
   ],
 );
+
+/** What is inside a parcel — an order can ship in parts (split shipments, D-073). */
+export const parcelLines = pgTable(
+  "parcel_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    parcelId: uuid("parcel_id")
+      .notNull()
+      .references(() => parcels.id, { onDelete: "cascade" }),
+    orderLineId: uuid("order_line_id")
+      .notNull()
+      .references(() => orderLines.id),
+    qty: integer("qty").notNull(),
+  },
+  (t) => [
+    uniqueIndex("parcel_lines_parcel_line_unique").on(t.parcelId, t.orderLineId),
+    index("parcel_lines_order_line_idx").on(t.orderLineId),
+    check("parcel_lines_qty", sql`${t.qty} > 0`),
+  ],
+);

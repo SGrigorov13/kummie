@@ -9,7 +9,7 @@ import {
   splitCents,
 } from "@kummie/core";
 import { t } from "@kummie/i18n";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import type { PaymentEvent, PaymentProvider } from "../adapters/payment";
 import type { FakePaymentProvider } from "../adapters/fake-payment";
 import type { AccountDeps } from "../accounts/context";
@@ -19,6 +19,7 @@ import {
   orderEvents,
   orderLines,
   orders,
+  parcelLines,
   parcels,
   payments,
   salesDocuments,
@@ -300,6 +301,38 @@ export async function requestLateInvoice(
   });
 }
 
+/** The order's parcels with what is inside each (an order can come in parts, D-073). */
+async function parcelContents(
+  db: Database,
+  rows: {
+    id: string;
+    carrier: string;
+    trackingNumber: string;
+    status: OrderDetail["parcels"][number]["status"];
+  }[],
+): Promise<OrderDetail["parcels"]> {
+  if (rows.length === 0) return [];
+  const inside = await db
+    .select({
+      parcelId: parcelLines.parcelId,
+      title: orderLines.title,
+      version: orderLines.version,
+      qty: parcelLines.qty,
+    })
+    .from(parcelLines)
+    .innerJoin(orderLines, eq(orderLines.id, parcelLines.orderLineId))
+    .where(
+      inArray(
+        parcelLines.parcelId,
+        rows.map((r) => r.id),
+      ),
+    );
+  return rows.map(({ id, ...p }) => ({
+    ...p,
+    lines: inside.filter((i) => i.parcelId === id).map(({ parcelId: _p, ...line }) => line),
+  }));
+}
+
 /** The order as the customer sees it. */
 export async function orderDetail(db: Database, order: OrderRow): Promise<OrderDetail> {
   const [lines, events, documents, parcelRows] = await Promise.all([
@@ -311,7 +344,12 @@ export async function orderDetail(db: Database, order: OrderRow): Promise<OrderD
       .where(eq(salesDocuments.orderId, order.id))
       .orderBy(asc(salesDocuments.issuedAt), asc(salesDocuments.number)),
     db
-      .select({ carrier: parcels.carrier, trackingNumber: parcels.trackingNumber, status: parcels.status })
+      .select({
+        id: parcels.id,
+        carrier: parcels.carrier,
+        trackingNumber: parcels.trackingNumber,
+        status: parcels.status,
+      })
       .from(parcels)
       .where(eq(parcels.orderId, order.id))
       .orderBy(asc(parcels.createdAt)),
@@ -354,7 +392,10 @@ export async function orderDetail(db: Database, order: OrderRow): Promise<OrderD
       number: formatDocNumber(d.number),
       issuedAt: d.issuedAt.toISOString(),
     })),
-    parcels: parcelRows.filter((p) => p.status !== "cancelled"),
+    parcels: await parcelContents(
+      db,
+      parcelRows.filter((p) => p.status !== "cancelled"),
+    ),
     canComplain: canComplain(order),
     complaints: await orderComplaints(db, order.id),
     withdrawal: await withdrawalInfo(db, order, lines),

@@ -559,6 +559,11 @@ export const bg = {
   "admin.ratings.handledNote": "Какво направихме за клиента",
   "admin.ratings.markHandled": "Отбележи като обработена",
   "admin.ratings.handled": "Обработена: {note}",
+  "email.partial.subject": "Част от поръчка {number} пътува",
+  "email.partial.body":
+    "Здравей, {name}!\n\nЕдна част от поръчка {number} пристигна при нас по-рано, затова не я задържаме — изпратихме я:\n{items}\n\nНомер за проследяване: {tracking}\n\nОстаналото пристига с отделна пратка, без допълнително заплащане. Следи поръчката: {link}",
+  "admin.hub.partial": "Част от поръчката — останалото идва отделно",
+  "order.parcelInside": "Вътре: {items}",
   "order.documents": "Документи",
   "doc.receipt": "Документ за продажба",
   "doc.receipt_storno": "Сторно документ",

@@ -184,6 +184,8 @@ export const PackOrder = z.object({
   id: z.string(),
   number: z.string(),
   status: z.enum(["received_at_hub", "packed"]),
+  /** This parcel is a part of the order; the rest follows (split shipment, D-073). */
+  partial: z.boolean(),
   name: z.string(),
   city: z.string(),
   country: z.enum(["BG", "RO", "GR"]),
@@ -243,6 +245,8 @@ export const ParcelTracking = z.object({
   carrier: z.string(),
   trackingNumber: z.string(),
   status: z.enum(["labelled", "handed_over", "out_for_delivery", "delivered", "exception", "cancelled"]),
+  /** What is inside — an order can come in parts (D-073). */
+  lines: z.array(z.object({ title: z.string(), version: z.string(), qty: z.number().int() })),
 });
 export type ParcelTracking = z.infer<typeof ParcelTracking>;
 

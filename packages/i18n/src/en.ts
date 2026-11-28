@@ -564,6 +564,11 @@ export const en: Messages = {
   "admin.ratings.handledNote": "What we did for the customer",
   "admin.ratings.markHandled": "Mark as handled",
   "admin.ratings.handled": "Handled: {note}",
+  "email.partial.subject": "Part of order {number} is on its way",
+  "email.partial.body":
+    "Hi {name},\n\nPart of order {number} reached us earlier, so we did not hold it back — we sent it:\n{items}\n\nTracking number: {tracking}\n\nThe rest comes in a separate parcel at no extra cost. Track the order: {link}",
+  "admin.hub.partial": "Part of the order — the rest comes separately",
+  "order.parcelInside": "Inside: {items}",
   "order.documents": "Documents",
   "doc.receipt": "Sales document",
   "doc.receipt_storno": "Reversal document",

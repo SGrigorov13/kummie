@@ -93,7 +93,8 @@ adapters replace them without changing the flow.
     return labels and the fee come with the real courier adapters)*
 12. **Complaints register (ЗЗП):** number, received date, one-month deadline, reminders, outcome. *(done,
     D-069, migration 0010: Admin → Рекламации, "Подай рекламация" in the order)*
-13. **Split shipments:** an order whose parts reach the hub more than 3 days apart ships in parts.
+13. **Split shipments:** an order whose parts reach the hub more than 3 days apart ships in parts. *(done, D-073,
+    migration 0014)*
 14. **Calculated delivery estimate:** next closing + supplier transit days + courier days per
     country; staff enter the transit days; shown on the product page and in the cart. *(done,
     D-071, migration 0012)*
