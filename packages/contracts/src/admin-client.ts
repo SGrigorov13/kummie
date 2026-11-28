@@ -22,6 +22,7 @@ import { ReturnList, type ReturnDecisionInput } from "./returns";
 import {
   BatchDetail,
   BatchList,
+  MarginReport,
   HandOverResult,
   OfferImportResult,
   PackingSlip,
@@ -33,6 +34,7 @@ import {
   Supplier,
   SupplierList,
   SupplierOfferList,
+  type BatchCosts,
   type DamageInput,
   type HubAddress,
   type PackInput,
@@ -135,6 +137,12 @@ export function createAdminClient({
     /** Direct links (the staff cookie goes along): document PDFs and the monthly reports. */
     documentUrl: (orderId: string, documentId: string) =>
       `${base}/admin-api/orders/${orderId}/documents/${documentId}`,
+    marginReport: (year: number, month: number) =>
+      call("GET", `/admin-api/reports/margin?year=${year}&month=${month}`, MarginReport),
+    marginCsvUrl: (year: number, month: number) =>
+      `${base}/admin-api/reports/margin.csv?year=${year}&month=${month}`,
+    saveBatchCosts: (id: string, costs: BatchCosts) =>
+      call("PUT", `/admin-api/batches/${id}/costs`, BatchDetail, costs),
     reportUrl: (report: "nap-audit" | "sales", year: number, month: number) =>
       `${base}/admin-api/reports/${report}?year=${year}&month=${month}`,
     ossReportUrl: (year: number, quarter: number) =>

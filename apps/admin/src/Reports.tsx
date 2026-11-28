@@ -1,5 +1,6 @@
 import type { CompanySettings } from "@kummie/contracts";
 import { useEffect, useState } from "react";
+import { MarginReport } from "./MarginReport";
 import { api, useAdmin } from "./context";
 
 /** Previous calendar month in Sofia — the month the НАП file is due for. */
@@ -79,6 +80,7 @@ export function Reports() {
           {t("admin.reports.oss", { quarter, year })}
         </a>
       </section>
+      <MarginReport year={year} month={month} />
     </div>
   );
 }

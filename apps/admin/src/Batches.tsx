@@ -10,6 +10,7 @@ import {
 import { formatMoney, parseEuroToCents } from "@kummie/core";
 import type { MessageKey } from "@kummie/i18n";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { BatchCostsForm } from "./BatchCostsForm";
 import { api, centsToEuroInput, useAdmin } from "./context";
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -72,7 +73,7 @@ export function Batches() {
 }
 
 function BatchesTab() {
-  const { t, locale } = useAdmin();
+  const { t, locale, staff } = useAdmin();
   const explain = useExplain();
   const [items, setItems] = useState<BatchSummary[] | null>(null);
   const [open, setOpen] = useState<BatchDetail | null>(null);
@@ -273,6 +274,9 @@ function BatchesTab() {
             <p>
               {t("admin.ops.supplierTracking")}: {open.supplierTracking}
             </p>
+          ) : null}
+          {staff.role === "admin" && open.status !== "open" && open.status !== "closed" ? (
+            <BatchCostsForm key={open.id} batch={open} onSaved={setOpen} />
           ) : null}
         </section>
       ) : null}

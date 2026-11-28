@@ -2,7 +2,9 @@ import {
   BatchDetail,
   BatchList,
   BatchOrdered,
+  BatchCosts,
   BatchShipped,
+  MarginReport,
   DamageInput,
   HandOverInput,
   HandOverResult,
@@ -54,6 +56,7 @@ import {
   type OperationsDeps,
 } from "../operations/service";
 import { ACCEPTED_TYPES } from "../media/images";
+import { marginCsv, marginReport, setBatchCosts } from "../reports/margin";
 import { decideReturn, listReturns, markReturnReceived, refundReturn, ReturnError } from "../returns/service";
 import { parseOfferCsv } from "../operations/offers-import";
 import {
@@ -387,6 +390,53 @@ export function operationsRoutes(deps: AdminDeps & { operations: OperationsDeps 
         await markBatchShipped(operations, request.params.id, request.body.tracking);
         await audit(db, staffId(request), "batch.shipped", "batch", request.params.id);
         return detail(request.params.id);
+      },
+    );
+
+    app.put(
+      "/admin-api/batches/:id/costs",
+      {
+        preHandler: onlyAdmin,
+        schema: {
+          params: IdParams,
+          body: BatchCosts,
+          response: { 200: BatchDetail, 404: ApiError, 409: ApiError },
+        },
+      },
+      async (request) => {
+        await setBatchCosts(db, request.params.id, request.body);
+        await audit(db, staffId(request), "batch.costs", "batch", request.params.id, { ...request.body });
+        return detail(request.params.id);
+      },
+    );
+
+    // ---------- Landed cost and margin (D-074, admin) ----------
+
+    const MonthQuery = z.object({
+      year: z.coerce.number().int().min(2024).max(2100),
+      month: z.coerce.number().int().min(1).max(12),
+    });
+
+    app.get(
+      "/admin-api/reports/margin",
+      { preHandler: onlyAdmin, schema: { querystring: MonthQuery, response: { 200: MarginReport } } },
+      async (request) => marginReport(db, request.query.year, request.query.month),
+    );
+
+    app.get(
+      "/admin-api/reports/margin.csv",
+      { preHandler: onlyAdmin, schema: { querystring: MonthQuery } },
+      async (request, reply) => {
+        const { year, month } = request.query;
+        await audit(db, staffId(request), "report.margin", "report", `${year}-${month}`);
+        return reply
+          .header("content-type", "text/csv; charset=utf-8")
+          .header("cache-control", "private, no-store")
+          .header(
+            "content-disposition",
+            `attachment; filename="margin-${year}-${String(month).padStart(2, "0")}.csv"`,
+          )
+          .send(marginCsv(await marginReport(db, year, month)));
       },
     );
 
