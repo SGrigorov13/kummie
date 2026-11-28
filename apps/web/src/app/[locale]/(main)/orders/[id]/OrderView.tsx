@@ -255,7 +255,18 @@ export function OrderView({ id }: { id: string }) {
           <h2 className="h3">{t("order.tracking")}</h2>
           <ul className="plain">
             {order.parcels.map((p) => (
-              <li key={p.trackingNumber}>{t("order.trackingNumber", { number: p.trackingNumber })}</li>
+              <li key={p.trackingNumber}>
+                {t("order.trackingNumber", { number: p.trackingNumber })}
+                {order.parcels.length > 1 ? (
+                  <span className="muted">
+                    {" "}
+                    ·{" "}
+                    {t("order.parcelInside", {
+                      items: p.lines.map((l) => `${l.qty} × ${l.title}`).join(", "),
+                    })}
+                  </span>
+                ) : null}
+              </li>
             ))}
           </ul>
         </>
