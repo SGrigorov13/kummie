@@ -22,8 +22,10 @@ import {
   orderLines,
   orders,
   parcelLines,
+  parcels,
   products,
   settings,
+  shortages,
   suppliers,
   variants,
 } from "../db/schema";
@@ -335,5 +337,95 @@ describe.skipIf(!safe)("Split shipments (D-073) on PostgreSQL", () => {
       })
     ).json() as OrderDetail;
     expect(detail.parcels.map((p) => p.lines.map((l) => l.title))).toEqual([[first.title], [second.title]]);
+  });
+  it("lets the order follow the part already sent when the rest is refunded instead", async () => {
+    // 2 units ordered, 1 counted at the hub 5 days ago, 1 never came (a shortage).
+    const [variant] = await handle.db
+      .select({ id: variants.id, sku: variants.sku })
+      .from(variants)
+      .innerJoin(products, eq(products.id, variants.productId))
+      .where(eq(products.status, "published"))
+      .limit(1);
+    const added = await call("PUT", "/cart/lines", { variantId: variant?.id, qty: 2, add: true });
+    const cart = added.cookies.find((x) => x.name === "kummie_cart");
+    const checkout = (
+      await call(
+        "POST",
+        "/checkout",
+        { email: "mila@kummie.test", locale: "bg", address: ADDRESS, invoice: null, acceptTerms: true },
+        false,
+        `kummie_cart=${cart?.value}`,
+      )
+    ).json() as { orderId: string; redirectUrl: string };
+    const sessionId = decodeURIComponent(checkout.redirectUrl.split("/fake-pay/")[1] ?? "");
+    await app.inject({
+      method: "POST",
+      url: `/fake-pay/${encodeURIComponent(sessionId)}/pay`,
+      payload: "x=1",
+      headers: { "content-type": "text/plain" },
+    });
+    const id = checkout.orderId;
+    const [line] = await handle.db.select().from(orderLines).where(eq(orderLines.orderId, id));
+    const [batch] = await handle.db
+      .insert(batches)
+      .values({
+        supplierId: "sp",
+        status: "received",
+        closesAt: new Date(),
+        receivedAt: new Date(Date.now() - 5 * DAY),
+      })
+      .returning();
+    const [batchLine] = await handle.db
+      .insert(batchLines)
+      .values({
+        batchId: batch?.id ?? "",
+        orderId: id,
+        orderLineId: line?.id ?? "",
+        supplierSku: "SP-C",
+        description: "C",
+        qty: 2,
+        unitCostCents: 500,
+        receivedQty: 1,
+      })
+      .returning();
+    const [shortage] = await handle.db
+      .insert(shortages)
+      .values({
+        batchId: batch?.id ?? "",
+        batchLineId: batchLine?.id ?? "",
+        orderId: id,
+        orderLineId: line?.id ?? "",
+        kind: "missing",
+        qty: 1,
+        dueOn: "2026-01-01",
+      })
+      .returning();
+    await handle.db.update(orders).set({ status: "supplier_shipped" }).where(eq(orders.id, id));
+
+    // The unit that is here goes ahead and is handed to the courier.
+    const queue = (
+      await call(
+        "POST",
+        `/admin-api/hub/orders/${id}/pack`,
+        { items: [{ sku: variant?.sku, qty: 1 }], weightGrams: 300 },
+        true,
+      )
+    ).json() as PackQueue;
+    const parcel = queue.items.find((o) => o.id === id)?.parcel;
+    await call("POST", "/admin-api/hub/handover", { trackingNumber: parcel?.trackingNumber }, true);
+    expect(await status(id)).toBe("supplier_shipped");
+
+    // The missing unit is refunded: nothing is left to pack, so the order follows its parcel.
+    expect((await call("POST", `/admin-api/hub/shortages/${shortage?.id}/refund`, {}, true)).statusCode).toBe(
+      200,
+    );
+    expect(await status(id)).toBe("handed_to_carrier");
+    const after = (await call("GET", "/admin-api/hub/packing", undefined, true)).json() as PackQueue;
+    expect(after.items.find((o) => o.id === id)).toBeUndefined();
+    clock = new Date(Date.now() + 10 * DAY);
+    await trackParcels(operations, clock);
+    expect(await status(id)).toBe("delivered");
+    const [sent] = await handle.db.select().from(parcels).where(eq(parcels.orderId, id));
+    expect(sent?.status).toBe("delivered");
   });
 });
