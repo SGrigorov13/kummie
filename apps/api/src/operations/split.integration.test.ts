@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { LoginResponse, OrderDetail, PackingSlip, PackQueue } from "@kummie/contracts";
+import type { LoginResponse, MarginReport, OrderDetail, PackingSlip, PackQueue } from "@kummie/contracts";
+import { businessDay, landedCosts, lineMargin } from "@kummie/core";
 import { eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -335,5 +336,100 @@ describe.skipIf(!safe)("Split shipments (D-073) on PostgreSQL", () => {
       })
     ).json() as OrderDetail;
     expect(detail.parcels.map((p) => p.lines.map((l) => l.title))).toEqual([[first.title], [second.title]]);
+  });
+  it("spreads the shipment's costs and reports the month's margin (D-074)", async () => {
+    const products2 = await handle.db
+      .select({ id: variants.id, productId: variants.productId })
+      .from(variants)
+      .innerJoin(products, eq(products.id, variants.productId))
+      .where(eq(products.status, "published"))
+      .limit(20);
+    const picked = products2
+      .filter((v, i, all) => all.findIndex((x) => x.productId === v.productId) === i)
+      .slice(0, 2);
+    let cookie = "";
+    for (const v of picked) {
+      const res = await call("PUT", "/cart/lines", { variantId: v.id, qty: 1, add: true }, false, cookie);
+      const c = res.cookies.find((x) => x.name === "kummie_cart");
+      if (c) cookie = `kummie_cart=${c.value}`;
+    }
+    const checkout = (
+      await call(
+        "POST",
+        "/checkout",
+        { email: "mila@kummie.test", locale: "bg", address: ADDRESS, invoice: null, acceptTerms: true },
+        false,
+        cookie,
+      )
+    ).json() as { orderId: string; redirectUrl: string; number: string };
+    const sessionId = decodeURIComponent(checkout.redirectUrl.split("/fake-pay/")[1] ?? "");
+    await app.inject({
+      method: "POST",
+      url: `/fake-pay/${encodeURIComponent(sessionId)}/pay`,
+      payload: "x=1",
+      headers: { "content-type": "text/plain" },
+    });
+    const lines = await handle.db
+      .select()
+      .from(orderLines)
+      .where(eq(orderLines.orderId, checkout.orderId))
+      .orderBy(orderLines.position);
+    const [batch] = await handle.db
+      .insert(batches)
+      .values({ supplierId: "sp", status: "shipped", closesAt: new Date(), poReference: "PO-2026-0100" })
+      .returning();
+    const inserted = await handle.db
+      .insert(batchLines)
+      .values(
+        lines.map((l, i) => ({
+          batchId: batch?.id ?? "",
+          orderId: checkout.orderId,
+          orderLineId: l.id,
+          supplierSku: `SP-M${i}`,
+          description: l.title,
+          qty: 1,
+          unitCostCents: i === 0 ? 1100 : 800,
+        })),
+      )
+      .returning();
+
+    const costs = { transportCents: 500, dutyCents: 0, otherCents: 100 };
+    const saved = await call("PUT", `/admin-api/batches/${batch?.id}/costs`, costs, true);
+    expect(saved.statusCode).toBe(200);
+    expect(saved.json().costs).toEqual(costs);
+
+    const today = businessDay(new Date());
+    const [year, month] = today.split("-").map(Number) as [number, number];
+    const report = (
+      await call("GET", `/admin-api/reports/margin?year=${year}&month=${month}`, undefined, true)
+    ).json() as MarginReport;
+    const landed = landedCosts(
+      inserted.map((b) => ({ id: b.id, qty: b.qty, unitCostCents: b.unitCostCents })),
+      600,
+    );
+    const expected = lines.map((l, i) =>
+      lineMargin({
+        qty: l.qty,
+        refundedQty: l.refundedQty,
+        lineTotalCents: l.lineTotalCents,
+        vatCents: l.vatCents,
+        landedCents: landed.get(inserted[i]?.id ?? "") ?? null,
+      }),
+    );
+    expect(
+      report.rows.filter((r) => r.orderNumber === checkout.number).map((r) => [r.costCents, r.marginCents]),
+    ).toEqual(expected.map((e) => [e.costCents, e.marginCents]));
+    const order = report.byOrder.find((o) => o.orderNumber === checkout.number);
+    expect(order?.costCents).toBe(1100 + 800 + 600);
+    expect(order?.revenueCents).toBe(expected.reduce((s, e) => s + e.revenueCents, 0));
+    const csv = await call(
+      "GET",
+      `/admin-api/reports/margin.csv?year=${year}&month=${month}`,
+      undefined,
+      true,
+    );
+    expect(csv.headers["content-type"]).toContain("text/csv");
+    expect(csv.body).toContain(`${checkout.number};${today};`);
+    expect((await call("GET", `/admin-api/reports/margin?year=${year}&month=${month}`)).statusCode).toBe(401);
   });
 });

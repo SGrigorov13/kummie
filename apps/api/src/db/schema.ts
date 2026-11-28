@@ -838,8 +838,12 @@ export const batches = pgTable(
     orderedAt: timestamp("ordered_at", { withTimezone: true }),
     shippedAt: timestamp("shipped_at", { withTimezone: true }),
     receivedAt: timestamp("received_at", { withTimezone: true }),
-    /** Shipping, duty and handling of the whole batch (landed cost, cents). */
+    /** Other costs of the whole shipment: handling, bank fees… (landed cost, cents, D-074). */
     extraCostCents: integer("extra_cost_cents").notNull().default(0),
+    /** Transport from the supplier to the hub, from the carrier's invoice (cents, D-074). */
+    transportCents: integer("transport_cents").notNull().default(0),
+    /** Customs duties and import VAT not reclaimed (non-EU suppliers; 0 inside the EU). */
+    dutyCents: integer("duty_cents").notNull().default(0),
     ...timestamps,
   },
   (t) => [

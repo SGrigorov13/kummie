@@ -1041,8 +1041,17 @@ export async function batchDetail(db: Database, batchId: string): Promise<BatchD
         damagePhoto: damage.find((d) => d.supplierSku === line.supplierSku)?.photo ?? false,
       });
   }
+  const [costs] = await db
+    .select({
+      transportCents: batches.transportCents,
+      dutyCents: batches.dutyCents,
+      otherCents: batches.extraCostCents,
+    })
+    .from(batches)
+    .where(eq(batches.id, batchId));
   return {
     ...summary,
+    costs: costs ?? { transportCents: 0, dutyCents: 0, otherCents: 0 },
     items: [...items.values()],
     orderNumbers: [...new Set(lines.map((l) => orderNumber(l.seq)))],
   };
