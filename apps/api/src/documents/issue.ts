@@ -1,5 +1,5 @@
 import type { CompanySettings, InvoiceRequest } from "@kummie/contracts";
-import { businessDay, MAX_DOC_NUMBER, receiptQrContent } from "@kummie/core";
+import { businessDay, MAX_DOC_NUMBER, receiptQrContent, splitCents, vatIncludedCents } from "@kummie/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { documentSequences, orderLines, orders, salesDocuments, type DocumentSnapshot } from "../db/schema";
 import { orderNumber, type OrderRow, type Tx } from "../shop/basics";
@@ -67,13 +67,30 @@ async function linesOf(tx: Tx, order: OrderRow): Promise<DocumentSnapshot["lines
     .from(orderLines)
     .where(eq(orderLines.orderId, order.id))
     .orderBy(orderLines.position);
-  const lines = rows.map((l) => ({
+  // Goods lines at their shown prices; the Kummies discount (D-075) is its own negative line. The
+  // VAT inside the discount is spread back onto the goods lines, so every line and the totals add up.
+  const discount = order.kummiesDiscountCents;
+  const discountVat = discount > 0 ? vatIncludedCents(discount, order.vatRateBp / 10_000) : 0;
+  const back = splitCents(
+    discountVat,
+    rows.map((l) => l.discountCents),
+  );
+  const lines = rows.map((l, i) => ({
     name: `${l.title} (${l.version})`,
     qty: l.qty,
     unitPriceCents: l.unitPriceCents,
     totalCents: l.lineTotalCents,
-    vatCents: l.vatCents,
+    vatCents: l.vatCents + (back[i] ?? 0),
   }));
+  if (discount > 0) {
+    lines.push({
+      name: `Отстъпка с Kummies (${order.kummiesSpent})`,
+      qty: 1,
+      unitPriceCents: -discount,
+      totalCents: -discount,
+      vatCents: -discountVat,
+    });
+  }
   if (order.shippingCents > 0) {
     lines.push({
       name: "Доставка",

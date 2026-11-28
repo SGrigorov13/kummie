@@ -8,16 +8,20 @@ import {
   OkResponse,
   Preferences,
   ProfileUpdate,
+  KummiesAccount,
 } from "@kummie/contracts";
-import { and, asc, desc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { verifyPassword } from "../auth/crypto";
 import type { Database } from "../db/client";
-import { addresses, consents, customers, customerSessions, customerTokens } from "../db/schema";
+import { addresses, consents, customers, customerSessions, customerTokens, orders } from "../db/schema";
 import { accountEmail } from "../email/account-emails";
 import { enqueue } from "../jobs/outbox";
 import { CUSTOMER_COOKIE, requireCustomer, toAccount, type AccountDeps, type CustomerRow } from "./context";
+import { KUMMIES_REDEEM_CENTS, KUMMIES_REDEEM_COST } from "@kummie/core";
+import { kummiesState } from "../kummies/service";
+import { orderNumber } from "../shop/basics";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
 const MAX_ADDRESSES = 10;
@@ -172,6 +176,29 @@ export function accountRoutes(deps: AccountDeps): FastifyPluginAsyncZod {
     );
 
     // ---- Notification opt-ins and advertising consent ----
+
+    app.get("/account/kummies", { schema: { response: { 200: KummiesAccount } } }, async (request) => {
+      const state = await kummiesState(db, me(request).id);
+      const orderIds = [...new Set(state.history.map((h) => h.orderId).filter((id): id is string => !!id))];
+      const numbers = orderIds.length
+        ? await db.select({ id: orders.id, seq: orders.seq }).from(orders).where(inArray(orders.id, orderIds))
+        : [];
+      return {
+        balance: state.balance,
+        usableCents: Math.floor(state.balance / KUMMIES_REDEEM_COST) * KUMMIES_REDEEM_CENTS,
+        nextExpiry: state.nextExpiry,
+        history: state.history.map((h) => {
+          const seq = numbers.find((n) => n.id === h.orderId)?.seq;
+          return {
+            kind: h.kind,
+            amount: h.amount,
+            day: h.day,
+            orderNumber: seq === undefined ? null : orderNumber(seq),
+            validUntil: h.validUntil,
+          };
+        }),
+      };
+    });
 
     app.get("/account/preferences", { schema: { response: { 200: Preferences } } }, async (request) =>
       loadPreferences(db, me(request)),

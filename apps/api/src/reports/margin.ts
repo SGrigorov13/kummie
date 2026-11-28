@@ -91,7 +91,7 @@ export async function marginReport(db: Database, year: number, month: number): P
     const m = lineMargin({
       qty: line.qty,
       refundedQty: line.refundedQty,
-      lineTotalCents: line.lineTotalCents,
+      lineTotalCents: line.lineTotalCents - line.discountCents,
       vatCents: line.vatCents,
       landedCents: batchLineId ? (landed.get(batchLineId) ?? null) : null,
     });

@@ -28,8 +28,12 @@ describe("missing and damaged units", () => {
 
   it("refunds the unit price and its share of the VAT", () => {
     const line = { qty: 3, unitPriceCents: 2499, vatCents: 1250 };
-    expect(refundOfUnits(line, 1)).toEqual({ totalCents: 2499, vatCents: 417 });
-    expect(refundOfUnits(line, 3)).toEqual({ totalCents: 7497, vatCents: 1250 });
+    expect(refundOfUnits(line, 1)).toEqual({ totalCents: 2499, vatCents: 417, discountCents: 0 });
+    expect(refundOfUnits(line, 3)).toEqual({ totalCents: 7497, vatCents: 1250, discountCents: 0 });
+    // €10 of Kummies on the line: only the money paid goes back to the card.
+    const discounted = { ...line, discountCents: 1000 };
+    expect(refundOfUnits(discounted, 1)).toEqual({ totalCents: 2166, vatCents: 417, discountCents: 333 });
+    expect(refundOfUnits(discounted, 3)).toEqual({ totalCents: 6497, vatCents: 1250, discountCents: 1000 });
     expect(() => refundOfUnits(line, 4)).toThrow();
     expect(() => refundOfUnits(line, 0)).toThrow();
   });

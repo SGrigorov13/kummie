@@ -43,7 +43,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 
 ## B. Tasks
 
-### Part 1 — Kummies in the account and at checkout
+### Part 1 — Kummies in the account and at checkout *(done, D-076, migration 0016)*
 
 1. **Money model.** Orders get `kummies_discount_cents` (and the Kummies spent); the discount
    reduces goods only, is spread over the lines by value (exact cents) so VAT shares, documents,

@@ -20,7 +20,7 @@ export type Quote = {
   /** Goods incl. VAT — exactly the sum of the prices shown on the product cards. */
   goodsCents: number;
   shippingCents: number;
-  /** Store credit actually applied; never more than goods + shipping. */
+  /** Kummies discount actually applied; never more than the goods (D-075). */
   creditCents: number;
   /** What the customer pays. Identical in BG, RO and GR for the same cart. */
   totalCents: number;
@@ -84,8 +84,12 @@ export function quoteCart(
     if (!Number.isInteger(line.qty) || line.qty < 0) throw new Error(`Invalid quantity ${line.qty}`);
     goods += line.priceCents * line.qty;
   }
-  const shipping = shippingCents(goods, options.shippingFeeCents);
-  const credit = Math.min(Math.max(availableCreditCents, 0), goods + shipping);
+  // The Kummies discount covers goods only, with no cap (D-075); free delivery is decided on the
+  // goods after the discount.
+  const credit = Math.min(Math.max(availableCreditCents, 0), goods);
+  const fee = options.shippingFeeCents ?? SHIPPING_FEE_CENTS;
+  assertCents(fee);
+  const shipping = goods <= 0 || goods - credit >= FREE_SHIPPING_FROM_CENTS ? 0 : fee;
   const total = goods + shipping - credit;
   const rate = vatRate(options.vatCountry ?? country, date);
   const vat = vatIncludedCents(total, rate);

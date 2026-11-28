@@ -17,6 +17,7 @@ import { accountApi, commonErrorKey, statusOf } from "@/lib/account";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
 import { shopApi } from "@/lib/shop";
+import { KummiesPanel } from "./KummiesPanel";
 
 /** Four separate opt-ins (CLAUDE.md). Order status is transactional, never bundled with marketing. */
 const ALERTS: {
@@ -68,6 +69,7 @@ export function AccountView() {
         </button>
       </div>
       {account.minor ? <p className="notice">{t("acct.minorNote")}</p> : null}
+      <KummiesPanel />
       <ProfileSection account={account} onSaved={setAccount} />
       <PreferencesSection minor={account.minor} />
       <AddressesSection />

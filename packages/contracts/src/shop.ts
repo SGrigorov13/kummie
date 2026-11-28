@@ -39,6 +39,8 @@ export const CartQuote = z.object({
   kummiesBaseCents: z.number().int(),
   shippingFeeCents: z.number().int(),
   freeShippingFromCents: z.number().int(),
+  /** Discount from the Kummies chosen for this order (D-075). */
+  kummiesDiscountCents: z.number().int(),
 });
 export type CartQuote = z.infer<typeof CartQuote>;
 
@@ -49,6 +51,10 @@ export const Cart = z.object({
   quote: CartQuote,
   /** The whole order arrives together: the latest of the lines' windows (D-071). */
   deliveryWindow: DeliveryWindow.nullable(),
+  /** Signed-in customers: usable Kummies and how many blocks of 100 can go on this cart (D-075). */
+  kummies: z
+    .object({ balance: z.number().int(), maxBlocks: z.number().int(), blocks: z.number().int() })
+    .nullable(),
 });
 export type Cart = z.infer<typeof Cart>;
 
@@ -98,6 +104,8 @@ export const CheckoutRequest = z.object({
   acceptTerms: z.literal(true),
   /** Signed-in customers: keep this address in the account. */
   saveAddress: z.boolean().default(false),
+  /** Signed-in customers: blocks of 100 Kummies to use (each €5 off the goods, D-075). */
+  kummiesBlocks: z.number().int().min(0).max(10_000).default(0),
 });
 export type CheckoutRequest = z.input<typeof CheckoutRequest>;
 
@@ -167,6 +175,9 @@ export const OrderDetail = z.object({
   vatRate: z.number(),
   vatCents: z.number().int(),
   kummies: z.number().int(),
+  /** Kummies used on this order and the discount they gave (D-075). */
+  kummiesSpent: z.number().int(),
+  kummiesDiscountCents: z.number().int(),
   /** Status history for the timeline (oldest first). */
   events: z.array(z.object({ status: OrderStatus, at: z.string() })),
   /** True while the order waits for payment, so the page can offer "Pay now". */

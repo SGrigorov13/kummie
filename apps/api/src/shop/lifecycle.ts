@@ -4,6 +4,7 @@ import { t, type MessageKey } from "@kummie/i18n";
 import { and, eq, inArray } from "drizzle-orm";
 import { kummiesLedger, orders, payments, refunds } from "../db/schema";
 import { issueRefundDocuments } from "../documents/issue";
+import { restoreForOrder } from "../kummies/service";
 import { enqueue } from "../jobs/outbox";
 import { orderLink, orderNumber, transition, type OrderRow, type ShopDeps, type Tx } from "./orders";
 
@@ -141,6 +142,8 @@ async function cancel(deps: ShopDeps, order: OrderRow, actor: string, note: stri
           .values({ customerId: order.customerId, orderId: order.id, kind: "revoke", amount: -earned.amount })
           .onConflictDoNothing();
       }
+      // The Kummies used on the order come back with their expiry (D-075).
+      await restoreForOrder(tx, order.customerId, order.id, order.kummiesSpent, "full");
     }
     // Storno of the receipt (and a credit note if there was an invoice), attached to the e-mail.
     const documents = refund ? await issueRefundDocuments(tx, order, refund.id) : [];

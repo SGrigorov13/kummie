@@ -1,7 +1,14 @@
 "use client";
 
-import type { Account, Address, DeliveryAddress, InvoiceRequest, ShippingCountry } from "@kummie/contracts";
-import { formatMoney, SHIPPING_COUNTRIES } from "@kummie/core";
+import type {
+  Account,
+  Address,
+  Cart,
+  DeliveryAddress,
+  InvoiceRequest,
+  ShippingCountry,
+} from "@kummie/contracts";
+import { formatMoney, KUMMIES_REDEEM_CENTS, KUMMIES_REDEEM_COST, SHIPPING_COUNTRIES } from "@kummie/core";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Field } from "@/components/Field";
@@ -51,6 +58,9 @@ export function CheckoutView() {
   const [accept, setAccept] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Kummies (D-075): blocks of 100 chosen here; the totals are previewed by the API.
+  const [blocks, setBlocks] = useState(0);
+  const [preview, setPreview] = useState<Cart | null>(null);
 
   useEffect(() => {
     catalogueApi.traderInfo().then(
@@ -80,6 +90,11 @@ export function CheckoutView() {
     );
   }, []);
 
+  useEffect(() => {
+    if (!cart || blocks === 0) return;
+    shopApi.cart(blocks).then(setPreview, () => undefined);
+  }, [blocks, cart]);
+
   // The quote follows the delivery country (VAT and delivery fee).
   useEffect(() => {
     if (cart && cart.country !== address.country) {
@@ -95,6 +110,12 @@ export function CheckoutView() {
       </p>
     );
   }
+
+  // The totals with the chosen Kummies (once the preview for the current cart has arrived).
+  const shown =
+    blocks > 0 && preview && preview.country === cart.country && preview.kummies?.blocks === blocks
+      ? preview
+      : cart;
 
   const set = (key: keyof DeliveryAddress, value: string) =>
     setAddress({ ...address, [key]: key === "line2" ? value || null : value });
@@ -127,11 +148,16 @@ export function CheckoutView() {
         invoice: invoiceRequest(),
         acceptTerms: true,
         saveAddress: !!account && choice === "new" && saveAddress,
+        kummiesBlocks: account ? blocks : 0,
       });
       window.location.assign(result.redirectUrl);
     } catch (e) {
       const code = codeOf(e);
-      if (code === "cart_changed" || code === "empty_cart") {
+      if (code === "kummies_not_available") {
+        setBlocks(0);
+        setError(t("shop.cartChanged"));
+        await refresh();
+      } else if (code === "cart_changed" || code === "empty_cart") {
         setError(t("shop.cartChanged"));
         await refresh();
       } else if (statusOf(e) === 503) setError(t("shop.salesClosed"));
@@ -291,7 +317,24 @@ export function CheckoutView() {
             </li>
           ))}
         </ul>
-        <CartTotals cart={cart} signedIn={!!account} />
+        {account && cart.kummies && cart.kummies.maxBlocks > 0 ? (
+          <label className="field">
+            <span>{t("checkout.kummies")}</span>
+            <span className="muted">{t("checkout.kummiesHave", { count: cart.kummies.balance })}</span>
+            <select value={blocks} onChange={(e) => setBlocks(Number(e.target.value))}>
+              <option value={0}>{t("checkout.kummiesNone")}</option>
+              {Array.from({ length: cart.kummies.maxBlocks }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {t("checkout.kummiesBlocks", {
+                    kummies: n * KUMMIES_REDEEM_COST,
+                    amount: formatMoney(n * KUMMIES_REDEEM_CENTS, locale),
+                  })}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        <CartTotals cart={shown} signedIn={!!account} />
         <p className="notice">{t("shop.withdrawalInfo")}</p>
         <label className="check">
           <input type="checkbox" required checked={accept} onChange={(e) => setAccept(e.target.checked)} />
@@ -307,7 +350,7 @@ export function CheckoutView() {
         ) : null}
         {salesMode === "closed" ? <p className="notice">{t("shop.salesClosed")}</p> : null}
         <button className="btn btn--block" type="submit" disabled={busy || salesMode === "closed"}>
-          {t("shop.pay", { total: formatMoney(cart.quote.totalCents, locale) })}
+          {t("shop.pay", { total: formatMoney(shown.quote.totalCents, locale) })}
         </button>
         <p className="muted">{t("shop.payNote")}</p>
         {salesMode === "test" ? <p className="muted">{t("shop.testMode")}</p> : null}

@@ -92,3 +92,23 @@ export const Preferences = z.object({
 export type Preferences = z.infer<typeof Preferences>;
 
 export const DeleteAccountRequest = z.object({ password: z.string().min(1).max(200) });
+
+// ---------- Kummies in the account (M3 part 1, D-075) ----------
+
+export const KummiesAccount = z.object({
+  balance: z.number().int(),
+  /** Euro value of the usable balance in whole blocks of 100 (100 = €5). */
+  usableCents: z.number().int(),
+  nextExpiry: z.object({ count: z.number().int(), validUntil: z.iso.date() }).nullable(),
+  /** Newest first: earned, spent, returned, taken back, expired. */
+  history: z.array(
+    z.object({
+      kind: z.enum(["earn", "spend", "expire", "revoke", "adjust", "restore"]),
+      amount: z.number().int(),
+      day: z.iso.date(),
+      orderNumber: z.string().nullable(),
+      validUntil: z.iso.date().nullable(),
+    }),
+  ),
+});
+export type KummiesAccount = z.infer<typeof KummiesAccount>;
