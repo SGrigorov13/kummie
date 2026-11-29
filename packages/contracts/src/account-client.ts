@@ -8,6 +8,7 @@ import {
   type AddressInput,
   type ProfileUpdate,
   type SignUpRequest,
+  CustomerLists,
   KummiesAccount,
 } from "./account";
 import { OkResponse } from "./admin";
@@ -77,6 +78,14 @@ export function createAccountClient({
     preferences: () => call("GET", "/account/preferences", Preferences),
     /** Balance, next expiry and history of the Kummies (D-075). */
     kummies: () => call("GET", "/account/kummies", KummiesAccount),
+    /** Wishlist, collection and followed groups, kept in the account (D-077). */
+    lists: () => call("GET", "/account/lists", CustomerLists),
+    /** On sign-in: the browser's lists join the account's. */
+    mergeLists: (lists: CustomerLists) => call("POST", "/account/lists/merge", CustomerLists, lists),
+    addToList: (kind: "wishlist" | "owned" | "follow", item: string) =>
+      call("PUT", `/account/lists/${kind}/${encodeURIComponent(item)}`, CustomerLists, {}),
+    removeFromList: (kind: "wishlist" | "owned" | "follow", item: string) =>
+      call("DELETE", `/account/lists/${kind}/${encodeURIComponent(item)}`, CustomerLists),
     savePreferences: (input: Preferences) => call("PUT", "/account/preferences", Preferences, input),
     /** GDPR Art. 15/20: everything we hold about the account, as JSON. */
     exportData: () => call("GET", "/account/export", z.record(z.string(), z.unknown())),

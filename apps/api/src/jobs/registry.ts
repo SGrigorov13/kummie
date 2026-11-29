@@ -3,6 +3,7 @@ import type { EmailAdapter } from "../adapters/email";
 import type { Database } from "../db/client";
 import { sendComplaintReminders } from "../complaints/service";
 import { sendKummiesReminders } from "../kummies/service";
+import { sendRestockAlerts } from "../lists/service";
 import { runOperations, type OperationsDeps } from "../operations/service";
 import { processDueJobs } from "./outbox";
 import type { Job } from "./types";
@@ -42,6 +43,16 @@ export function createJobs(
     // Kummies about to expire: 14, 3 and 1 day before (D-031). Needs the shop's web address.
     const webUrl = deps.operations?.webUrl;
     if (webUrl) {
+      // "Отново в наличност" for wished products (restocks opt-in, quiet hours respected, D-077).
+      list.push({
+        name: "restock-alerts",
+        schedule: "frequent",
+        timeoutMs: 60_000,
+        run: async ({ now, log }) => {
+          const sent = await sendRestockAlerts(db, webUrl, now);
+          if (sent > 0) log.info(`[restocks] ${sent} e-mail(s) queued`);
+        },
+      });
       list.push({
         name: "kummies-reminders",
         schedule: "daily",

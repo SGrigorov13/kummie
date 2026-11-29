@@ -61,7 +61,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 7. **Reminders.** Daily job: e-mail 14, 3 and 1 day before expiry while unused points remain;
    quiet hours do not apply to the 06:00 job's e-mails (sent in the morning).
 
-### Part 2 — Wishlist, collection, followed groups
+### Part 2 — Wishlist, collection, followed groups *(done, D-077, migration 0017)*
 
 8. Server-side lists for accounts; on sign-in the browser's lists are merged in.
 9. "Отново в наличност": e-mail when a wishlist product becomes available again (restocks opt-in).

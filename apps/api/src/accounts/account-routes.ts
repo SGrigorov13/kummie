@@ -8,7 +8,9 @@ import {
   OkResponse,
   Preferences,
   ProfileUpdate,
+  CustomerLists,
   KummiesAccount,
+  ListKindParam,
 } from "@kummie/contracts";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -21,6 +23,7 @@ import { enqueue } from "../jobs/outbox";
 import { CUSTOMER_COOKIE, requireCustomer, toAccount, type AccountDeps, type CustomerRow } from "./context";
 import { KUMMIES_REDEEM_CENTS, KUMMIES_REDEEM_COST } from "@kummie/core";
 import { kummiesState } from "../kummies/service";
+import { addToList, getLists, mergeLists, removeFromList } from "../lists/service";
 import { orderNumber } from "../shop/basics";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
@@ -176,6 +179,37 @@ export function accountRoutes(deps: AccountDeps): FastifyPluginAsyncZod {
     );
 
     // ---- Notification opt-ins and advertising consent ----
+
+    // ---- Wishlist, collection, followed groups (D-077) ----
+    const ListParams = z.object({ kind: ListKindParam, item: z.string().regex(/^[a-z0-9-]{1,80}$/) });
+
+    app.get("/account/lists", { schema: { response: { 200: CustomerLists } } }, async (request) =>
+      getLists(db, me(request).id),
+    );
+
+    app.post(
+      "/account/lists/merge",
+      { schema: { body: CustomerLists, response: { 200: CustomerLists } } },
+      async (request) => mergeLists(db, me(request).id, request.body),
+    );
+
+    app.put(
+      "/account/lists/:kind/:item",
+      { schema: { params: ListParams, response: { 200: CustomerLists } } },
+      async (request) => {
+        await addToList(db, me(request).id, request.params.kind, [request.params.item]);
+        return getLists(db, me(request).id);
+      },
+    );
+
+    app.delete(
+      "/account/lists/:kind/:item",
+      { schema: { params: ListParams, response: { 200: CustomerLists } } },
+      async (request) => {
+        await removeFromList(db, me(request).id, request.params.kind, request.params.item);
+        return getLists(db, me(request).id);
+      },
+    );
 
     app.get("/account/kummies", { schema: { response: { 200: KummiesAccount } } }, async (request) => {
       const state = await kummiesState(db, me(request).id);
