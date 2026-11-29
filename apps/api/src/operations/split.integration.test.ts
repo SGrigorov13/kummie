@@ -361,12 +361,99 @@ describe.skipIf(!safe)("Split shipments (D-073) on PostgreSQL", () => {
         "/checkout",
         { email: "mila@kummie.test", locale: "bg", address: ADDRESS, invoice: null, acceptTerms: true },
         false,
-        `kummie_cart=${cart?.value}`,
-      )
-    ).json() as { orderId: string; redirectUrl: string };
         cookie,
       )
     ).json() as { orderId: string; redirectUrl: string; number: string };
+    const sessionId = decodeURIComponent(checkout.redirectUrl.split("/fake-pay/")[1] ?? "");
+    await app.inject({
+      method: "POST",
+      url: `/fake-pay/${encodeURIComponent(sessionId)}/pay`,
+      payload: "x=1",
+      headers: { "content-type": "text/plain" },
+    });
+    const lines = await handle.db
+      .select()
+      .from(orderLines)
+      .where(eq(orderLines.orderId, checkout.orderId))
+      .orderBy(orderLines.position);
+    const [batch] = await handle.db
+      .insert(batches)
+      .values({ supplierId: "sp", status: "shipped", closesAt: new Date(), poReference: "PO-2026-0100" })
+      .returning();
+    const inserted = await handle.db
+      .insert(batchLines)
+      .values(
+        lines.map((l, i) => ({
+          batchId: batch?.id ?? "",
+          orderId: checkout.orderId,
+          orderLineId: l.id,
+          supplierSku: `SP-M${i}`,
+          description: l.title,
+          qty: 1,
+          unitCostCents: i === 0 ? 1100 : 800,
+        })),
+      )
+      .returning();
+
+    const costs = { transportCents: 500, dutyCents: 0, otherCents: 100 };
+    const saved = await call("PUT", `/admin-api/batches/${batch?.id}/costs`, costs, true);
+    expect(saved.statusCode).toBe(200);
+    expect(saved.json().costs).toEqual(costs);
+
+    const today = businessDay(new Date());
+    const [year, month] = today.split("-").map(Number) as [number, number];
+    const report = (
+      await call("GET", `/admin-api/reports/margin?year=${year}&month=${month}`, undefined, true)
+    ).json() as MarginReport;
+    const landed = landedCosts(
+      inserted.map((b) => ({ id: b.id, qty: b.qty, unitCostCents: b.unitCostCents })),
+      600,
+    );
+    const expected = lines.map((l, i) =>
+      lineMargin({
+        qty: l.qty,
+        refundedQty: l.refundedQty,
+        lineTotalCents: l.lineTotalCents,
+        vatCents: l.vatCents,
+        landedCents: landed.get(inserted[i]?.id ?? "") ?? null,
+      }),
+    );
+    expect(
+      report.rows.filter((r) => r.orderNumber === checkout.number).map((r) => [r.costCents, r.marginCents]),
+    ).toEqual(expected.map((e) => [e.costCents, e.marginCents]));
+    const order = report.byOrder.find((o) => o.orderNumber === checkout.number);
+    expect(order?.costCents).toBe(1100 + 800 + 600);
+    expect(order?.revenueCents).toBe(expected.reduce((s, e) => s + e.revenueCents, 0));
+    const csv = await call(
+      "GET",
+      `/admin-api/reports/margin.csv?year=${year}&month=${month}`,
+      undefined,
+      true,
+    );
+    expect(csv.headers["content-type"]).toContain("text/csv");
+    expect(csv.body).toContain(`${checkout.number};${today};`);
+    expect((await call("GET", `/admin-api/reports/margin?year=${year}&month=${month}`)).statusCode).toBe(401);
+  });
+
+  it("lets the order follow the part already sent when the rest is refunded instead", async () => {
+    // 2 units ordered, 1 counted at the hub 5 days ago, 1 never came (a shortage).
+    const [variant] = await handle.db
+      .select({ id: variants.id, sku: variants.sku })
+      .from(variants)
+      .innerJoin(products, eq(products.id, variants.productId))
+      .where(eq(products.status, "published"))
+      .limit(1);
+    const added = await call("PUT", "/cart/lines", { variantId: variant?.id, qty: 2, add: true });
+    const cart = added.cookies.find((x) => x.name === "kummie_cart");
+    const checkout = (
+      await call(
+        "POST",
+        "/checkout",
+        { email: "mila@kummie.test", locale: "bg", address: ADDRESS, invoice: null, acceptTerms: true },
+        false,
+        `kummie_cart=${cart?.value}`,
+      )
+    ).json() as { orderId: string; redirectUrl: string };
     const sessionId = decodeURIComponent(checkout.redirectUrl.split("/fake-pay/")[1] ?? "");
     await app.inject({
       method: "POST",
@@ -437,67 +524,5 @@ describe.skipIf(!safe)("Split shipments (D-073) on PostgreSQL", () => {
     expect(await status(id)).toBe("delivered");
     const [sent] = await handle.db.select().from(parcels).where(eq(parcels.orderId, id));
     expect(sent?.status).toBe("delivered");
-    const lines = await handle.db
-      .select()
-      .from(orderLines)
-      .where(eq(orderLines.orderId, checkout.orderId))
-      .orderBy(orderLines.position);
-    const [batch] = await handle.db
-      .insert(batches)
-      .values({ supplierId: "sp", status: "shipped", closesAt: new Date(), poReference: "PO-2026-0100" })
-      .returning();
-    const inserted = await handle.db
-      .insert(batchLines)
-      .values(
-        lines.map((l, i) => ({
-          batchId: batch?.id ?? "",
-          orderId: checkout.orderId,
-          orderLineId: l.id,
-          supplierSku: `SP-M${i}`,
-          description: l.title,
-          qty: 1,
-          unitCostCents: i === 0 ? 1100 : 800,
-        })),
-      )
-      .returning();
-
-    const costs = { transportCents: 500, dutyCents: 0, otherCents: 100 };
-    const saved = await call("PUT", `/admin-api/batches/${batch?.id}/costs`, costs, true);
-    expect(saved.statusCode).toBe(200);
-    expect(saved.json().costs).toEqual(costs);
-
-    const today = businessDay(new Date());
-    const [year, month] = today.split("-").map(Number) as [number, number];
-    const report = (
-      await call("GET", `/admin-api/reports/margin?year=${year}&month=${month}`, undefined, true)
-    ).json() as MarginReport;
-    const landed = landedCosts(
-      inserted.map((b) => ({ id: b.id, qty: b.qty, unitCostCents: b.unitCostCents })),
-      600,
-    );
-    const expected = lines.map((l, i) =>
-      lineMargin({
-        qty: l.qty,
-        refundedQty: l.refundedQty,
-        lineTotalCents: l.lineTotalCents,
-        vatCents: l.vatCents,
-        landedCents: landed.get(inserted[i]?.id ?? "") ?? null,
-      }),
-    );
-    expect(
-      report.rows.filter((r) => r.orderNumber === checkout.number).map((r) => [r.costCents, r.marginCents]),
-    ).toEqual(expected.map((e) => [e.costCents, e.marginCents]));
-    const order = report.byOrder.find((o) => o.orderNumber === checkout.number);
-    expect(order?.costCents).toBe(1100 + 800 + 600);
-    expect(order?.revenueCents).toBe(expected.reduce((s, e) => s + e.revenueCents, 0));
-    const csv = await call(
-      "GET",
-      `/admin-api/reports/margin.csv?year=${year}&month=${month}`,
-      undefined,
-      true,
-    );
-    expect(csv.headers["content-type"]).toContain("text/csv");
-    expect(csv.body).toContain(`${checkout.number};${today};`);
-    expect((await call("GET", `/admin-api/reports/margin?year=${year}&month=${month}`)).statusCode).toBe(401);
   });
 });
