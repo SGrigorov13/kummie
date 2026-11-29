@@ -1096,6 +1096,31 @@ export const orderRatings = pgTable(
   ],
 );
 
+export const customerListKindEnum = pgEnum("customer_list_kind", ["wishlist", "owned", "follow"]);
+
+/**
+ * The customer's wishlist, collection ("Имам го") and followed groups (M3 part 2, D-077): product
+ * slugs or group ids. Private — never shown to anyone else (minors rule). `lastAvailable` remembers
+ * a wished product's availability, so "back in stock" is e-mailed once when it comes back.
+ */
+export const customerLists = pgTable(
+  "customer_lists",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    kind: customerListKindEnum("kind").notNull(),
+    itemId: text("item_id").notNull(),
+    lastAvailable: boolean("last_available"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("customer_lists_item_unique").on(t.customerId, t.kind, t.itemId),
+    index("customer_lists_kind_idx").on(t.kind),
+  ],
+);
+
 export const parcelStatusEnum = pgEnum("parcel_status", [
   "labelled",
   "handed_over",

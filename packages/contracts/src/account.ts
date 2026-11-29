@@ -112,3 +112,17 @@ export const KummiesAccount = z.object({
   ),
 });
 export type KummiesAccount = z.infer<typeof KummiesAccount>;
+
+// ---------- Wishlist, collection, followed groups (M3 part 2, D-077) ----------
+
+const ListItem = z.string().regex(/^[a-z0-9-]{1,80}$/);
+export const CustomerLists = z.object({
+  /** Product addresses (slugs). */
+  wishlist: z.array(ListItem).max(500),
+  /** "Имам го": product slugs. */
+  owned: z.array(ListItem).max(500),
+  /** Group ids. */
+  follows: z.array(ListItem).max(500),
+});
+export type CustomerLists = z.infer<typeof CustomerLists>;
+export const ListKindParam = z.enum(["wishlist", "owned", "follow"]);

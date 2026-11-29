@@ -1,31 +1,24 @@
 "use client";
 
 /**
- * Browser-only state for the parts that are not on the server yet: wishlist and "I have it"
- * (collection), followed groups and the Club's Kummies preview (M3), plus the cookie choice.
- * Kept in this browser's localStorage only. Cart, checkout, orders and the account live on the API
- * since M1 (see `lib/shop.tsx`, `lib/account.ts`).
+ * The wishlist, the collection ("Имам го") and followed groups, plus the cookie choice.
+ *
+ * Signed-in customers keep the lists in their account (M3 part 2, D-077): on the first load the
+ * browser's lists are merged into the account and the browser keeps no copy (so nothing stays on a
+ * shared device). Guests keep them in this browser's localStorage only. The Kummies live in the
+ * account since M3 part 1 (`/account/kummies`).
  */
-import { businessDay, KUMMIES_REDEEM_COST, redeemKummies, type KummiesLot } from "@kummie/core";
+import { businessDay } from "@kummie/core";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-
-export type Age = "unknown" | "under18" | "18plus";
-
-export type HistoryEntry =
-  | { id: string; kind: "earn"; delta: number; orderId: string; at: string; validUntil: string }
-  | { id: string; kind: "redeem"; delta: number; creditCents: number; at: string };
+import { accountApi } from "./account";
 
 export type DemoState = {
   cookies: "unknown" | "essential";
   /** Product addresses (slugs). */
   wishlist: string[];
   owned: string[];
+  /** Group ids. */
   follows: string[];
-  /** Club preview until the Kummies ledger is shown in the account (M3). */
-  kummieLots: KummiesLot[];
-  creditCents: number;
-  history: HistoryEntry[];
-  age: Age;
 };
 
 export const initialDemoState: DemoState = {
@@ -33,13 +26,9 @@ export const initialDemoState: DemoState = {
   wishlist: [],
   owned: [],
   follows: [],
-  kummieLots: [],
-  creditCents: 0,
-  history: [],
-  age: "unknown",
 };
 
-/** Same key as before: old demo fields (cart, orders) are simply ignored and dropped on save. */
+/** Same key as before: old fields (cart, orders, the Kummies preview) are dropped on save. */
 const STORAGE_KEY = "kummie-local-v3";
 
 function load(): DemoState {
@@ -52,10 +41,6 @@ function load(): DemoState {
       wishlist: parsed.wishlist ?? [],
       owned: parsed.owned ?? [],
       follows: parsed.follows ?? [],
-      kummieLots: parsed.kummieLots ?? [],
-      creditCents: parsed.creditCents ?? 0,
-      history: parsed.history ?? [],
-      age: parsed.age ?? "unknown",
     };
   } catch {
     return initialDemoState;
@@ -66,18 +51,25 @@ function toggleId(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 }
 
+type ListKey = "wishlist" | "owned" | "follows";
+const KIND: Record<ListKey, "wishlist" | "owned" | "follow"> = {
+  wishlist: "wishlist",
+  owned: "owned",
+  follows: "follow",
+};
+
 type DemoStore = {
   state: DemoState;
   /** False during server render and the first client render (state is still the default). */
   hydrated: boolean;
+  /** The lists live in the customer's account (signed in). */
+  inAccount: boolean;
   /** Today's Bulgarian date (YYYY-MM-DD), set on the client after mount; "" before. */
   today: string;
   acceptEssentialCookies: () => void;
   toggleWishlist: (slug: string) => void;
   toggleOwned: (slug: string) => void;
   toggleFollow: (groupId: string) => void;
-  setAge: (age: Age) => void;
-  redeem: () => void;
 };
 
 const Ctx = createContext<DemoStore | null>(null);
@@ -85,61 +77,67 @@ const Ctx = createContext<DemoStore | null>(null);
 export function DemoStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DemoState>(initialDemoState);
   const [hydrated, setHydrated] = useState(false);
+  const [inAccount, setInAccount] = useState(false);
   const [today, setToday] = useState("");
 
   // localStorage is an external system that does not exist during server render, so the saved state
   // can only be read after mount; reading it in a lazy initialiser would break hydration.
   useEffect(() => {
+    const local = load();
     // oxlint-disable-next-line react/set-state-in-effect
-    setState(load());
+    setState(local);
     setToday(businessDay(new Date()));
     setHydrated(true);
+    // Signed in: the browser's lists join the account's, then the account is the only copy.
+    const hasLocal = local.wishlist.length + local.owned.length + local.follows.length > 0;
+    const fromAccount = hasLocal
+      ? accountApi.mergeLists({ wishlist: local.wishlist, owned: local.owned, follows: local.follows })
+      : accountApi.lists();
+    fromAccount.then(
+      (lists) => {
+        setInAccount(true);
+        setState((s) => ({ ...s, ...lists }));
+      },
+      () => undefined, // a guest: the lists stay in this browser
+    );
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const saved = inAccount ? { ...state, wishlist: [], owned: [], follows: [] } : state;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     } catch {
       // Storage full or blocked: keeps working in memory.
     }
-  }, [hydrated, state]);
+  }, [hydrated, inAccount, state]);
 
-  const update = useCallback((fn: (s: DemoState) => DemoState) => setState(fn), []);
+  const toggle = useCallback(
+    (key: ListKey, id: string) => {
+      const had = state[key].includes(id);
+      setState((s) => ({ ...s, [key]: toggleId(s[key], id) }));
+      if (!inAccount) return;
+      const request = had ? accountApi.removeFromList(KIND[key], id) : accountApi.addToList(KIND[key], id);
+      request.then(
+        (lists) => setState((s) => ({ ...s, ...lists })),
+        () => setState((s) => ({ ...s, [key]: toggleId(s[key], id) })), // undo when it failed
+      );
+    },
+    [inAccount, state],
+  );
 
   const api = useMemo<DemoStore>(
     () => ({
       state,
       hydrated,
+      inAccount,
       today,
-      acceptEssentialCookies: () => update((s) => ({ ...s, cookies: "essential" })),
-      toggleWishlist: (slug) => update((s) => ({ ...s, wishlist: toggleId(s.wishlist, slug) })),
-      toggleOwned: (slug) => update((s) => ({ ...s, owned: toggleId(s.owned, slug) })),
-      toggleFollow: (groupId) => update((s) => ({ ...s, follows: toggleId(s.follows, groupId) })),
-      setAge: (age) => update((s) => ({ ...s, age })),
-      redeem: () =>
-        update((s) => {
-          const now = new Date();
-          const result = redeemKummies(s.kummieLots, businessDay(now));
-          if (!result) return s;
-          return {
-            ...s,
-            kummieLots: result.lots,
-            creditCents: s.creditCents + result.creditCents,
-            history: [
-              {
-                id: `h-${now.getTime()}`,
-                kind: "redeem",
-                delta: -KUMMIES_REDEEM_COST,
-                creditCents: result.creditCents,
-                at: now.toISOString(),
-              },
-              ...s.history,
-            ],
-          };
-        }),
+      acceptEssentialCookies: () => setState((s) => ({ ...s, cookies: "essential" })),
+      toggleWishlist: (slug) => toggle("wishlist", slug),
+      toggleOwned: (slug) => toggle("owned", slug),
+      toggleFollow: (groupId) => toggle("follows", groupId),
     }),
-    [hydrated, state, today, update],
+    [hydrated, inAccount, state, today, toggle],
   );
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
