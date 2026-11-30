@@ -153,7 +153,10 @@ export function CheckoutView() {
       window.location.assign(result.redirectUrl);
     } catch (e) {
       const code = codeOf(e);
-      if (code === "exchange_not_possible") {
+      if (code === "drop_sold_out") {
+        setError(t("clubDrop.soldOutCheckout"));
+        await refresh();
+      } else if (code === "exchange_not_possible") {
         setError(t("exchange.problem.min_order"));
         await refresh();
       } else if (code === "kummies_not_available") {

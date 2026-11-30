@@ -5,6 +5,7 @@ import {
   CheckoutRequest,
   CheckoutResponse,
   IdParams,
+  ClubDropView,
   ComplaintRequest,
   InvoiceRequest,
   RatingRequest,
@@ -44,11 +45,13 @@ import { supplierAvailable } from "../catalogue/availability";
 import { documentFileName, renderDocumentPdf } from "../documents/pdf";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
 import { changeOrderStatus, StatusChangeError } from "./lifecycle";
+import { ClubDropError, dropView, enterDrop, openDropFor, reserveDropUnits } from "../club-drops/service";
 import { ComplaintError, fileCustomerComplaint } from "../complaints/service";
 import { rateOrder, RatingError } from "../ratings/service";
 import { requestReturn, ReturnError } from "../returns/service";
 import { InvoiceNotPossible, NumberRangeExhausted } from "../documents/issue";
 import {
+  confirmFreeOrder,
   orderDetail,
   orderNumber,
   requestLateInvoice,
@@ -204,7 +207,9 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         const customer = await customerFromRequest(db, request);
         const { cart } = await resolveCart(db, request, reply, { create: false, cookieSecure });
         const country = input.address.country;
-        const lines = cart ? await pricedLines(db, cart.id, country) : [];
+        // An open Club Drop (members only): promo prices, no €30 minimum, free delivery (D-080).
+        const drop = customer ? await openDropFor(db, cart?.clubDropId ?? null) : null;
+        const lines = cart ? await pricedLines(db, cart.id, country, drop?.items ?? []) : [];
         if (!cart || lines.length === 0) {
           return reply.code(409).send({ error: "empty_cart", message: "The cart is empty" });
         }
@@ -221,7 +226,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
 
         // Kummies (D-075, D-080): Exclusive Exchange items are covered by their Kummies; whole blocks
         // of 100 then go on the other goods, only for accounts, up to the rest of the balance.
-        const plan = await kummiesPlan(db, lines, customer?.id ?? null, input.kummiesBlocks);
+        const plan = await kummiesPlan(db, lines, customer?.id ?? null, input.kummiesBlocks, !!drop);
         if (input.kummiesBlocks > plan.maxBlocks) {
           return reply
             .code(409)
@@ -241,6 +246,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           new Date(),
           blocks * KUMMIES_REDEEM_CENTS,
           plan.exchangeCents,
+          !!drop,
         );
         // Exchange lines are covered in full; the blocks discount is spread over the other lines by
         // value, so VAT, documents and refunds stay exact.
@@ -257,79 +263,110 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         const key = customer ? null : randomToken();
         const { name, line1, line2, city, postcode, phone } = input.address;
 
-        const order = await db.transaction(async (tx) => {
-          if (cart.country !== country) await tx.update(carts).set({ country }).where(eq(carts.id, cart.id));
-          const [created] = await tx
-            .insert(orders)
-            .values({
-              customerId: customer?.id ?? null,
-              accessKey: key,
-              cartId: cart.id,
-              email,
-              locale: input.locale,
-              country,
-              address: { name, line1, line2, city, postcode, country, phone },
-              invoice: input.invoice,
-              goodsCents: quote.goodsCents,
-              shippingCents: quote.shippingCents,
-              totalCents: quote.totalCents,
-              vatCountry,
-              vatRateBp: Math.round(quote.vatRate * 10_000),
-              vatCents: quote.vatCents,
-              shippingVatCents: shares.shipping,
-              kummies: quote.kummies,
-              kummiesSpent: blocks * KUMMIES_REDEEM_COST + plan.exchangeKummies,
-              kummiesDiscountCents: quote.kummiesDiscountCents + quote.exchangeCents,
-              termsVersion: TERMS_VERSION,
-            })
-            .returning();
-          if (!created) throw new Error("order not created");
-          await tx.insert(orderLines).values(
-            lines.map((l, position) => ({
-              orderId: created.id,
-              variantId: l.variantId,
-              productId: l.productId,
-              title: l.title,
-              version: l.version,
-              sku: l.sku,
-              sourcing: l.sourcing,
-              unitPriceCents: l.priceCents,
-              qty: l.qty,
-              lineTotalCents: l.lineTotalCents,
-              vatCents: shares.lines[position] ?? 0,
-              discountCents: discounts[position] ?? 0,
-              kummiesCost: l.exchangeKummies,
-              // The calculated window is frozen with the order (D-071); otherwise the product's text.
-              dispatchEstimate: l.deliveryWindow
-                ? {
-                    bg: `${t("bg", "delivery.expected")}: ${formatDeliveryWindow(l.deliveryWindow, "bg")}`,
-                    en: `${t("en", "delivery.expected")}: ${formatDeliveryWindow(l.deliveryWindow, "en")}`,
-                  }
-                : l.dispatchEstimate,
-              position,
-            })),
-          );
-          await tx.insert(orderEvents).values({
-            orderId: created.id,
-            type: "created",
-            toStatus: "pending_payment",
-            actor: "customer",
-            data: { termsVersion: TERMS_VERSION },
-          });
-          if (customer && input.saveAddress) {
-            const [{ count } = { count: 0 }] = await tx
-              .select({ count: sql<number>`count(*)::int` })
-              .from(addresses)
-              .where(eq(addresses.customerId, customer.id));
-            if (count < MAX_ADDRESSES) {
-              await tx
-                .insert(addresses)
-                .values({ ...input.address, customerId: customer.id, isDefault: count === 0 });
+        const order = await db
+          .transaction(async (tx) => {
+            if (cart.country !== country)
+              await tx.update(carts).set({ country }).where(eq(carts.id, cart.id));
+            // Limited items are never sold beyond their units (locked until the order is stored).
+            if (drop) {
+              await reserveDropUnits(
+                tx,
+                drop.drop.id,
+                lines.map((l) => ({ variantId: l.variantId, qty: l.qty })),
+              );
             }
-          }
-          return created;
-        });
+            const [created] = await tx
+              .insert(orders)
+              .values({
+                customerId: customer?.id ?? null,
+                accessKey: key,
+                cartId: cart.id,
+                email,
+                locale: input.locale,
+                country,
+                address: { name, line1, line2, city, postcode, country, phone },
+                invoice: input.invoice,
+                goodsCents: quote.goodsCents,
+                shippingCents: quote.shippingCents,
+                totalCents: quote.totalCents,
+                vatCountry,
+                vatRateBp: Math.round(quote.vatRate * 10_000),
+                vatCents: quote.vatCents,
+                shippingVatCents: shares.shipping,
+                kummies: quote.kummies,
+                kummiesSpent: blocks * KUMMIES_REDEEM_COST + plan.exchangeKummies,
+                clubDropId: drop?.drop.id ?? null,
+                kummiesDiscountCents: quote.kummiesDiscountCents + quote.exchangeCents,
+                termsVersion: TERMS_VERSION,
+              })
+              .returning();
+            if (!created) throw new Error("order not created");
+            await tx.insert(orderLines).values(
+              lines.map((l, position) => ({
+                orderId: created.id,
+                variantId: l.variantId,
+                productId: l.productId,
+                title: l.title,
+                version: l.version,
+                sku: l.sku,
+                sourcing: l.sourcing,
+                unitPriceCents: l.priceCents,
+                qty: l.qty,
+                lineTotalCents: l.lineTotalCents,
+                vatCents: shares.lines[position] ?? 0,
+                discountCents: discounts[position] ?? 0,
+                kummiesCost: l.exchangeKummies,
+                // The calculated window is frozen with the order (D-071); otherwise the product's text.
+                dispatchEstimate: l.deliveryWindow
+                  ? {
+                      bg: `${t("bg", "delivery.expected")}: ${formatDeliveryWindow(l.deliveryWindow, "bg")}`,
+                      en: `${t("en", "delivery.expected")}: ${formatDeliveryWindow(l.deliveryWindow, "en")}`,
+                    }
+                  : l.dispatchEstimate,
+                position,
+              })),
+            );
+            await tx.insert(orderEvents).values({
+              orderId: created.id,
+              type: "created",
+              toStatus: "pending_payment",
+              actor: "customer",
+              data: { termsVersion: TERMS_VERSION },
+            });
+            if (customer && input.saveAddress) {
+              const [{ count } = { count: 0 }] = await tx
+                .select({ count: sql<number>`count(*)::int` })
+                .from(addresses)
+                .where(eq(addresses.customerId, customer.id));
+              if (count < MAX_ADDRESSES) {
+                await tx
+                  .insert(addresses)
+                  .values({ ...input.address, customerId: customer.id, isDefault: count === 0 });
+              }
+            }
+            return created;
+          })
+          .catch((error: unknown) => {
+            if (error instanceof ClubDropError && error.code === "sold_out") return null;
+            throw error;
+          });
+        if (!order) {
+          return reply
+            .code(409)
+            .send({ error: "drop_sold_out", message: "A limited Club Drop item is sold out" });
+        }
 
+        // Nothing to pay in money (only Kummies items, free delivery): confirmed at once (D-080).
+        if (order.totalCents === 0) {
+          await confirmFreeOrder(deps, order.id);
+          const web = deps.webUrl.replace(/\/$/, "");
+          return {
+            orderId: order.id,
+            number: orderNumber(order.seq),
+            orderKey: key,
+            redirectUrl: `${web}/${order.locale}/orders/${order.id}?paid=1`,
+          };
+        }
         try {
           const redirectUrl = await startPayment(deps, order, key);
           return { orderId: order.id, number: orderNumber(order.seq), orderKey: key, redirectUrl };
@@ -458,6 +495,56 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         deps.kick?.();
         const [fresh] = await db.select().from(orders).where(eq(orders.id, order.id));
         return orderDetail(db, fresh ?? order);
+      },
+    );
+
+    // ---- KUMMIE Club Drop (D-080, D-081) ----
+
+    app.get(
+      "/club-drops/:token",
+      {
+        schema: {
+          params: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{10,64}$/) }),
+          response: { 200: ClubDropView, 404: ApiError },
+        },
+      },
+      async (request, reply) => {
+        try {
+          return await dropView(db, request.params.token);
+        } catch (error) {
+          if (error instanceof ClubDropError)
+            return reply.code(404).send({ error: "not_found", message: error.message });
+          throw error;
+        }
+      },
+    );
+
+    app.post(
+      "/club-drops/:token/enter",
+      {
+        config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+        schema: {
+          params: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{10,64}$/) }),
+          response: { 200: Cart, 401: ApiError, 404: ApiError, 409: ApiError },
+        },
+      },
+      async (request, reply) => {
+        const customer = await customerFromRequest(db, request);
+        if (!customer)
+          return reply.code(401).send({ error: "sign_in", message: "Club Drops are for members" });
+        const { cart } = await resolveCart(db, request, reply, { create: true, cookieSecure });
+        if (!cart) throw new Error("cart not created");
+        try {
+          await enterDrop(db, cart.id, request.params.token);
+        } catch (error) {
+          if (error instanceof ClubDropError)
+            return reply
+              .code(error.code === "not_found" ? 404 : 409)
+              .send({ error: `drop_${error.code}`, message: error.message });
+          throw error;
+        }
+        const [updated] = await db.select().from(carts).where(eq(carts.id, cart.id));
+        return cartView(db, updated ?? cart, true, customer.id);
       },
     );
 

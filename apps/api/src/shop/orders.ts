@@ -138,6 +138,64 @@ function paidEmail(deps: ShopDeps, order: OrderRow, dispatch: string, key: strin
 }
 
 /**
+ * What follows a confirmed payment (or an order paid only with Kummies): the Kummies spent and
+ * earned, the referral reward, the bought lines leave the cart, and the "paid" e-mail.
+ */
+async function afterPayment(deps: ShopDeps, tx: Tx, locked: OrderRow, documentIds: string[]) {
+  const lines = await tx.select().from(orderLines).where(eq(orderLines.orderId, locked.id));
+  // The Kummies used on the order are taken on payment, soonest-expiring first (D-031, D-075).
+  if (locked.customerId) await spendForOrder(tx, locked.customerId, locked.id, locked.kummiesSpent);
+  // The friend's first paid order brings the referrer 10 Kummies (D-075, D-078).
+  await rewardReferral(tx, locked);
+  if (locked.customerId && locked.kummies > 0) {
+    const earnedOn = businessDay(new Date());
+    await tx
+      .insert(kummiesLedger)
+      .values({
+        customerId: locked.customerId,
+        orderId: locked.id,
+        kind: "earn",
+        amount: locked.kummies,
+        earnedOn,
+        validUntil: kummiesValidUntil(earnedOn),
+      })
+      .onConflictDoNothing();
+  }
+  if (locked.cartId) {
+    await clearBought(
+      tx,
+      locked.cartId,
+      lines.map((l) => l.variantId).filter((id): id is string => !!id),
+    );
+  }
+  const dispatch = [...new Set(lines.map((l) => l.dispatchEstimate[locked.locale]).filter(Boolean))].join(
+    "; ",
+  );
+  const key = `order-paid:${locked.id}`;
+  await enqueue(
+    tx,
+    "email",
+    paidEmail(deps, locked, dispatch, key, documentIds) as unknown as Record<string, unknown>,
+    key,
+  );
+}
+
+/**
+ * An order with nothing to pay in money (only Kummies items during a Club Drop with free delivery,
+ * D-080): confirmed at once, without a card payment and without a sales document (no payment
+ * received; the accountant confirms the treatment, task 24).
+ */
+export async function confirmFreeOrder(deps: ShopDeps, orderId: string) {
+  await deps.db.transaction(async (tx) => {
+    const [locked] = await tx.select().from(orders).where(eq(orders.id, orderId)).for("update");
+    if (!locked || locked.status !== "pending_payment" || locked.totalCents !== 0) return;
+    await transition(tx, locked, "paid", "kummies", "paid_with_kummies");
+    await afterPayment(deps, tx, locked, []);
+  });
+  deps.kick?.();
+}
+
+/**
  * Applies a verified provider event. Idempotent: a repeated "authorized" for a paid order does
  * nothing. Payment moves the order to `paid`, earns Kummies (accounts only, D-027/D-031), empties
  * the bought items from the cart and queues the confirmation e-mail.
@@ -202,47 +260,11 @@ export async function processPaymentEvent(
       },
       company,
     );
-    const lines = await tx.select().from(orderLines).where(eq(orderLines.orderId, locked.id));
-    // The Kummies used on the order are taken on payment, soonest-expiring first (D-031, D-075).
-    if (locked.customerId) await spendForOrder(tx, locked.customerId, locked.id, locked.kummiesSpent);
-    // The friend's first paid order brings the referrer 10 Kummies (D-075, D-078).
-    await rewardReferral(tx, locked);
-    if (locked.customerId && locked.kummies > 0) {
-      const earnedOn = businessDay(new Date());
-      await tx
-        .insert(kummiesLedger)
-        .values({
-          customerId: locked.customerId,
-          orderId: locked.id,
-          kind: "earn",
-          amount: locked.kummies,
-          earnedOn,
-          validUntil: kummiesValidUntil(earnedOn),
-        })
-        .onConflictDoNothing();
-    }
-    if (locked.cartId) {
-      await clearBought(
-        tx,
-        locked.cartId,
-        lines.map((l) => l.variantId).filter((id): id is string => !!id),
-      );
-    }
-    const dispatch = [...new Set(lines.map((l) => l.dispatchEstimate[locked.locale]).filter(Boolean))].join(
-      "; ",
-    );
-    const key = `order-paid:${locked.id}`;
-    await enqueue(
+    await afterPayment(
+      deps,
       tx,
-      "email",
-      paidEmail(
-        deps,
-        locked,
-        dispatch,
-        key,
-        documents.map((d) => d.id),
-      ) as unknown as Record<string, unknown>,
-      key,
+      locked,
+      documents.map((d) => d.id),
     );
     return true;
   });

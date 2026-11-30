@@ -59,6 +59,8 @@ export const Cart = z.object({
   kummies: z
     .object({ balance: z.number().int(), maxBlocks: z.number().int(), blocks: z.number().int() })
     .nullable(),
+  /** An open Club Drop for this cart: no €30 minimum, free delivery, limited items (D-080). */
+  clubDrop: z.object({ name: z.string(), endsAt: z.string() }).nullable(),
   /** Exclusive Exchange items in the cart: their Kummies and what still stops the order (D-080). */
   exchange: z.object({
     kummies: z.number().int(),

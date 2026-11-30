@@ -84,6 +84,15 @@ async function cancel(deps: ShopDeps, order: OrderRow, actor: string, note: stri
     return;
   }
 
+  // Paid only with Kummies (D-080): nothing goes back to a card, the Kummies come back.
+  if (order.totalCents === 0) {
+    await db.transaction(async (tx) => {
+      await transition(tx, order, "cancelled", actor, "cancelled", note ? { note } : {});
+      if (order.customerId) await restoreForOrder(tx, order.customerId, order.id, order.kummiesSpent, "full");
+      await queueStatusEmail(deps, tx, order, "cancelled");
+    });
+    return;
+  }
   // After a partial refund (missing or damaged units) the full refund would pay back too much.
   const earlier = await db.select({ id: refunds.id }).from(refunds).where(eq(refunds.orderId, order.id));
   if (earlier.length > 0)

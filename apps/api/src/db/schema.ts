@@ -405,6 +405,8 @@ export const carts = pgTable(
     customerId: uuid("customer_id").references(() => customers.id, { onDelete: "cascade" }),
     guestTokenHash: text("guest_token_hash"),
     country: shippingCountryEnum("country").notNull().default("BG"),
+    /** A Club Drop opened from its link for this cart (checked against its dates). */
+    clubDropId: uuid("club_drop_id"),
     ...timestamps,
   },
   (t) => [
@@ -495,6 +497,8 @@ export const orders = pgTable(
     kummies: integer("kummies").notNull(),
     /** Kummies the customer used on this order and the discount they gave (D-030, D-075). */
     kummiesSpent: integer("kummies_spent").notNull().default(0),
+    /** Bought during this Club Drop (no €30 minimum, free delivery, limited items, D-080). */
+    clubDropId: uuid("club_drop_id"),
     kummiesDiscountCents: integer("kummies_discount_cents").notNull().default(0),
     termsVersion: text("terms_version").notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
@@ -505,7 +509,7 @@ export const orders = pgTable(
     index("orders_status_idx").on(t.status),
     check(
       "orders_total",
-      sql`${t.totalCents} = ${t.goodsCents} + ${t.shippingCents} - ${t.kummiesDiscountCents} and ${t.totalCents} > 0`,
+      sql`${t.totalCents} = ${t.goodsCents} + ${t.shippingCents} - ${t.kummiesDiscountCents} and ${t.totalCents} >= 0`,
     ),
   ],
 );
@@ -1162,6 +1166,42 @@ export const referrals = pgTable(
   (t) => [
     uniqueIndex("referrals_friend_unique").on(t.friendId),
     index("referrals_referrer_idx").on(t.referrerId),
+  ],
+);
+
+/** KUMMIE Club Drop (D-080, D-081): a ~72-hour members' event opened by a secret link. */
+export const clubDrops = pgTable(
+  "club_drops",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    /** Secret part of the link sent to members with the "Club drops" opt-in. */
+    token: text("token").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    emailSentAt: timestamp("email_sent_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("club_drops_token_unique").on(t.token)],
+);
+
+/** The limited items of a drop: a fixed promo price in Kummies and a number of units. */
+export const clubDropItems = pgTable(
+  "club_drop_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    dropId: uuid("drop_id")
+      .notNull()
+      .references(() => clubDrops.id, { onDelete: "cascade" }),
+    variantId: uuid("variant_id")
+      .notNull()
+      .references(() => variants.id),
+    kummiesPrice: integer("kummies_price").notNull(),
+    unitLimit: integer("unit_limit").notNull(),
+  },
+  (t) => [
+    uniqueIndex("club_drop_items_drop_variant_unique").on(t.dropId, t.variantId),
+    check("club_drop_items_positive", sql`${t.kummiesPrice} > 0 and ${t.unitLimit} > 0`),
   ],
 );
 

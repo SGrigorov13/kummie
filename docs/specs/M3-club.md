@@ -87,7 +87,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
     the rules; under 18 with the parent's e-mail confirmation (declaration, name, time, IP, rules
     version; withdrawable); random, recorded draw; a minor's prize goes to the parent, who confirms
     again; winners published.
-17. **KUMMIE Club Drop** (twice a year, ~72 h, "Club drops" opt-in, special link): an Exclusive
+17. **KUMMIE Club Drop** *(done, D-083, migrations 0020–0021)* (twice a year, ~72 h, "Club drops" opt-in, special link): an Exclusive
     Exchange window without the €30 minimum and with free delivery, with **three limited items at a
     fixed promo price in Kummies** ("първите 10"), first come first served — no draw (D-081).
 
