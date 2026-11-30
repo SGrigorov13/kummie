@@ -16,7 +16,7 @@ import {
 /** Days a returned point stays usable when its original expiry has passed meanwhile (D-075). */
 export const KUMMIES_RESTORE_GRACE_DAYS = 30;
 
-export type LedgerKind = "earn" | "spend" | "expire" | "revoke" | "adjust" | "restore";
+export type LedgerKind = "earn" | "spend" | "expire" | "revoke" | "adjust" | "restore" | "referral";
 
 export type LedgerEntry = {
   id: string;
@@ -94,7 +94,7 @@ export function replayKummies(entries: readonly LedgerEntry[], today: string): K
       const earnedOn = e.earnedOn ?? day;
       addLot(e.id, earnedOn, e.validUntil ?? kummiesValidUntil(earnedOn), e.amount);
       if (e.orderId) ownLot.set(e.orderId, e.id);
-    } else if (e.kind === "adjust" && e.amount > 0) {
+    } else if ((e.kind === "adjust" || e.kind === "referral") && e.amount > 0) {
       addLot(e.id, day, e.validUntil ?? kummiesValidUntil(day), e.amount);
     } else if (e.kind === "spend" && e.amount < 0) {
       const portions = take(-e.amount, day);
@@ -115,7 +115,7 @@ export function replayKummies(entries: readonly LedgerEntry[], today: string): K
         left -= qty;
       }
       if (left > 0) addLot(`${e.id}:rest`, day, addDays(day, KUMMIES_RESTORE_GRACE_DAYS), left);
-    } else if ((e.kind === "revoke" || e.kind === "adjust") && e.amount < 0) {
+    } else if ((e.kind === "revoke" || e.kind === "adjust" || e.kind === "referral") && e.amount < 0) {
       take(-e.amount, day, e.orderId ? ownLot.get(e.orderId) : undefined);
     }
   }

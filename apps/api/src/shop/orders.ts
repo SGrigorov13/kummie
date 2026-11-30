@@ -31,6 +31,7 @@ import { canRate, orderRating } from "../ratings/service";
 import { orderReturns, withdrawalInfo } from "../returns/view";
 import { issueLateInvoice, issueSaleDocuments } from "../documents/issue";
 import { spendForOrder } from "../kummies/service";
+import { rewardReferral } from "../referrals/service";
 import { orderNumber, type OrderRow, type Tx } from "./basics";
 import { clearBought } from "./cart-store";
 
@@ -204,6 +205,8 @@ export async function processPaymentEvent(
     const lines = await tx.select().from(orderLines).where(eq(orderLines.orderId, locked.id));
     // The Kummies used on the order are taken on payment, soonest-expiring first (D-031, D-075).
     if (locked.customerId) await spendForOrder(tx, locked.customerId, locked.id, locked.kummiesSpent);
+    // The friend's first paid order brings the referrer 10 Kummies (D-075, D-078).
+    await rewardReferral(tx, locked);
     if (locked.customerId && locked.kummies > 0) {
       const earnedOn = businessDay(new Date());
       await tx

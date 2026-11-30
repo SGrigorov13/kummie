@@ -11,6 +11,7 @@ import {
   CustomerLists,
   KummiesAccount,
   ListKindParam,
+  ReferralInfo,
 } from "@kummie/contracts";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -24,6 +25,7 @@ import { CUSTOMER_COOKIE, requireCustomer, toAccount, type AccountDeps, type Cus
 import { KUMMIES_REDEEM_CENTS, KUMMIES_REDEEM_COST } from "@kummie/core";
 import { kummiesState } from "../kummies/service";
 import { addToList, getLists, mergeLists, removeFromList } from "../lists/service";
+import { referralInfo } from "../referrals/service";
 import { orderNumber } from "../shop/basics";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
@@ -209,6 +211,10 @@ export function accountRoutes(deps: AccountDeps): FastifyPluginAsyncZod {
         await removeFromList(db, me(request).id, request.params.kind, request.params.item);
         return getLists(db, me(request).id);
       },
+    );
+
+    app.get("/account/referral", { schema: { response: { 200: ReferralInfo } } }, async (request) =>
+      referralInfo(db, me(request), deps.webUrl),
     );
 
     app.get("/account/kummies", { schema: { response: { 200: KummiesAccount } } }, async (request) => {

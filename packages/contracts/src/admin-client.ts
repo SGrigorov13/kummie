@@ -16,6 +16,7 @@ import {
 } from "./admin";
 import { CategoryList, GroupList } from "./catalogue";
 import { ApiRequestError, type FetchLike } from "./client";
+import { AdminReferrerList } from "./account";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
@@ -121,6 +122,9 @@ export function createAdminClient({
     getOrder: (id: string) => call("GET", `/admin-api/orders/${id}`, AdminOrder),
     changeOrderStatus: (id: string, change: OrderStatusChange) =>
       call("POST", `/admin-api/orders/${id}/status`, AdminOrder, change),
+    referrers: () => call("GET", "/admin-api/referrals", AdminReferrerList),
+    setReferralActive: (customerId: string, active: boolean) =>
+      call("PUT", `/admin-api/referrals/${customerId}`, AdminReferrerList, { active }),
     ratings: (low = false) => call("GET", `/admin-api/ratings${low ? "?low=1" : ""}`, RatingList),
     ratingHandled: (id: string, input: RatingHandledInput) =>
       call("POST", `/admin-api/ratings/${id}/handled`, RatingList, input),

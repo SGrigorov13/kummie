@@ -30,6 +30,7 @@ import {
   type AccountDeps,
   type CustomerRow,
 } from "./context";
+import { recordReferral } from "../referrals/service";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
 const AgeError = ApiError.extend({ minimumAge: z.number() });
@@ -184,6 +185,8 @@ export function customerAuthRoutes(deps: AccountDeps): FastifyPluginAsyncZod {
               .returning();
           }
           if (!row) throw new Error("customer not saved");
+          // "Доведи приятел" (D-078): who invited this customer.
+          await recordReferral(tx, row, input.referralCode);
           await tx.insert(consents).values({
             customerId: row.id,
             kind: "terms",

@@ -598,6 +598,7 @@ export const kummiesEntryEnum = pgEnum("kummies_entry", [
   "revoke",
   "adjust",
   "restore",
+  "referral",
 ]);
 
 /**
@@ -1118,6 +1119,45 @@ export const customerLists = pgTable(
   (t) => [
     uniqueIndex("customer_lists_item_unique").on(t.customerId, t.kind, t.itemId),
     index("customer_lists_kind_idx").on(t.kind),
+  ],
+);
+
+/** "Доведи приятел" (D-078): one personal code per customer aged 13+; staff can stop a code. */
+export const referralCodes = pgTable(
+  "referral_codes",
+  {
+    customerId: uuid("customer_id")
+      .primaryKey()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("referral_codes_code_unique").on(t.code)],
+);
+
+/**
+ * Who invited whom (one referrer per friend). The reward is given on the friend's first paid order
+ * and taken back if that order is refunded in full (D-075); then the next paid order counts.
+ */
+export const referrals = pgTable(
+  "referrals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    referrerId: uuid("referrer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    friendId: uuid("friend_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    rewardOrderId: uuid("reward_order_id").references(() => orders.id),
+    rewardedAt: timestamp("rewarded_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("referrals_friend_unique").on(t.friendId),
+    index("referrals_referrer_idx").on(t.referrerId),
   ],
 );
 

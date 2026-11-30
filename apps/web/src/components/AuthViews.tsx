@@ -110,6 +110,10 @@ export function SignUpView({ today }: { today: string }) {
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // "Доведи приятел" (D-078): the code from the friend's link or QR code (?ref=…).
+  const [referralCode] = useState(() =>
+    typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("ref") ?? ""),
+  );
   const set = (key: keyof typeof form, value: string | boolean) => setForm({ ...form, [key]: value });
 
   async function submit(event: FormEvent) {
@@ -118,7 +122,12 @@ export function SignUpView({ today }: { today: string }) {
     setBusy(true);
     setError(null);
     try {
-      await accountApi.signUp({ ...form, acceptTerms: true, locale });
+      await accountApi.signUp({
+        ...form,
+        acceptTerms: true,
+        locale,
+        ...(referralCode ? { referralCode } : {}),
+      });
       setSentTo(form.email);
     } catch (e) {
       const code = codeOf(e);

@@ -68,7 +68,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 10. Recommendations: products of followed groups and of the same groups as the wishlist; never
     invented stock or dates.
 
-### Part 3 — "Доведи приятел"
+### Part 3 — "Доведи приятел" *(done, D-078, migration 0018)*
 
 11. Personal code, link and QR code (13+); the friend's sign-up records the referrer.
 12. 10 Kummies on the friend's first paid order; taken back on its full refund.
