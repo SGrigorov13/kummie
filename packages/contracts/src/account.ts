@@ -142,7 +142,13 @@ export const ReferralInfo = z.object({
   active: z.boolean(),
   invited: z.number().int(),
   rewarded: z.number().int(),
-  kummiesPerFriend: z.number().int(),
+  /** The reward scheme (D-079): from `orderFromCents` → `firstKummies`, +`stepKummies` per €30. */
+  reward: z.object({
+    orderFromCents: z.number().int(),
+    firstKummies: z.number().int(),
+    stepKummies: z.number().int(),
+    stepCents: z.number().int(),
+  }),
 });
 export type ReferralInfo = z.infer<typeof ReferralInfo>;
 

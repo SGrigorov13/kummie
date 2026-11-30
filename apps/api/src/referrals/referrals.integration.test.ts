@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import type { AdminReferrerList, KummiesAccount, LoginResponse, ReferralInfo } from "@kummie/contracts";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { referralReward } from "@kummie/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { EmailAdapter, EmailMessage } from "../adapters/email";
 import { FakePaymentProvider } from "../adapters/fake-payment";
@@ -47,6 +48,7 @@ describe.skipIf(!safe)("Доведи приятел (D-078) on PostgreSQL", () =
   };
   let ip = 0;
   let variantId = "";
+  let priceCents = 0;
   let staffCookie = "";
 
   function call(
@@ -85,8 +87,8 @@ describe.skipIf(!safe)("Доведи приятел (D-078) on PostgreSQL", () =
     const verified = await call("POST", "/auth/verify", { token });
     return `kummie_session=${verified.cookies.find((x) => x.name === "kummie_session")?.value}`;
   }
-  async function paidOrder(cookie: string) {
-    await call("PUT", "/cart/lines", { variantId, qty: 1 }, { cookie });
+  async function paidOrder(cookie: string, qty = 1) {
+    await call("PUT", "/cart/lines", { variantId, qty }, { cookie });
     const checkout = (
       await call(
         "POST",
@@ -129,13 +131,15 @@ describe.skipIf(!safe)("Доведи приятел (D-078) on PostgreSQL", () =
         shop,
       },
     });
+    // A version under €30, so one unit is a small first order.
     const [row] = await handle.db
-      .select({ id: variants.id })
+      .select({ id: variants.id, priceCents: variants.priceCents })
       .from(variants)
       .innerJoin(products, eq(products.id, variants.productId))
-      .where(eq(products.status, "published"))
+      .where(and(eq(products.status, "published"), lt(variants.priceCents, 3000)))
       .limit(1);
     variantId = row?.id ?? "";
+    priceCents = row?.priceCents ?? 0;
     await createStaff(handle.db, {
       email: "boss@kummie.test",
       name: "Boss",
@@ -170,7 +174,12 @@ describe.skipIf(!safe)("Доведи приятел (D-078) on PostgreSQL", () =
   it("gives the referrer 10 Kummies on the friend's first paid order, takes them back on its refund", async () => {
     const mara = await signUp("mara@kummie.test");
     const info = (await call("GET", "/account/referral", undefined, { cookie: mara })).json() as ReferralInfo;
-    expect(info).toMatchObject({ eligible: true, active: true, invited: 0, kummiesPerFriend: 10 });
+    expect(info).toMatchObject({
+      eligible: true,
+      active: true,
+      invited: 0,
+      reward: { orderFromCents: 3000, firstKummies: 60, stepKummies: 30, stepCents: 3000 },
+    });
     expect(info.link).toBe(`${WEB}/bg/signup?ref=${info.code}`);
     expect(info.qrSvg).toMatch(/^<svg/);
 
@@ -180,21 +189,29 @@ describe.skipIf(!safe)("Доведи приятел (D-078) on PostgreSQL", () =
     const friend = await signUp("niki@kummie.test", typed);
     expect((await handle.db.select().from(referrals)).length).toBe(1);
 
-    const first = await paidOrder(friend);
-    expect(await balance(mara)).toBe(10);
+    // A first order under €30 brings nothing; the referral waits for an order of €30+.
+    await paidOrder(friend, 1);
+    expect(await balance(mara)).toBe(0);
+
+    // €60+ of goods: 60 + 30 = 90 Kummies or more, by the €30 steps (D-079).
+    const qty = Math.ceil(6000 / priceCents);
+    const reward = referralReward(qty * priceCents);
+    expect(reward).toBeGreaterThanOrEqual(90);
+    const first = await paidOrder(friend, qty);
+    expect(await balance(mara)).toBe(reward);
     const history = (
       (await call("GET", "/account/kummies", undefined, { cookie: mara })).json() as KummiesAccount
     ).history;
-    expect(history[0]).toMatchObject({ kind: "referral", amount: 10 });
+    expect(history[0]).toMatchObject({ kind: "referral", amount: reward });
 
     // A second order brings nothing more.
-    await paidOrder(friend);
-    expect(await balance(mara)).toBe(10);
+    await paidOrder(friend, qty);
+    expect(await balance(mara)).toBe(reward);
     expect(
       ((await call("GET", "/account/referral", undefined, { cookie: mara })).json() as ReferralInfo).rewarded,
     ).toBe(1);
 
-    // The rewarded order is refunded in full: the 10 Kummies go back.
+    // The rewarded order is refunded in full: the reward goes back.
     await call("POST", `/orders/${first}/cancel`, {}, { cookie: friend });
     expect(await balance(mara)).toBe(0);
   });

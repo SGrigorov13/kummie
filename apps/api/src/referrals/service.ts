@@ -5,7 +5,11 @@ import {
   canInvite,
   kummiesValidUntil,
   normaliseReferralCode,
-  REFERRAL_KUMMIES,
+  REFERRAL_FIRST_KUMMIES,
+  REFERRAL_ORDER_FROM_CENTS,
+  REFERRAL_STEP_CENTS,
+  REFERRAL_STEP_KUMMIES,
+  referralReward,
   referralCode,
 } from "@kummie/core";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
@@ -15,6 +19,13 @@ import { customers, kummiesLedger, referralCodes, referrals } from "../db/schema
 import type { OrderRow, Tx } from "../shop/basics";
 
 type Customer = typeof customers.$inferSelect;
+
+const REWARD = {
+  orderFromCents: REFERRAL_ORDER_FROM_CENTS,
+  firstKummies: REFERRAL_FIRST_KUMMIES,
+  stepKummies: REFERRAL_STEP_KUMMIES,
+  stepCents: REFERRAL_STEP_CENTS,
+};
 
 /** The customer's code, made on first use (only for customers aged 13+, D-075). */
 async function ensureCode(db: Database, customer: Customer) {
@@ -43,7 +54,7 @@ export async function referralInfo(db: Database, customer: Customer, webUrl: str
     active: false,
     invited: 0,
     rewarded: 0,
-    kummiesPerFriend: REFERRAL_KUMMIES,
+    reward: REWARD,
   };
   if (!canInvite(customer.birthDate, businessDay(new Date()))) return none;
   const row = await ensureCode(db, customer);
@@ -63,7 +74,7 @@ export async function referralInfo(db: Database, customer: Customer, webUrl: str
     active: row.active,
     invited: counts?.invited ?? 0,
     rewarded: counts?.rewarded ?? 0,
-    kummiesPerFriend: REFERRAL_KUMMIES,
+    reward: REWARD,
   };
 }
 
@@ -90,9 +101,14 @@ export async function recordReferral(tx: Tx, friend: Customer, input: string | u
     .onConflictDoNothing();
 }
 
-/** On a paid order: the friend's first paid order brings the referrer 10 Kummies (D-075). */
+/**
+ * On a paid order: the friend's first paid order of €30 or more brings the referrer 60 Kummies, plus
+ * 30 for every further €30 (D-079). A smaller order leaves the referral waiting for the next one.
+ */
 export async function rewardReferral(tx: Tx, order: OrderRow) {
   if (!order.customerId) return;
+  const amount = referralReward(order.goodsCents - order.kummiesDiscountCents);
+  if (amount === 0) return;
   const [referral] = await tx
     .select({ r: referrals, active: referralCodes.active })
     .from(referrals)
@@ -107,7 +123,7 @@ export async function rewardReferral(tx: Tx, order: OrderRow) {
       customerId: referral.r.referrerId,
       orderId: order.id,
       kind: "referral",
-      amount: REFERRAL_KUMMIES,
+      amount,
       earnedOn,
       validUntil: kummiesValidUntil(earnedOn),
       ref: "reward",
@@ -119,17 +135,27 @@ export async function rewardReferral(tx: Tx, order: OrderRow) {
     .where(eq(referrals.id, referral.r.id));
 }
 
-/** The rewarded order was refunded in full: the 10 Kummies go back and the next paid order counts. */
+/** The rewarded order was refunded in full: the reward goes back and the next paid order counts. */
 export async function revokeReferralReward(tx: Tx, orderId: string) {
   const [referral] = await tx.select().from(referrals).where(eq(referrals.rewardOrderId, orderId));
   if (!referral) return;
+  const [given] = await tx
+    .select({ amount: kummiesLedger.amount })
+    .from(kummiesLedger)
+    .where(
+      and(
+        eq(kummiesLedger.orderId, orderId),
+        eq(kummiesLedger.kind, "referral"),
+        eq(kummiesLedger.ref, "reward"),
+      ),
+    );
   await tx
     .insert(kummiesLedger)
     .values({
       customerId: referral.referrerId,
       orderId,
       kind: "referral",
-      amount: -REFERRAL_KUMMIES,
+      amount: -(given?.amount ?? 0),
       ref: "revoke",
     })
     .onConflictDoNothing();

@@ -623,7 +623,7 @@ export const en: Messages = {
   "kummies.kind.referral": "Friend invited",
   "referral.title": "Invite a friend",
   "referral.lead":
-    "Share your link or QR code. When a friend signs up with it and pays their first order, you get {kummies} Kummies. Your friend gets their own link and can invite too.",
+    "Share your link or QR code. When a friend signs up with it and places a first order of {from} or more, you get {first} Kummies, plus {step} for every further {stepAmount} of that order. Your friend gets their own link and can invite too.",
   "referral.link": "Your link",
   "referral.copy": "Copy",
   "referral.copied": "Copied",

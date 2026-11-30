@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReferralInfo } from "@kummie/contracts";
+import { formatMoney } from "@kummie/core";
 import { useEffect, useState } from "react";
 import { accountApi } from "@/lib/account";
-import { useT } from "@/lib/locale";
+import { useLocale, useT } from "@/lib/locale";
 
 /**
  * Профил → Доведи приятел (D-075, D-078): the personal link and QR code. Plain words, no pressure,
@@ -11,6 +12,7 @@ import { useT } from "@/lib/locale";
  */
 export function ReferralPanel() {
   const t = useT();
+  const locale = useLocale();
   const [info, setInfo] = useState<ReferralInfo | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -35,7 +37,14 @@ export function ReferralPanel() {
       <h2 className="h3">{t("referral.title")}</h2>
       {info.active ? (
         <>
-          <p>{t("referral.lead", { kummies: info.kummiesPerFriend })}</p>
+          <p>
+            {t("referral.lead", {
+              from: formatMoney(info.reward.orderFromCents, locale),
+              first: info.reward.firstKummies,
+              step: info.reward.stepKummies,
+              stepAmount: formatMoney(info.reward.stepCents, locale),
+            })}
+          </p>
           <div className="row">
             <input aria-label={t("referral.link")} readOnly value={link} onFocus={(e) => e.target.select()} />
             <button type="button" className="btn btn--secondary btn--small" onClick={copy}>
