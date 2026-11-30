@@ -17,7 +17,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 4. **Желани, колекция и следвани групи** се пазят в профила, на всяко устройство; „Отново в
    наличност“ по имейл (само със съгласие); прости препоръки.
 5. **„Доведи приятел“:** всеки регистриран клиент (на 13+ години) има личен линк и QR код.
-   Приятел, който се регистрира чрез него и плати първата си поръчка, носи 10 Kummies на поканилия.
+   Приятел, който се регистрира чрез него и плати първа поръчка от 30 € нагоре, носи на поканилия 60 Kummies плюс 30 за всеки следващи 30 € (D-079).
    Приятелят също получава свой код и може да кани („предай нататък“).
 6. **Клубни кампании:** код „Двойни Kummies“, код „Двойна стойност при харчене“, KUMMIE Club Drop,
    Exclusive Exchange и томбола.
@@ -36,7 +36,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 | 2 | Cap per order | **No cap**: the discount may cover all goods (never delivery). |
 | 3 | Free delivery | Counted on the **final goods amount after the Kummies discount**. |
 | 4 | Refunds | Spent Kummies come back with their original expiry; if it passed meanwhile, +30 days. |
-| 5 | Referral reward | 10 Kummies to the referrer when the friend's **first order is paid**; taken back if that order is fully refunded. Abuse is watched in the admin; no cap for now. |
+| 5 | Referral reward | On the friend's first paid order of €30+: 60 Kummies, +30 per further €30, no cap (**D-079**, replaces the 10 Kummies); taken back if that order is fully refunded. Abuse is watched in the admin. |
 | 6 | Friend | The friend gets nothing extra, but has their own code and can invite in turn ("pay it forward"). |
 | 7 | Who can invite | Every registered customer aged **13 or older** (accounts start at 14 today, A2). No pressure language anywhere; no rewards on Teen routes. |
 | 8 | Campaigns | In M3 (part 4), with the open questions in section C. |
@@ -68,10 +68,10 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 10. Recommendations: products of followed groups and of the same groups as the wishlist; never
     invented stock or dates.
 
-### Part 3 — "Доведи приятел"
+### Part 3 — "Доведи приятел" *(done, D-078, migration 0018)*
 
 11. Personal code, link and QR code (13+); the friend's sign-up records the referrer.
-12. 10 Kummies on the friend's first paid order; taken back on its full refund.
+12. Kummies on the friend's first paid order of €30+ (60, +30 per €30, D-079); taken back on its full refund.
 13. Admin → Клуб: referrals per customer (to spot abuse), with the option to stop a code.
 
 ### Part 4 — Club campaigns

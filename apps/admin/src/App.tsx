@@ -12,6 +12,7 @@ import { Batches } from "./Batches";
 import { Complaints } from "./Complaints";
 import { Hub } from "./Hub";
 import { Ratings } from "./Ratings";
+import { Referrals } from "./Referrals";
 import { NapReminderBanner, SalesReadiness } from "./SalesReadiness";
 import { SignIn } from "./SignIn";
 
@@ -22,6 +23,7 @@ type Section =
   | "orders"
   | "complaints"
   | "ratings"
+  | "referrals"
   | "reports"
   | "sales"
   | "batches"
@@ -33,6 +35,7 @@ const NAV: { id: Section; label: MessageKey; roles?: Staff["role"][] }[] = [
   { id: "orders", label: "admin.orders" },
   { id: "complaints", label: "admin.complaints", roles: ["admin"] },
   { id: "ratings", label: "admin.ratings", roles: ["admin"] },
+  { id: "referrals", label: "admin.referrals", roles: ["admin"] },
   { id: "reports", label: "admin.reports", roles: ["admin"] },
   { id: "batches", label: "admin.batches", roles: ["admin", "content"] },
   { id: "hub", label: "admin.hub", roles: ["admin", "hub"] },
@@ -150,6 +153,7 @@ function Shell({ langButton, onSignOut }: { langButton: React.ReactNode; onSignO
         {section === "hub" ? <Hub /> : null}
         {section === "complaints" ? <Complaints /> : null}
         {section === "ratings" ? <Ratings /> : null}
+        {section === "referrals" ? <Referrals /> : null}
       </main>
     </div>
   );

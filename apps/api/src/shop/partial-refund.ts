@@ -4,6 +4,7 @@ import type { RefundInput } from "../adapters/payment";
 import { kummiesLedger, orderLines, orders, payments, refunds } from "../db/schema";
 import { issuePartialRefundDocuments } from "../documents/issue";
 import { restoreForOrder } from "../kummies/service";
+import { revokeReferralReward } from "../referrals/service";
 import type { OrderRow, Tx } from "./basics";
 import { queueStatusEmail } from "./lifecycle";
 import { transition, type ShopDeps } from "./orders";
@@ -189,6 +190,7 @@ export async function refundUnits(
     );
     const documentIds = documents.map((d) => d.id);
     if (whole) {
+      await revokeReferralReward(tx, order.id);
       await transition(tx, locked, "refunded", input.actor, "refunded", { amountCents });
       await queueStatusEmail(shop, tx, locked, "refunded", amountCents, documentIds);
     }

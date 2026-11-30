@@ -21,6 +21,8 @@ export const SignUpRequest = z.object({
   locale: AccountLocale,
   /** Terms and the withdrawal information must be accepted to open an account. */
   acceptTerms: z.literal(true),
+  /** "Доведи приятел": the code from the friend's link or QR code (D-078). */
+  referralCode: z.string().trim().max(20).optional(),
 });
 export type SignUpRequest = z.infer<typeof SignUpRequest>;
 
@@ -103,7 +105,7 @@ export const KummiesAccount = z.object({
   /** Newest first: earned, spent, returned, taken back, expired. */
   history: z.array(
     z.object({
-      kind: z.enum(["earn", "spend", "expire", "revoke", "adjust", "restore"]),
+      kind: z.enum(["earn", "spend", "expire", "revoke", "adjust", "restore", "referral"]),
       amount: z.number().int(),
       day: z.iso.date(),
       orderNumber: z.string().nullable(),
@@ -126,3 +128,40 @@ export const CustomerLists = z.object({
 });
 export type CustomerLists = z.infer<typeof CustomerLists>;
 export const ListKindParam = z.enum(["wishlist", "owned", "follow"]);
+
+// ---------- "Доведи приятел" (M3 part 3, D-078) ----------
+
+export const ReferralInfo = z.object({
+  /** False under 13 (D-075): no code is shown. */
+  eligible: z.boolean(),
+  code: z.string().nullable(),
+  link: z.string().nullable(),
+  /** The link as a QR code (SVG markup). */
+  qrSvg: z.string().nullable(),
+  /** Stopped by staff. */
+  active: z.boolean(),
+  invited: z.number().int(),
+  rewarded: z.number().int(),
+  /** The reward scheme (D-079): from `orderFromCents` → `firstKummies`, +`stepKummies` per €30. */
+  reward: z.object({
+    orderFromCents: z.number().int(),
+    firstKummies: z.number().int(),
+    stepKummies: z.number().int(),
+    stepCents: z.number().int(),
+  }),
+});
+export type ReferralInfo = z.infer<typeof ReferralInfo>;
+
+export const AdminReferrer = z.object({
+  customerId: z.string(),
+  name: z.string(),
+  email: z.string(),
+  code: z.string(),
+  active: z.boolean(),
+  invited: z.number().int(),
+  rewarded: z.number().int(),
+  /** Friends rewarded in the last 30 days (to spot abuse). */
+  rewardedLast30: z.number().int(),
+});
+export const AdminReferrerList = z.object({ items: z.array(AdminReferrer) });
+export type AdminReferrerList = z.infer<typeof AdminReferrerList>;

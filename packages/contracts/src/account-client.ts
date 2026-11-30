@@ -10,6 +10,7 @@ import {
   type SignUpRequest,
   CustomerLists,
   KummiesAccount,
+  ReferralInfo,
 } from "./account";
 import { OkResponse } from "./admin";
 import { ApiRequestError, type FetchLike } from "./client";
@@ -78,6 +79,8 @@ export function createAccountClient({
     preferences: () => call("GET", "/account/preferences", Preferences),
     /** Balance, next expiry and history of the Kummies (D-075). */
     kummies: () => call("GET", "/account/kummies", KummiesAccount),
+    /** "Доведи приятел": personal code, link and QR code (D-078). */
+    referral: () => call("GET", "/account/referral", ReferralInfo),
     /** Wishlist, collection and followed groups, kept in the account (D-077). */
     lists: () => call("GET", "/account/lists", CustomerLists),
     /** On sign-in: the browser's lists join the account's. */
