@@ -74,20 +74,29 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 12. Kummies on the friend's first paid order of €30+ (60, +30 per €30, D-079); taken back on its full refund.
 13. Admin → Клуб: referrals per customer (to spot abuse), with the option to stop a code.
 
-### Part 4 — Club campaigns
+### Part 4 — Club campaigns (owner answers D-080)
 
-14. Promo codes "Двойни Kummies" (earn ×2 on an order) and "Двойна стойност" (one redemption worth
-    ×2), with validity and use limits.
-15. KUMMIE Club Drop, Exclusive Exchange and the tombola — after the questions in C are answered.
+14. **Promo codes** "Двойни Kummies" (earn ×2 on an order) and "Двойна стойност" (one redemption
+    worth ×2): an admin tool per campaign — type, from–to, total uses, one per customer, audience
+    (all members or listed e-mails).
+15. **Exclusive Exchange** (permanent): items with a price in euro incl. VAT, shown and charged in
+    whole Kummies (100 = €5, rounded up: €12 = 240); only Kummies, never money; the rest of the
+    order at least €30 incl. VAT after discounts; the Kummies taken on payment and returned on a
+    refund like the discount (D-076).
+16. **Quarterly tombola** (first draw 23 April 2027): free entry for members who opt in and accept
+    the rules; under 18 with the parent's e-mail confirmation (declaration, name, time, IP, rules
+    version; withdrawable); random, recorded draw; a minor's prize goes to the parent, who confirms
+    again; winners published.
+17. **KUMMIE Club Drop** (twice a year, ~72 h, "Club drops" opt-in, special link): an Exclusive
+    Exchange window without the €30 minimum and with free delivery; and a draw with three prizes.
+    **Entry for Kummies waits for a lawyer** (likely a lottery under the Gambling Act); until then
+    the draw is either free for members or replaced by limited fixed-price exchange items.
 
 ## C. Open questions (part 4)
 
-- Tombola: monthly budget for prizes, how often, 18+ or with parental consent (D-066), and the
-  no-purchase entry route (recommended, concept v3 §7.5).
-- Exclusive Exchange: which items, how many Kummies each, and the order threshold (the free
-  delivery threshold, €80 today).
-- Club Drop: dates (twice a year), who receives it (Club drops opt-in).
-- Promo codes: who gets them, validity, one use per customer?
+- Lawyer: may Club Drop draw entries cost Kummies? (If not: free entry, or a fixed-price exchange.)
+- Accountant: documents and VAT for an item "paid" with Kummies; tax on tombola prizes.
+- Quarterly prize budgets, decided before each quarter.
 
 ## D. Definition of done
 
