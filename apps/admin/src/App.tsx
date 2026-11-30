@@ -9,6 +9,7 @@ import { OrderDetailView, Orders } from "./Orders";
 import { ProductEditor } from "./ProductEditor";
 import { Reports } from "./Reports";
 import { Batches } from "./Batches";
+import { ClubDrops } from "./ClubDrops";
 import { Complaints } from "./Complaints";
 import { Hub } from "./Hub";
 import { Ratings } from "./Ratings";
@@ -24,6 +25,7 @@ type Section =
   | "complaints"
   | "ratings"
   | "referrals"
+  | "clubDrops"
   | "reports"
   | "sales"
   | "batches"
@@ -36,6 +38,7 @@ const NAV: { id: Section; label: MessageKey; roles?: Staff["role"][] }[] = [
   { id: "complaints", label: "admin.complaints", roles: ["admin"] },
   { id: "ratings", label: "admin.ratings", roles: ["admin"] },
   { id: "referrals", label: "admin.referrals", roles: ["admin"] },
+  { id: "clubDrops", label: "admin.clubDrops", roles: ["admin"] },
   { id: "reports", label: "admin.reports", roles: ["admin"] },
   { id: "batches", label: "admin.batches", roles: ["admin", "content"] },
   { id: "hub", label: "admin.hub", roles: ["admin", "hub"] },
@@ -154,6 +157,7 @@ function Shell({ langButton, onSignOut }: { langButton: React.ReactNode; onSignO
         {section === "complaints" ? <Complaints /> : null}
         {section === "ratings" ? <Ratings /> : null}
         {section === "referrals" ? <Referrals /> : null}
+        {section === "clubDrops" ? <ClubDrops /> : null}
       </main>
     </div>
   );

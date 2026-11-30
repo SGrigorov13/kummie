@@ -6,6 +6,7 @@ import {
   exchangeProblem,
   KUMMIES_REDEEM_CENTS,
   KUMMIES_REDEEM_COST,
+  kummiesValueCents,
   latestWindow,
   maxKummiesBlocks,
   quoteCart,
@@ -14,6 +15,7 @@ import {
 } from "@kummie/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { deliveryWindows } from "../catalogue/delivery";
+import { openDropFor } from "../club-drops/service";
 import { kummiesState } from "../kummies/service";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { customerFromRequest } from "../accounts/context";
@@ -118,7 +120,13 @@ export async function mergeGuestCart(
 export type PricedLine = CartLine & { productId: string; sourcing: typeof products.$inferSelect.sourcing };
 
 /** Cart lines with current catalogue data; `available` says whether they can be bought for `country`. */
-export async function pricedLines(db: Database, cartId: string, country: Country): Promise<PricedLine[]> {
+export async function pricedLines(
+  db: Database,
+  cartId: string,
+  country: Country,
+  /** Limited items of an open Club Drop: their fixed promo price in Kummies (D-081). */
+  dropItems: readonly { variantId: string; kummiesPrice: number }[] = [],
+): Promise<PricedLine[]> {
   const rows = await db
     .select({
       variantId: cartLines.variantId,
@@ -148,27 +156,35 @@ export async function pricedLines(db: Database, cartId: string, country: Country
     db,
     rows.map((r) => r.variantId),
   );
-  return rows.map((r) => ({
-    variantId: r.variantId,
-    productId: r.productId,
-    slug: r.slug,
-    title: r.title,
-    version: r.version,
-    sku: r.sku,
-    sourcing: r.sourcing,
-    priceCents: r.priceCents,
-    qty: r.qty,
-    lineTotalCents: r.priceCents * r.qty,
-    dispatchEstimate: { bg: r.dispatchBg ?? "", en: r.dispatchEn ?? "" },
-    // Poland is not delivered to yet (no courier days): no window there.
-    deliveryWindow: country === "PL" ? null : (windows.get(r.variantId)?.[country] ?? null),
-    exchangeKummies: r.exchangeOnly ? exchangeKummies(r.priceCents) * r.qty : 0,
-    available:
-      r.status === "published" &&
-      r.variantActive &&
-      r.supplierAvailable &&
-      ((r.regions ?? []) as string[]).includes(country),
-  }));
+  return rows.map((r) => {
+    const drop = dropItems.find((d) => d.variantId === r.variantId);
+    const priceCents = drop ? kummiesValueCents(drop.kummiesPrice) : r.priceCents;
+    return {
+      variantId: r.variantId,
+      productId: r.productId,
+      slug: r.slug,
+      title: r.title,
+      version: r.version,
+      sku: r.sku,
+      sourcing: r.sourcing,
+      priceCents,
+      qty: r.qty,
+      lineTotalCents: priceCents * r.qty,
+      dispatchEstimate: { bg: r.dispatchBg ?? "", en: r.dispatchEn ?? "" },
+      // Poland is not delivered to yet (no courier days): no window there.
+      deliveryWindow: country === "PL" ? null : (windows.get(r.variantId)?.[country] ?? null),
+      exchangeKummies: drop
+        ? drop.kummiesPrice * r.qty
+        : r.exchangeOnly
+          ? exchangeKummies(r.priceCents) * r.qty
+          : 0,
+      available:
+        r.status === "published" &&
+        r.variantActive &&
+        r.supplierAvailable &&
+        ((r.regions ?? []) as string[]).includes(country),
+    };
+  });
 }
 
 /** Prices the available lines with the admin settings (delivery fee per country, OSS date). */
@@ -180,6 +196,8 @@ export async function priceCart(
   now = new Date(),
   kummiesDiscountCents = 0,
   exchangeCents = 0,
+  /** An open Club Drop: free delivery (D-080). */
+  freeShipping = false,
 ) {
   const company = await loadCompanySettings(db);
   const shippingFeeCents = company.deliveryFeesCents[country];
@@ -189,7 +207,7 @@ export async function priceCart(
     country,
     kummiesDiscountCents + exchangeCents,
     now,
-    { shippingFeeCents, vatCountry },
+    { shippingFeeCents, vatCountry, freeShipping },
   );
   return {
     quote: {
@@ -219,6 +237,7 @@ export async function kummiesPlan(
   lines: readonly PricedLine[],
   customerId: string | null,
   wantedBlocks: number,
+  inClubDrop = false,
 ) {
   const available = lines.filter((l) => l.available);
   const exchange = available.filter((l) => l.exchangeKummies > 0);
@@ -236,6 +255,7 @@ export async function kummiesPlan(
     balance,
     discountKummies: blocks * KUMMIES_REDEEM_COST,
     otherGoodsAfterDiscountCents: otherGoods - blocks * KUMMIES_REDEEM_CENTS,
+    inClubDrop,
   });
   return { balance, maxBlocks, blocks, exchangeKummies: exchangeKummiesTotal, exchangeCents, problem };
 }
@@ -248,8 +268,10 @@ export async function cartView(
   wantedBlocks = 0,
 ): Promise<Cart> {
   const country = cart?.country ?? "BG";
-  const lines = cart ? await pricedLines(db, cart.id, country) : [];
-  const plan = await kummiesPlan(db, lines, customerId, wantedBlocks);
+  // A Club Drop opened from its link counts only for members and while it is open (D-080).
+  const drop = customerId ? await openDropFor(db, cart?.clubDropId ?? null) : null;
+  const lines = cart ? await pricedLines(db, cart.id, country, drop?.items ?? []) : [];
+  const plan = await kummiesPlan(db, lines, customerId, wantedBlocks, !!drop);
   const { quote } = await priceCart(
     db,
     lines,
@@ -258,6 +280,7 @@ export async function cartView(
     new Date(),
     plan.blocks * KUMMIES_REDEEM_CENTS,
     plan.exchangeCents,
+    !!drop,
   );
   return {
     lines: lines.map(({ productId: _p, sourcing: _s, ...line }) => line),
@@ -267,6 +290,7 @@ export async function cartView(
     deliveryWindow: latestWindow(lines.filter((l) => l.available).map((l) => l.deliveryWindow)),
     kummies: customerId ? { balance: plan.balance, maxBlocks: plan.maxBlocks, blocks: plan.blocks } : null,
     exchange: { kummies: plan.exchangeKummies, problem: plan.problem },
+    clubDrop: drop ? { name: drop.drop.name, endsAt: drop.drop.endsAt.toISOString() } : null,
   };
 }
 

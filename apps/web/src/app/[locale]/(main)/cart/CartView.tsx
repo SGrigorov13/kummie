@@ -56,6 +56,18 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
           <dd>{formatMoney(q.vatCents, locale)}</dd>
         </div>
       </dl>
+      {cart.clubDrop ? (
+        <p className="notice">
+          {t("clubDrop.cart", {
+            name: cart.clubDrop.name,
+            until: new Date(cart.clubDrop.endsAt).toLocaleString(locale === "bg" ? "bg-BG" : "en-GB", {
+              timeZone: "Europe/Sofia",
+              dateStyle: "medium",
+              timeStyle: "short",
+            }),
+          })}
+        </p>
+      ) : null}
       {cart.exchange.problem ? (
         <p className="notice" role="alert">
           {t(`exchange.problem.${cart.exchange.problem}`)}

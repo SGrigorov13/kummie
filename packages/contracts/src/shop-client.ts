@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { ApiRequestError, type FetchLike } from "./client";
+import { ClubDropView } from "./club";
 import type { ComplaintRequest } from "./complaints";
 import type { RatingRequest } from "./ratings";
 import type { ReturnRequest } from "./returns";
@@ -70,6 +71,10 @@ export function createShopClient({
     payAgain: (id: string, key?: string | null) =>
       call("POST", `/orders/${id}/pay`, PayResponse, {}, keyHeader(key)),
     myOrders: () => call("GET", "/account/orders", OrderList),
+    /** The page behind a Club Drop link, and opening it for this cart (members, D-080). */
+    clubDrop: (token: string) => call("GET", `/club-drops/${encodeURIComponent(token)}`, ClubDropView),
+    enterClubDrop: (token: string) =>
+      call("POST", `/club-drops/${encodeURIComponent(token)}/enter`, Cart, {}),
     /** A sales document as PDF (guests send their order key as a header, never in the URL). */
     documentPdf: async (orderId: string, documentId: string, key?: string | null): Promise<Blob> => {
       const response = await fetchImpl(`${base}/orders/${orderId}/documents/${documentId}`, {

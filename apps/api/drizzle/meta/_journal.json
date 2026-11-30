@@ -141,6 +141,20 @@
       "when": 1796078354552,
       "tag": "0019_exclusive_exchange",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796078855725,
+      "tag": "0020_club_drop",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796079120715,
+      "tag": "0021_free_orders",
+      "breakpoints": true
     }
   ]
 }

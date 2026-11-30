@@ -17,6 +17,7 @@ import {
 import { CategoryList, GroupList } from "./catalogue";
 import { ApiRequestError, type FetchLike } from "./client";
 import { AdminReferrerList } from "./account";
+import { AdminClubDropList, type ClubDropInput, type ClubDropItemInput } from "./club";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
@@ -122,6 +123,13 @@ export function createAdminClient({
     getOrder: (id: string) => call("GET", `/admin-api/orders/${id}`, AdminOrder),
     changeOrderStatus: (id: string, change: OrderStatusChange) =>
       call("POST", `/admin-api/orders/${id}/status`, AdminOrder, change),
+    clubDrops: () => call("GET", "/admin-api/club-drops", AdminClubDropList),
+    createClubDrop: (input: ClubDropInput) => call("POST", "/admin-api/club-drops", AdminClubDropList, input),
+    setClubDropItem: (id: string, item: ClubDropItemInput) =>
+      call("PUT", `/admin-api/club-drops/${id}/items`, AdminClubDropList, item),
+    removeClubDropItem: (id: string, sku: string) =>
+      call("DELETE", `/admin-api/club-drops/${id}/items/${encodeURIComponent(sku)}`, AdminClubDropList),
+    sendClubDrop: (id: string) => call("POST", `/admin-api/club-drops/${id}/send`, AdminClubDropList, {}),
     referrers: () => call("GET", "/admin-api/referrals", AdminReferrerList),
     setReferralActive: (customerId: string, active: boolean) =>
       call("PUT", `/admin-api/referrals/${customerId}`, AdminReferrerList, { active }),

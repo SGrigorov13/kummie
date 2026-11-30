@@ -4,6 +4,7 @@ import { authRoutes } from "./auth-routes";
 import type { AdminDeps } from "./context";
 import { runtimeOf } from "./golive";
 import { complaintsRoutes } from "./complaints-routes";
+import { clubDropsRoutes } from "./club-drops-routes";
 import { ratingsRoutes } from "./ratings-routes";
 import { referralsRoutes } from "./referrals-routes";
 import { operationsRoutes } from "./operations-routes";
@@ -49,6 +50,7 @@ export function adminPlugin(deps: AdminDeps): FastifyPluginAsyncZod {
     if (deps.shop) await app.register(complaintsRoutes({ ...deps, shop: deps.shop }));
     if (deps.shop) await app.register(ratingsRoutes(deps));
     if (deps.shop) await app.register(referralsRoutes(deps));
+    if (deps.shop) await app.register(clubDropsRoutes({ ...deps, shop: deps.shop }));
     if (deps.shop) await app.register(salesRoutes({ ...deps, runtime: runtimeOf(deps.shop) }));
     if (deps.operations) await app.register(operationsRoutes({ ...deps, operations: deps.operations }));
   };

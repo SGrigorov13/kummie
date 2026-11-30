@@ -63,6 +63,8 @@ export type QuoteOptions = {
   shippingFeeCents?: number;
   /** Country whose VAT rate applies (see `vatCountryFor`). Default: the destination. */
   vatCountry?: Country;
+  /** Free delivery regardless of the amount (a Club Drop, D-080). */
+  freeShipping?: boolean;
 };
 
 /**
@@ -89,7 +91,7 @@ export function quoteCart(
   const credit = Math.min(Math.max(availableCreditCents, 0), goods);
   const fee = options.shippingFeeCents ?? SHIPPING_FEE_CENTS;
   assertCents(fee);
-  const shipping = goods <= 0 || goods - credit >= FREE_SHIPPING_FROM_CENTS ? 0 : fee;
+  const shipping = goods <= 0 || options.freeShipping || goods - credit >= FREE_SHIPPING_FROM_CENTS ? 0 : fee;
   const total = goods + shipping - credit;
   const rate = vatRate(options.vatCountry ?? country, date);
   const vat = vatIncludedCents(total, rate);
