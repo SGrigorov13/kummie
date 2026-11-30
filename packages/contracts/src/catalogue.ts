@@ -60,6 +60,8 @@ export const ProductCard = z.object({
   sourcing: Sourcing,
   stateBadge: StateBadge.nullable(),
   isLimited: z.boolean(),
+  /** Exclusive Exchange: shown and bought in Kummies only (D-080). */
+  exchangeOnly: z.boolean(),
   /** Lowest active variant price, cents incl. VAT, the same in every country (D-025). */
   priceCents: z.number().int().positive(),
   currency: z.literal("EUR"),

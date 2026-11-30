@@ -36,12 +36,10 @@ import {
   formatDeliveryWindow,
   KUMMIES_REDEEM_CENTS,
   KUMMIES_REDEEM_COST,
-  maxKummiesBlocks,
   splitCents,
 } from "@kummie/core";
-import { kummiesState } from "../kummies/service";
 import { t } from "@kummie/i18n";
-import { cartView, priceCart, pricedLines, resolveCart } from "./cart-store";
+import { cartView, kummiesPlan, priceCart, pricedLines, resolveCart } from "./cart-store";
 import { supplierAvailable } from "../catalogue/availability";
 import { documentFileName, renderDocumentPdf } from "../documents/pdf";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
@@ -119,6 +117,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
             id: variants.id,
             active: variants.active,
             status: products.status,
+            exchangeOnly: products.exchangeOnly,
             available: supplierAvailable(),
           })
           .from(variants)
@@ -129,6 +128,10 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           (qty > 0 && (!variant.active || !variant.available || variant.status !== "published"))
         ) {
           return reply.code(404).send({ error: "unavailable", message: "This product cannot be bought now" });
+        }
+        // Exclusive Exchange items are for members only: they are bought with Kummies (D-080).
+        if (variant.exchangeOnly && qty > 0 && !(await customerFromRequest(db, request))) {
+          return reply.code(409).send({ error: "members_only", message: "Sign in to use Kummies" });
         }
         const { cart, customerId } = await resolveCart(db, request, reply, { create: true, cookieSecure });
         if (!cart) throw new Error("cart not created");
@@ -216,18 +219,20 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         const email = customer?.email ?? input.email;
         if (!email) return reply.code(400).send({ error: "email_required", message: "Enter your e-mail" });
 
-        // Kummies (D-075): whole blocks of 100, only for accounts, up to the balance and the goods.
-        let blocks = 0;
-        if (input.kummiesBlocks > 0) {
-          const goods = lines.reduce((s, l) => s + l.lineTotalCents, 0);
-          const balance = customer ? (await kummiesState(db, customer.id)).balance : 0;
-          if (!customer || input.kummiesBlocks > maxKummiesBlocks(balance, goods)) {
-            return reply
-              .code(409)
-              .send({ error: "kummies_not_available", message: "These Kummies cannot be used now" });
-          }
-          blocks = input.kummiesBlocks;
+        // Kummies (D-075, D-080): Exclusive Exchange items are covered by their Kummies; whole blocks
+        // of 100 then go on the other goods, only for accounts, up to the rest of the balance.
+        const plan = await kummiesPlan(db, lines, customer?.id ?? null, input.kummiesBlocks);
+        if (input.kummiesBlocks > plan.maxBlocks) {
+          return reply
+            .code(409)
+            .send({ error: "kummies_not_available", message: "These Kummies cannot be used now" });
         }
+        if (plan.problem) {
+          return reply
+            .code(409)
+            .send({ error: "exchange_not_possible", message: `Exclusive Exchange: ${plan.problem}` });
+        }
+        const blocks = plan.blocks;
         const { quote, vatCountry } = await priceCart(
           db,
           lines,
@@ -235,12 +240,15 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           !!customer,
           new Date(),
           blocks * KUMMIES_REDEEM_CENTS,
+          plan.exchangeCents,
         );
-        // The discount is spread over the lines by value, so VAT, documents and refunds stay exact.
-        const discounts = splitCents(
+        // Exchange lines are covered in full; the blocks discount is spread over the other lines by
+        // value, so VAT, documents and refunds stay exact.
+        const other = splitCents(
           quote.kummiesDiscountCents,
-          lines.map((l) => l.lineTotalCents),
+          lines.map((l) => (l.exchangeKummies > 0 ? 0 : l.lineTotalCents)),
         );
+        const discounts = lines.map((l, i) => (l.exchangeKummies > 0 ? l.lineTotalCents : (other[i] ?? 0)));
         const shares = vatShares(
           lines.map((l, i) => l.lineTotalCents - (discounts[i] ?? 0)),
           quote.shippingCents,
@@ -270,8 +278,8 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
               vatCents: quote.vatCents,
               shippingVatCents: shares.shipping,
               kummies: quote.kummies,
-              kummiesSpent: blocks * KUMMIES_REDEEM_COST,
-              kummiesDiscountCents: quote.kummiesDiscountCents,
+              kummiesSpent: blocks * KUMMIES_REDEEM_COST + plan.exchangeKummies,
+              kummiesDiscountCents: quote.kummiesDiscountCents + quote.exchangeCents,
               termsVersion: TERMS_VERSION,
             })
             .returning();
@@ -290,6 +298,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
               lineTotalCents: l.lineTotalCents,
               vatCents: shares.lines[position] ?? 0,
               discountCents: discounts[position] ?? 0,
+              kummiesCost: l.exchangeKummies,
               // The calculated window is frozen with the order (D-071); otherwise the product's text.
               dispatchEstimate: l.deliveryWindow
                 ? {

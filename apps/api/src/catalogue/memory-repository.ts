@@ -29,6 +29,7 @@ export function createMemoryCatalogueRepository(
       sourcing: p.sourcing,
       stateBadge: stateBadgeOf(p) ?? null,
       isLimited: p.isLimited,
+      exchangeOnly: false,
       priceCents: p.priceCents,
       currency: "EUR",
       image: null,

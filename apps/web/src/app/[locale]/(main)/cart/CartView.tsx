@@ -30,6 +30,12 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
           <dt>{t("subtotal")}</dt>
           <dd>{formatMoney(q.goodsCents, locale)}</dd>
         </div>
+        {q.exchangeCents > 0 ? (
+          <div>
+            <dt>{t("exchange.line", { kummies: cart.exchange.kummies })}</dt>
+            <dd>−{formatMoney(q.exchangeCents, locale)}</dd>
+          </div>
+        ) : null}
         {q.kummiesDiscountCents > 0 ? (
           <div>
             <dt>{t("kummiesDiscount", { count: (q.kummiesDiscountCents / 500) * 100 })}</dt>
@@ -50,6 +56,11 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
           <dd>{formatMoney(q.vatCents, locale)}</dd>
         </div>
       </dl>
+      {cart.exchange.problem ? (
+        <p className="notice" role="alert">
+          {t(`exchange.problem.${cart.exchange.problem}`)}
+        </p>
+      ) : null}
       <p className="muted">
         {missingForFree > 0
           ? t("freeShipLeft", { amount: formatMoney(missingForFree, locale) })
@@ -114,7 +125,9 @@ export function CartView() {
                   ? `${t("delivery.expected")}: ${formatDeliveryWindow(line.deliveryWindow, locale)}`
                   : line.dispatchEstimate[locale]}
               </p>
-              {line.available ? (
+              {line.available && line.exchangeKummies > 0 ? (
+                <p>{t("exchange.price", { kummies: line.exchangeKummies })}</p>
+              ) : line.available ? (
                 <p>
                   {formatMoney(line.priceCents, locale)}
                   {line.qty > 1 ? ` × ${line.qty} = ${formatMoney(line.lineTotalCents, locale)}` : ""}

@@ -180,6 +180,8 @@ export const ProductInput = z.object({
   sourcing: Sourcing,
   state: EditableState.nullable(),
   isLimited: z.boolean(),
+  /** Exclusive Exchange: only for Kummies, members only (D-080). */
+  exchangeOnly: z.boolean().default(false),
   variants: z.array(AdminVariant).max(50),
   compliance: AdminCompliance,
 });

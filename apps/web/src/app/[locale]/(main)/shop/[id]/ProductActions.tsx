@@ -2,6 +2,7 @@
 
 import { formatMoney } from "@kummie/core";
 import { useState } from "react";
+import { codeOf } from "@/lib/account";
 import { useDemoStore } from "@/lib/demo-store";
 import { useLocale, useT } from "@/lib/locale";
 import { shopApi, useCart } from "@/lib/shop";
@@ -17,7 +18,7 @@ export function ProductActions({ slug, variants }: { slug: string; variants: Var
   const [variantId, setVariantId] = useState((variants.find((v) => v.available) ?? variants[0])?.id ?? "");
   // No supplier has it right now (D-063): say so, never let it into the cart.
   const soldOut = !(variants.find((v) => v.id === variantId)?.available ?? false);
-  const [status, setStatus] = useState<"idle" | "adding" | "added" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "adding" | "added" | "failed" | "members">("idle");
   const wished = state.wishlist.includes(slug);
   const owned = state.owned.includes(slug);
 
@@ -26,8 +27,8 @@ export function ProductActions({ slug, variants }: { slug: string; variants: Var
     try {
       setCart(await shopApi.setLine({ variantId, qty: 1, add: true }));
       setStatus("added");
-    } catch {
-      setStatus("failed");
+    } catch (e) {
+      setStatus(codeOf(e) === "members_only" ? "members" : "failed");
     }
   }
 
@@ -75,7 +76,13 @@ export function ProductActions({ slug, variants }: { slug: string; variants: Var
         </button>
       </div>
       <p className={status === "failed" ? "notice" : "muted"} role="status">
-        {status === "added" ? t("added") : status === "failed" ? t("shop.unavailable") : ""}
+        {status === "added"
+          ? t("added")
+          : status === "members"
+            ? t("exchange.signIn")
+            : status === "failed"
+              ? t("shop.unavailable")
+              : ""}
       </p>
     </>
   );

@@ -79,7 +79,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 14. **Promo codes** "Двойни Kummies" (earn ×2 on an order) and "Двойна стойност" (one redemption
     worth ×2): an admin tool per campaign — type, from–to, total uses, one per customer, audience
     (all members or listed e-mails).
-15. **Exclusive Exchange** (permanent): items with a price in euro incl. VAT, shown and charged in
+15. **Exclusive Exchange** (permanent) *(done, D-082, migration 0019)*: items with a price in euro incl. VAT, shown and charged in
     whole Kummies (100 = €5, rounded up: €12 = 240); only Kummies, never money; the rest of the
     order at least €30 incl. VAT after discounts; the Kummies taken on payment and returned on a
     refund like the discount (D-076).

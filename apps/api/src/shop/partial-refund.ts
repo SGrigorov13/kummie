@@ -157,8 +157,16 @@ export async function refundUnits(
     await tx.update(orders).set({ kummies, updatedAt: new Date() }).where(eq(orders.id, order.id));
     // The Kummies used on the refunded units come back with their expiry (D-075).
     if (locked.customerId) {
-      const discount = parts.reduce((sum, p) => sum + p.discountCents, 0);
-      await restoreForOrder(tx, locked.customerId, order.id, kummiesForCents(discount), refund.id);
+      // Exclusive Exchange lines give back their own Kummies; other lines the discount's (D-080).
+      const kummiesBack = parts.reduce(
+        (sum, p) =>
+          sum +
+          (p.line.kummiesCost > 0
+            ? Math.round((p.line.kummiesCost * p.qty) / p.line.qty)
+            : kummiesForCents(p.discountCents)),
+        0,
+      );
+      await restoreForOrder(tx, locked.customerId, order.id, kummiesBack, refund.id);
     }
 
     const docLines = [

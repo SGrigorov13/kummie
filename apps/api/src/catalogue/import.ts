@@ -326,6 +326,7 @@ export function productsFromCsv(
           ? (state as NonNullable<ProductInput["state"]>)
           : null,
         isLimited: flag("limited"),
+        exchangeOnly: false,
         variants,
         compliance: {
           dispatchEstimate: { bg: value("dispatch_bg"), en: value("dispatch_en") },

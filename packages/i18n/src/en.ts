@@ -643,6 +643,20 @@ export const en: Messages = {
   "admin.referrals.last30": "Last 30 days",
   "admin.referrals.stop": "Stop the code",
   "admin.referrals.start": "Restart the code",
+  "exchange.price": "{kummies} Kummies",
+  "exchange.membersOnly": "Exclusive Exchange · Kummies only, for Club members · value {value}",
+  "exchange.rules":
+    "Paid only with Kummies. To order it, the same order needs other goods worth at least €30 incl. VAT after discounts.",
+  "exchange.signIn": "Sign in — these items are bought only with Kummies.",
+  "exchange.line": "Exclusive Exchange ({kummies} Kummies)",
+  "exchange.problem.sign_in": "Exclusive Exchange items are for Club members — sign in to go on.",
+  "exchange.problem.balance":
+    "You do not have enough Kummies for the Exclusive Exchange items (and the chosen discount).",
+  "exchange.problem.min_order":
+    "Exclusive Exchange needs other goods in the order worth at least €30 incl. VAT after discounts.",
+  "admin.editor.exchangeOnly": "Exclusive Exchange — Kummies only (never sold for money)",
+  "admin.editor.exchangeNote":
+    "The price in euro incl. VAT becomes whole Kummies (100 = €5): {prices}. Members only, with other goods worth at least €30 in the order.",
   "order.documents": "Documents",
   "doc.receipt": "Sales document",
   "doc.receipt_storno": "Reversal document",
