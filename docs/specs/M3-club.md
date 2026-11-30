@@ -88,13 +88,11 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
     version; withdrawable); random, recorded draw; a minor's prize goes to the parent, who confirms
     again; winners published.
 17. **KUMMIE Club Drop** (twice a year, ~72 h, "Club drops" opt-in, special link): an Exclusive
-    Exchange window without the €30 minimum and with free delivery; and a draw with three prizes.
-    **Entry for Kummies waits for a lawyer** (likely a lottery under the Gambling Act); until then
-    the draw is either free for members or replaced by limited fixed-price exchange items.
+    Exchange window without the €30 minimum and with free delivery, with **three limited items at a
+    fixed promo price in Kummies** ("първите 10"), first come first served — no draw (D-081).
 
 ## C. Open questions (part 4)
 
-- Lawyer: may Club Drop draw entries cost Kummies? (If not: free entry, or a fixed-price exchange.)
 - Accountant: documents and VAT for an item "paid" with Kummies; tax on tombola prizes.
 - Quarterly prize budgets, decided before each quarter.
 
