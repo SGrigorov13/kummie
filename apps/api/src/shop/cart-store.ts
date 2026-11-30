@@ -2,7 +2,10 @@ import type { Cart, CartLine } from "@kummie/contracts";
 import {
   businessDay,
   FREE_SHIPPING_FROM_CENTS,
+  exchangeKummies,
+  exchangeProblem,
   KUMMIES_REDEEM_CENTS,
+  KUMMIES_REDEEM_COST,
   latestWindow,
   maxKummiesBlocks,
   quoteCart,
@@ -130,6 +133,7 @@ export async function pricedLines(db: Database, cartId: string, country: Country
       title: products.title,
       status: products.status,
       sourcing: products.sourcing,
+      exchangeOnly: products.exchangeOnly,
       dispatchBg: productCompliance.dispatchEstimateBg,
       dispatchEn: productCompliance.dispatchEstimateEn,
       regions: productCompliance.deliveryRegions,
@@ -158,6 +162,7 @@ export async function pricedLines(db: Database, cartId: string, country: Country
     dispatchEstimate: { bg: r.dispatchBg ?? "", en: r.dispatchEn ?? "" },
     // Poland is not delivered to yet (no courier days): no window there.
     deliveryWindow: country === "PL" ? null : (windows.get(r.variantId)?.[country] ?? null),
+    exchangeKummies: r.exchangeOnly ? exchangeKummies(r.priceCents) * r.qty : 0,
     available:
       r.status === "published" &&
       r.variantActive &&
@@ -174,6 +179,7 @@ export async function priceCart(
   signedIn: boolean,
   now = new Date(),
   kummiesDiscountCents = 0,
+  exchangeCents = 0,
 ) {
   const company = await loadCompanySettings(db);
   const shippingFeeCents = company.deliveryFeesCents[country];
@@ -181,7 +187,7 @@ export async function priceCart(
   const quote = quoteCart(
     lines.filter((l) => l.available).map((l) => ({ priceCents: l.priceCents, qty: l.qty })),
     country,
-    kummiesDiscountCents,
+    kummiesDiscountCents + exchangeCents,
     now,
     { shippingFeeCents, vatCountry },
   );
@@ -197,10 +203,41 @@ export async function priceCart(
       kummiesBaseCents: quote.kummiesBaseCents,
       shippingFeeCents,
       freeShippingFromCents: FREE_SHIPPING_FROM_CENTS,
-      kummiesDiscountCents: quote.creditCents,
+      kummiesDiscountCents: Math.max(0, quote.creditCents - exchangeCents),
+      exchangeCents,
     },
     vatCountry,
   };
+}
+
+/**
+ * Kummies on a cart (D-075, D-080): Exclusive Exchange items are covered by their Kummies first;
+ * blocks of 100 can then go on the other goods, up to what is left of the balance.
+ */
+export async function kummiesPlan(
+  db: Database,
+  lines: readonly PricedLine[],
+  customerId: string | null,
+  wantedBlocks: number,
+) {
+  const available = lines.filter((l) => l.available);
+  const exchange = available.filter((l) => l.exchangeKummies > 0);
+  const exchangeKummiesTotal = exchange.reduce((s, l) => s + l.exchangeKummies, 0);
+  const exchangeCents = exchange.reduce((s, l) => s + l.lineTotalCents, 0);
+  const otherGoods = available
+    .filter((l) => l.exchangeKummies === 0)
+    .reduce((s, l) => s + l.lineTotalCents, 0);
+  const balance = customerId ? (await kummiesState(db, customerId)).balance : 0;
+  const maxBlocks = maxKummiesBlocks(Math.max(0, balance - exchangeKummiesTotal), otherGoods);
+  const blocks = Math.min(Math.max(0, Math.floor(wantedBlocks)), maxBlocks);
+  const problem = exchangeProblem({
+    exchangeKummies: exchangeKummiesTotal,
+    signedIn: !!customerId,
+    balance,
+    discountKummies: blocks * KUMMIES_REDEEM_COST,
+    otherGoodsAfterDiscountCents: otherGoods - blocks * KUMMIES_REDEEM_CENTS,
+  });
+  return { balance, maxBlocks, blocks, exchangeKummies: exchangeKummiesTotal, exchangeCents, problem };
 }
 
 export async function cartView(
@@ -212,19 +249,24 @@ export async function cartView(
 ): Promise<Cart> {
   const country = cart?.country ?? "BG";
   const lines = cart ? await pricedLines(db, cart.id, country) : [];
-  const goods = lines.filter((l) => l.available).reduce((s, l) => s + l.lineTotalCents, 0);
-  // Kummies: accounts only; whole blocks of 100, up to the balance and the goods (D-075).
-  const balance = customerId ? (await kummiesState(db, customerId)).balance : 0;
-  const maxBlocks = maxKummiesBlocks(balance, goods);
-  const blocks = Math.min(Math.max(0, Math.floor(wantedBlocks)), maxBlocks);
-  const { quote } = await priceCart(db, lines, country, signedIn, new Date(), blocks * KUMMIES_REDEEM_CENTS);
+  const plan = await kummiesPlan(db, lines, customerId, wantedBlocks);
+  const { quote } = await priceCart(
+    db,
+    lines,
+    country,
+    signedIn,
+    new Date(),
+    plan.blocks * KUMMIES_REDEEM_CENTS,
+    plan.exchangeCents,
+  );
   return {
     lines: lines.map(({ productId: _p, sourcing: _s, ...line }) => line),
     country,
     count: lines.reduce((sum, l) => sum + l.qty, 0),
     quote,
     deliveryWindow: latestWindow(lines.filter((l) => l.available).map((l) => l.deliveryWindow)),
-    kummies: customerId ? { balance, maxBlocks, blocks } : null,
+    kummies: customerId ? { balance: plan.balance, maxBlocks: plan.maxBlocks, blocks: plan.blocks } : null,
+    exchange: { kummies: plan.exchangeKummies, problem: plan.problem },
   };
 }
 

@@ -637,6 +637,20 @@ export const bg = {
   "admin.referrals.last30": "За 30 дни",
   "admin.referrals.stop": "Спри кода",
   "admin.referrals.start": "Пусни кода",
+  "exchange.price": "{kummies} Kummies",
+  "exchange.membersOnly": "Exclusive Exchange · само срещу Kummies, за членове на Клуба · стойност {value}",
+  "exchange.rules":
+    "Плаща се само с Kummies. За да го поръчаш, в същата поръчка трябва да има други стоки за поне 30 € с ДДС след отстъпките.",
+  "exchange.signIn": "Влез в профила си — тези артикули се купуват само с Kummies.",
+  "exchange.line": "Exclusive Exchange ({kummies} Kummies)",
+  "exchange.problem.sign_in": "Exclusive Exchange артикулите са за членове на Клуба — влез, за да продължиш.",
+  "exchange.problem.balance":
+    "Нямаш достатъчно Kummies за Exclusive Exchange артикулите (и избраната отстъпка).",
+  "exchange.problem.min_order":
+    "За Exclusive Exchange трябват още стоки в поръчката за поне 30 € с ДДС след отстъпките.",
+  "admin.editor.exchangeOnly": "Exclusive Exchange — само срещу Kummies (не се продава за пари)",
+  "admin.editor.exchangeNote":
+    "Цената в евро с ДДС се превръща в цели Kummies (100 = 5 €): {prices}. Купува се само от членове, с други стоки за поне 30 € в поръчката.",
   "order.documents": "Документи",
   "doc.receipt": "Документ за продажба",
   "doc.receipt_storno": "Сторно документ",

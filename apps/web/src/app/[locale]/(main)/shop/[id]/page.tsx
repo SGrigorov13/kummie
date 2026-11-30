@@ -83,7 +83,8 @@ export default async function ProductPage({ params }: Props) {
           {product.stateBadge ? <Badge id={product.stateBadge} locale={locale} /> : null}
         </div>
         {product.isDemo ? <p className="demo-line">{t(locale, "demo")}</p> : null}
-        <Price cents={product.priceCents} locale={locale} large />
+        <Price cents={product.priceCents} locale={locale} large kummiesOnly={product.exchangeOnly} />
+        {product.exchangeOnly ? <p className="muted">{t(locale, "exchange.rules")}</p> : null}
         <p className="muted price-note">
           {t(locale, "priceNote")} {t(locale, "deliveryFrom")}
         </p>

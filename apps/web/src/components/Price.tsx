@@ -1,4 +1,4 @@
-import { formatBgn, formatMoney, SHOW_BGN, type Locale } from "@kummie/core";
+import { exchangeKummies, formatBgn, formatMoney, SHOW_BGN, type Locale } from "@kummie/core";
 import { t } from "@kummie/i18n";
 
 /**
@@ -10,13 +10,24 @@ export function Price({
   locale,
   qty = 1,
   large = false,
+  kummiesOnly = false,
 }: {
   cents: number;
   locale: Locale;
   qty?: number;
   large?: boolean;
+  /** Exclusive Exchange: shown in Kummies, bought only with Kummies (D-080). */
+  kummiesOnly?: boolean;
 }) {
   const amount = cents * qty;
+  if (kummiesOnly) {
+    return (
+      <p className={large ? "price price--large" : "price"}>
+        <strong>{t(locale, "exchange.price", { kummies: exchangeKummies(cents) * qty })}</strong>
+        <span>{t(locale, "exchange.membersOnly", { value: formatMoney(amount, locale) })}</span>
+      </p>
+    );
+  }
   return (
     <p className={large ? "price price--large" : "price"}>
       <strong>{formatMoney(amount, locale)}</strong>

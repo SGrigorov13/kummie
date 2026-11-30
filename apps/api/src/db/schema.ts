@@ -97,6 +97,8 @@ export const products = pgTable(
     state: productStateEnum("state"),
     /** The ONLY thing that turns the UI pink. */
     isLimited: boolean("is_limited").notNull().default(false),
+    /** Exclusive Exchange: bought only with Kummies, by members, never with money (D-080). */
+    exchangeOnly: boolean("exchange_only").notNull().default(false),
     status: productStatusEnum("status").notNull().default("draft"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     /** Sample data for testing; never real stock or authorisation. */
@@ -530,6 +532,8 @@ export const orderLines = pgTable(
     position: integer("position").notNull(),
     /** This line's share of the order's Kummies discount (exact cents, D-075). */
     discountCents: integer("discount_cents").notNull().default(0),
+    /** Exclusive Exchange: the Kummies this line cost (its value is in `discountCents`, D-080). */
+    kummiesCost: integer("kummies_cost").notNull().default(0),
     /** Units refunded instead of shipped (missing or damaged, D-064); they are not packed. */
     refundedQty: integer("refunded_qty").notNull().default(0),
   },

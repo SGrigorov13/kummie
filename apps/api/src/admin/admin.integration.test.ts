@@ -164,6 +164,7 @@ describe.skipIf(!safe)("staff API on PostgreSQL", () => {
       sourcing: "KUMMIE_ORIGINAL",
       state: null,
       isLimited: false,
+      exchangeOnly: false,
       variants: [{ version: "One size", sku: "KUM-TEST-POUCH", priceCents: 1200, active: true }],
       compliance: {
         dispatchEstimate: { bg: "", en: "" },

@@ -84,6 +84,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     sourcing: products.sourcing,
     state: products.state,
     isLimited: products.isLimited,
+    exchangeOnly: products.exchangeOnly,
     isDemo: products.isDemo,
     priceCents: minPrice.priceCents,
   };
@@ -99,6 +100,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     sourcing: ProductCard["sourcing"];
     state: "NEW_DROP" | "IN_STOCK_EU" | "PRE_ORDER" | null;
     isLimited: boolean;
+    exchangeOnly: boolean;
     isDemo: boolean;
     priceCents: number;
   };
@@ -114,6 +116,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
       sourcing: row.sourcing,
       stateBadge: row.isLimited ? "LIMITED" : (row.state ?? null),
       isLimited: row.isLimited,
+      exchangeOnly: row.exchangeOnly,
       priceCents: Number(row.priceCents),
       currency: "EUR",
       image: img ? image(img, row.title) : null,

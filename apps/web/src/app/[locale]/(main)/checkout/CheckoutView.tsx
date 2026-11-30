@@ -153,7 +153,10 @@ export function CheckoutView() {
       window.location.assign(result.redirectUrl);
     } catch (e) {
       const code = codeOf(e);
-      if (code === "kummies_not_available") {
+      if (code === "exchange_not_possible") {
+        setError(t("exchange.problem.min_order"));
+        await refresh();
+      } else if (code === "kummies_not_available") {
         setBlocks(0);
         setError(t("shop.cartChanged"));
         await refresh();
@@ -349,7 +352,11 @@ export function CheckoutView() {
           </p>
         ) : null}
         {salesMode === "closed" ? <p className="notice">{t("shop.salesClosed")}</p> : null}
-        <button className="btn btn--block" type="submit" disabled={busy || salesMode === "closed"}>
+        <button
+          className="btn btn--block"
+          type="submit"
+          disabled={busy || salesMode === "closed" || !!shown.exchange.problem}
+        >
           {t("shop.pay", { total: formatMoney(shown.quote.totalCents, locale) })}
         </button>
         <p className="muted">{t("shop.payNote")}</p>

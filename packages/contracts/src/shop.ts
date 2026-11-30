@@ -22,6 +22,8 @@ export const CartLine = z.object({
   dispatchEstimate: Localized,
   /** Calculated for the cart's country (D-071); null: the product's own text applies. */
   deliveryWindow: DeliveryWindow.nullable(),
+  /** Exclusive Exchange: the Kummies this line costs (0 for goods bought with money, D-080). */
+  exchangeKummies: z.number().int(),
   /** False when the product was unpublished, the version switched off or it does not ship there. */
   available: z.boolean(),
 });
@@ -41,6 +43,8 @@ export const CartQuote = z.object({
   freeShippingFromCents: z.number().int(),
   /** Discount from the Kummies chosen for this order (D-075). */
   kummiesDiscountCents: z.number().int(),
+  /** Value of the Exclusive Exchange items, covered by Kummies (D-080). */
+  exchangeCents: z.number().int(),
 });
 export type CartQuote = z.infer<typeof CartQuote>;
 
@@ -55,6 +59,11 @@ export const Cart = z.object({
   kummies: z
     .object({ balance: z.number().int(), maxBlocks: z.number().int(), blocks: z.number().int() })
     .nullable(),
+  /** Exclusive Exchange items in the cart: their Kummies and what still stops the order (D-080). */
+  exchange: z.object({
+    kummies: z.number().int(),
+    problem: z.enum(["sign_in", "balance", "min_order"]).nullable(),
+  }),
 });
 export type Cart = z.infer<typeof Cart>;
 

@@ -12,6 +12,7 @@ import {
   type ComplianceField,
   type Country,
   type Localized,
+  exchangeKummies,
 } from "@kummie/core";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, centsToEuroInput, useAdmin } from "./context";
@@ -32,6 +33,7 @@ const EMPTY: ProductInput = {
   sourcing: "KUMMIE_ORIGINAL",
   state: null,
   isLimited: false,
+  exchangeOnly: false,
   variants: [],
   compliance: {
     dispatchEstimate: { bg: "", en: "" },
@@ -346,6 +348,24 @@ export function ProductEditor({
             />
             {t("admin.editor.limited")}
           </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.exchangeOnly}
+              onChange={(e) => set("exchangeOnly", e.target.checked)}
+            />
+            {t("admin.editor.exchangeOnly")}
+          </label>
+          {form.exchangeOnly ? (
+            <p className="note">
+              {t("admin.editor.exchangeNote", {
+                prices: variants
+                  .filter((v) => v.priceCents > 0)
+                  .map((v) => `${v.version || v.sku}: ${exchangeKummies(v.priceCents)} Kummies`)
+                  .join(" · "),
+              })}
+            </p>
+          ) : null}
         </section>
 
         {product ? (
