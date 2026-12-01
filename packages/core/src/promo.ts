@@ -21,11 +21,21 @@ export function normalisePromoCode(input: string): string | null {
   return CODE.test(code) ? code : null;
 }
 
-/** What a code changes on an order (no code: the normal rules). */
-export function promoEffects(kind: PromoKind | null): { earnMultiplier: number; blockCents: number } {
+/**
+ * What a code changes on an order (no code: the normal rules). A "Двойна стойност" code may have a
+ * cap on its discount per order (D-086, decided per campaign): then at most that many €10 blocks
+ * can be used on the order (€45 cap → 4 blocks = €40).
+ */
+export function promoEffects(
+  kind: PromoKind | null,
+  maxDiscountCents: number | null = null,
+): { earnMultiplier: number; blockCents: number; maxBlocks: number | null } {
+  const blockCents = kind === "double_value" ? KUMMIES_REDEEM_CENTS * 2 : KUMMIES_REDEEM_CENTS;
   return {
     earnMultiplier: kind === "double_kummies" ? 2 : 1,
-    blockCents: kind === "double_value" ? KUMMIES_REDEEM_CENTS * 2 : KUMMIES_REDEEM_CENTS,
+    blockCents,
+    maxBlocks:
+      kind === "double_value" && maxDiscountCents !== null ? Math.floor(maxDiscountCents / blockCents) : null,
   };
 }
 

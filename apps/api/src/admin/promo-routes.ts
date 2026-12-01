@@ -1,7 +1,7 @@
-import { AdminPromoCodeList, IdParams, PromoCodeInput } from "@kummie/contracts";
+import { AdminPromoCodeList, IdParams, PromoCodeInput, PromoCodeUpdate } from "@kummie/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { createPromoCode, listPromoCodes, PromoError, setPromoActive } from "../promo/service";
+import { createPromoCode, listPromoCodes, PromoError, updatePromoCode } from "../promo/service";
 import { audit, requireStaff, type AdminDeps } from "./context";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
@@ -49,19 +49,15 @@ export function promoAdminRoutes({ db }: AdminDeps): FastifyPluginAsyncZod {
         preHandler: onlyAdmin,
         schema: {
           params: IdParams,
-          body: z.object({ active: z.boolean() }),
+          body: PromoCodeUpdate,
           response: { 200: AdminPromoCodeList, 404: ApiError },
         },
       },
       async (request) => {
-        await setPromoActive(db, request.params.id, request.body.active);
-        await audit(
-          db,
-          staffId(request),
-          request.body.active ? "promo.started" : "promo.stopped",
-          "promo_code",
-          request.params.id,
-        );
+        await updatePromoCode(db, request.params.id, request.body);
+        await audit(db, staffId(request), "promo.updated", "promo_code", request.params.id, {
+          ...request.body,
+        });
         return list();
       },
     );

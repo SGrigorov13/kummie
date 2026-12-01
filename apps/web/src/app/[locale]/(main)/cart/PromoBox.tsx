@@ -1,6 +1,7 @@
 "use client";
 
 import type { Cart } from "@kummie/contracts";
+import { formatMoney } from "@kummie/core";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { codeOf } from "@/lib/account";
@@ -61,6 +62,9 @@ export function PromoBox({ cart, onCart }: { cart: Cart; onCart: (cart: Cart) =>
               ? t(`promo.applies.${promo.kind}`)
               : t(`promo.hint.${promo.kind}`)}
         </p>
+        {promo.maxDiscountCents !== null && !promo.problem ? (
+          <p className="muted">{t("promo.cap", { amount: formatMoney(promo.maxDiscountCents, locale) })}</p>
+        ) : null}
         <button
           type="button"
           className="btn btn--secondary btn--small"

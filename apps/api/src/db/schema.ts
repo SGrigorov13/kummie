@@ -1407,6 +1407,8 @@ export const promoCodes = pgTable(
     /** null: no limit. */
     totalUses: integer("total_uses"),
     onePerCustomer: boolean("one_per_customer").notNull().default(true),
+    /** "Двойна стойност" only: the most the code may take off one order (null: no cap yet, D-086). */
+    maxDiscountCents: integer("max_discount_cents"),
     /** Lower-case e-mails; null: every member. */
     audience: jsonb("audience").$type<string[] | null>(),
     active: boolean("active").notNull().default(true),
@@ -1416,5 +1418,6 @@ export const promoCodes = pgTable(
     uniqueIndex("promo_codes_code_unique").on(t.code),
     check("promo_codes_dates", sql`${t.endsAt} > ${t.startsAt}`),
     check("promo_codes_uses", sql`${t.totalUses} is null or ${t.totalUses} > 0`),
+    check("promo_codes_cap", sql`${t.maxDiscountCents} is null or ${t.maxDiscountCents} >= 1000`),
   ],
 );

@@ -271,7 +271,11 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         // of 100 then go on the other goods, only for accounts, up to the rest of the balance.
         // A promo code without a problem: €10 per 100 Kummies or twice the Kummies earned (D-085).
         const promo = await cartPromo(db, cart.promoCodeId, customer?.id ?? null);
-        const effects = promo?.effects ?? { earnMultiplier: 1, blockCents: KUMMIES_REDEEM_CENTS };
+        const effects = promo?.effects ?? {
+          earnMultiplier: 1,
+          blockCents: KUMMIES_REDEEM_CENTS,
+          maxBlocks: null,
+        };
         const plan = await kummiesPlan(
           db,
           lines,
@@ -279,6 +283,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           input.kummiesBlocks,
           !!drop,
           effects.blockCents,
+          effects.maxBlocks,
         );
         if (input.kummiesBlocks > plan.maxBlocks) {
           return reply

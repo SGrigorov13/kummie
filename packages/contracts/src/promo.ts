@@ -17,6 +17,8 @@ export const CartPromo = z.object({
   kind: PromoKind,
   problem: PromoProblem.nullable(),
   applies: z.boolean(),
+  /** "Двойна стойност": the most the code takes off this order (null: no cap). */
+  maxDiscountCents: z.number().int().nullable(),
 });
 
 export const PromoCodeRequest = z.object({ code: z.string().trim().min(1).max(40) });
@@ -36,6 +38,8 @@ export const PromoCodeInput = z
     endsAt: z.iso.datetime({ offset: true }),
     totalUses: z.number().int().positive().max(1_000_000).nullable(),
     onePerCustomer: z.boolean(),
+    /** "Двойна стойност" only: cap on the discount per order, at least €10 (null: no cap, D-086). */
+    maxDiscountCents: z.number().int().min(1000).max(1_000_000).nullable().default(null),
     /** E-mails of the members the code is for; null or empty: every member. */
     audience: z.array(z.email().max(254)).max(5000).nullable(),
   })
@@ -52,9 +56,17 @@ export const AdminPromoCode = z.object({
   totalUses: z.number().int().nullable(),
   onePerCustomer: z.boolean(),
   audienceSize: z.number().int().nullable(),
+  maxDiscountCents: z.number().int().nullable(),
   active: z.boolean(),
   /** Orders placed with it (paid, or unpaid within the last hour); cancelled and refunded excluded. */
   used: z.number().int(),
 });
+/** Stop/start a code, or set its cap later (the cap is decided per campaign, D-086). */
+export const PromoCodeUpdate = z.object({
+  active: z.boolean().optional(),
+  maxDiscountCents: z.number().int().min(1000).max(1_000_000).nullable().optional(),
+});
+export type PromoCodeUpdate = z.infer<typeof PromoCodeUpdate>;
+
 export const AdminPromoCodeList = z.object({ items: z.array(AdminPromoCode) });
 export type AdminPromoCodeList = z.infer<typeof AdminPromoCodeList>;

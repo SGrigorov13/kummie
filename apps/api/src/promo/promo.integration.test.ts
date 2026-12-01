@@ -221,7 +221,13 @@ describe.skipIf(!safe)("KUMMIE promo codes (D-080, D-085) on PostgreSQL", () => 
     // "Двойна стойност": 100 Kummies = €10 on this order; not spent until Kummies are used.
     await call("PUT", "/cart/lines", { variantId: product.id, qty, add: false }, { cookie: ani });
     let c = (await call("PUT", "/cart/promo", { code: " spring2x " }, { cookie: ani })).json() as Cart;
-    expect(c.promo).toEqual({ code: "SPRING2X", kind: "double_value", problem: null, applies: false });
+    expect(c.promo).toEqual({
+      code: "SPRING2X",
+      kind: "double_value",
+      problem: null,
+      applies: false,
+      maxDiscountCents: null,
+    });
     c = await cart(ani, 1);
     expect(c.kummies).toMatchObject({ blocks: 1, blockCents: 1000 });
     expect(c.quote.kummiesDiscountCents).toBe(1000);
@@ -274,5 +280,35 @@ describe.skipIf(!safe)("KUMMIE promo codes (D-080, D-085) on PostgreSQL", () => 
     );
     await staff("PUT", `/admin-api/promo-codes/${spring?.id}`, { active: false });
     expect((await cart(bobi)).promo).toMatchObject({ code: "SPRING2X", problem: "stopped", applies: false });
+
+    // A cap decided later (D-086): €25 on a "Двойна стойност" code → at most two €10 blocks.
+    const capped = (
+      (
+        await staff("POST", "/admin-api/promo-codes", {
+          code: "CAPPED",
+          kind: "double_value",
+          ...window,
+          totalUses: null,
+          onePerCustomer: true,
+          audience: null,
+        })
+      ).json() as AdminPromoCodeList
+    ).items.find((p) => p.code === "CAPPED");
+    expect(capped?.maxDiscountCents).toBeNull();
+    await call("POST", "/cart/promo/remove", {}, { cookie: bobi });
+    await call("PUT", "/cart/lines", { variantId: product.id, qty, add: false }, { cookie: bobi });
+    await call("PUT", "/cart/promo", { code: "CAPPED" }, { cookie: bobi });
+    const uncapped = Math.min(10, Math.floor(goods / 1000));
+    expect((await cart(bobi)).kummies?.maxBlocks).toBe(uncapped);
+    const updated = (
+      await staff("PUT", `/admin-api/promo-codes/${capped?.id}`, { maxDiscountCents: 2500 })
+    ).json() as AdminPromoCodeList;
+    expect(updated.items.find((p) => p.code === "CAPPED")?.maxDiscountCents).toBe(2500);
+    c = await cart(bobi);
+    expect(c.kummies?.maxBlocks).toBe(Math.min(2, uncapped));
+    expect(c.promo?.maxDiscountCents).toBe(2500);
+    expect(
+      (await call("POST", "/checkout", { ...body, kummiesBlocks: 3 }, { cookie: bobi })).json().error,
+    ).toBe("kummies_not_available");
   });
 });
