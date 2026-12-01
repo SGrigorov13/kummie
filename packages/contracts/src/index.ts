@@ -15,3 +15,4 @@ export * from "./ratings";
 export * from "./club";
 export * from "./tombola";
 export * from "./promo";
+export * from "./article";

@@ -62,14 +62,6 @@ export type Group = {
   editorialCheck: boolean;
 };
 
-export type Article = {
-  slug: string;
-  section: "magazine" | "teen";
-  title: Localized;
-  dek: Localized;
-  paragraphs: Localized[];
-};
-
 export type CalendarEntry = {
   id: string;
   groupId: string;

@@ -176,6 +176,13 @@
       "when": 1796118578463,
       "tag": "0024_promo_cap",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796146907859,
+      "tag": "0025_articles",
+      "breakpoints": true
     }
   ]
 }

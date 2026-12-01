@@ -20,6 +20,7 @@ import { AdminReferrerList } from "./account";
 import { AdminClubDropList, type ClubDropInput, type ClubDropItemInput } from "./club";
 import { AdminTombolaList, type TombolaInput } from "./tombola";
 import { AdminPromoCodeList, type PromoCodeInput, type PromoCodeUpdate } from "./promo";
+import { AdminArticle, AdminArticleList, type ArticleInput } from "./article";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
@@ -133,6 +134,17 @@ export function createAdminClient({
       call("DELETE", `/admin-api/club-drops/${id}/items/${encodeURIComponent(sku)}`, AdminClubDropList),
     sendClubDrop: (id: string) => call("POST", `/admin-api/club-drops/${id}/send`, AdminClubDropList, {}),
     tombolas: () => call("GET", "/admin-api/tombolas", AdminTombolaList),
+    articles: () => call("GET", "/admin-api/articles", AdminArticleList),
+    article: (id: string) => call("GET", `/admin-api/articles/${id}`, AdminArticle),
+    newArticle: (section: "magazine" | "teen") =>
+      call("POST", "/admin-api/articles", AdminArticle, { section }),
+    saveArticle: (id: string, input: ArticleInput) =>
+      call("PUT", `/admin-api/articles/${id}`, AdminArticle, input),
+    publishArticle: (id: string, publishAt: string | null) =>
+      call("POST", `/admin-api/articles/${id}/publish`, AdminArticle, { publishAt }),
+    unpublishArticle: (id: string) => call("POST", `/admin-api/articles/${id}/unpublish`, AdminArticle, {}),
+    uploadArticleImage: (id: string, file: Blob) =>
+      call("POST", `/admin-api/articles/${id}/images`, AdminArticle, file),
     promoCodes: () => call("GET", "/admin-api/promo-codes", AdminPromoCodeList),
     createPromoCode: (input: PromoCodeInput) =>
       call("POST", "/admin-api/promo-codes", AdminPromoCodeList, input),

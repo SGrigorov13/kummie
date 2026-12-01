@@ -1421,3 +1421,87 @@ export const promoCodes = pgTable(
     check("promo_codes_cap", sql`${t.maxDiscountCents} is null or ${t.maxDiscountCents} >= 1000`),
   ],
 );
+
+// ---------- Articles: KUMMIE Magazine and Chingu Desk (M4 part 1, D-087, D-088) ----------
+
+export const articleSectionEnum = pgEnum("article_section", ["magazine", "teen"]);
+export const articleStatusEnum = pgEnum("article_status", ["draft", "published"]);
+
+/**
+ * One article in both languages (D-087). Live for readers when published and `publish_at` has
+ * come. `skus` lists the products placed in the text (for "related articles" on product pages).
+ */
+export const articles = pgTable(
+  "articles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    section: articleSectionEnum("section").notNull(),
+    slugBg: text("slug_bg").notNull().default(""),
+    slugEn: text("slug_en").notNull().default(""),
+    title: jsonb("title").$type<Localized>().notNull().default({ bg: "", en: "" }),
+    lead: jsonb("lead").$type<Localized>().notNull().default({ bg: "", en: "" }),
+    body: jsonb("body").$type<Localized>().notNull().default({ bg: "", en: "" }),
+    coverImageId: uuid("cover_image_id"),
+    coverAlt: jsonb("cover_alt").$type<Localized>().notNull().default({ bg: "", en: "" }),
+    skus: jsonb("skus").$type<string[]>().notNull().default([]),
+    status: articleStatusEnum("status").notNull().default("draft"),
+    publishAt: timestamp("publish_at", { withTimezone: true }),
+    firstPublishedAt: timestamp("first_published_at", { withTimezone: true }),
+    updatedBy: uuid("updated_by").references(() => staffUsers.id),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("articles_slug_bg_unique")
+      .on(t.section, t.slugBg)
+      .where(sql`${t.slugBg} <> ''`),
+    uniqueIndex("articles_slug_en_unique")
+      .on(t.section, t.slugEn)
+      .where(sql`${t.slugEn} <> ''`),
+    index("articles_live_idx").on(t.section, t.status, t.publishAt),
+  ],
+);
+
+/** Photos uploaded for an article (same pipeline as product photos: resized, no EXIF/GPS). */
+export const articleImages = pgTable(
+  "article_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    path: text("path").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("article_images_article_idx").on(t.articleId)],
+);
+
+/** Every save keeps the previous text (who changed what, and a way back). */
+export const articleRevisions = pgTable(
+  "article_revisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+    staffId: uuid("staff_id").references(() => staffUsers.id),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("article_revisions_article_idx").on(t.articleId, t.at)],
+);
+
+/** Old addresses of published articles: they lead to the current one (permanent redirect). */
+export const articleRedirects = pgTable(
+  "article_redirects",
+  {
+    section: articleSectionEnum("section").notNull(),
+    slug: text("slug").notNull(),
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.section, t.slug] })],
+);
