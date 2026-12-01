@@ -12,6 +12,7 @@ import type {
 } from "@kummie/contracts";
 import {
   articleImageIds,
+  articlePollIds,
   articleLive,
   articleProblems,
   articleSkus,
@@ -34,6 +35,7 @@ import {
   products,
   variants,
 } from "../db/schema";
+import { existingPollIds } from "../interactive/service";
 import { processProductImage, variantKey } from "../media/images";
 import { productImageView, storedWidths } from "../media/urls";
 
@@ -275,6 +277,10 @@ async function problemsOf(
   const imageIds = [...articleImageIds(blocks), ...(draft.coverImageId ? [draft.coverImageId] : [])];
   for (const id of new Set(imageIds))
     if (!known.has(id)) problems.push({ code: "unknown_image", detail: id });
+  const pollIds = articlePollIds(blocks);
+  const polls = await existingPollIds(db, pollIds);
+  for (const pollId of pollIds)
+    if (!polls.has(pollId)) problems.push({ code: "unknown_poll", detail: pollId });
   const skus = articleSkus(blocks);
   if (skus.length) {
     const found = await db

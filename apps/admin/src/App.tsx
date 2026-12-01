@@ -15,6 +15,7 @@ import { PromoCodes } from "./PromoCodes";
 import { Articles } from "./Articles";
 import { Groups } from "./Groups";
 import { Calendar } from "./Calendar";
+import { Interactive } from "./Interactive";
 import { Complaints } from "./Complaints";
 import { Hub } from "./Hub";
 import { Ratings } from "./Ratings";
@@ -36,6 +37,7 @@ type Section =
   | "articles"
   | "groups"
   | "calendar"
+  | "interactive"
   | "reports"
   | "sales"
   | "batches"
@@ -47,6 +49,7 @@ const NAV: { id: Section; label: MessageKey; roles?: Staff["role"][] }[] = [
   { id: "articles", label: "admin.articles", roles: ["admin", "content"] },
   { id: "groups", label: "admin.groups", roles: ["admin", "content"] },
   { id: "calendar", label: "admin.calendar", roles: ["admin", "content"] },
+  { id: "interactive", label: "admin.interactive", roles: ["admin", "content"] },
   { id: "orders", label: "admin.orders" },
   { id: "complaints", label: "admin.complaints", roles: ["admin"] },
   { id: "ratings", label: "admin.ratings", roles: ["admin"] },
@@ -178,6 +181,7 @@ function Shell({ langButton, onSignOut }: { langButton: React.ReactNode; onSignO
         {section === "articles" ? <Articles /> : null}
         {section === "groups" ? <Groups /> : null}
         {section === "calendar" ? <Calendar /> : null}
+        {section === "interactive" ? <Interactive /> : null}
       </main>
     </div>
   );

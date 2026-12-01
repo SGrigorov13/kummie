@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { ArticleList, ArticleLookup } from "./article";
 import { ComebackList, GroupPage } from "./groups";
+import { QuizList, QuizView } from "./interactive";
 import {
   ApiError,
   CategoryList,
@@ -85,6 +86,9 @@ export function createApiClient({ baseUrl, fetch: fetchImpl = fetch, headers = {
     /** Published comebacks: upcoming (from today) or the archive (`past`). */
     listComebacks: (locale: "bg" | "en", past = false) =>
       get(`/comebacks?locale=${locale}${past ? "&past=1" : ""}`, ComebackList),
+    listQuizzes: (locale: "bg" | "en") => get(`/quizzes?locale=${locale}`, QuizList),
+    getQuiz: (id: string, locale: "bg" | "en") =>
+      get(`/quizzes/${encodeURIComponent(id)}?locale=${locale}`, QuizView),
     getArticle: (section: "magazine" | "teen", slug: string, locale: "bg" | "en") =>
       get(`/articles/${section}/${encodeURIComponent(slug)}?locale=${locale}`, ArticleLookup),
   };

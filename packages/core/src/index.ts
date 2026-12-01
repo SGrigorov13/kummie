@@ -27,6 +27,7 @@ export * from "./tombola";
 export * from "./promo";
 export * from "./article";
 export * from "./comeback";
+export * from "./interactive";
 
 // Demo data stays importable from the root to keep the prototype's public API; prefer
 // `@kummie/core/demo` in new code so demo usage is easy to find and remove in M1.

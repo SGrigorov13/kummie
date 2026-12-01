@@ -76,7 +76,7 @@ architecture §3 "Content" and §12 (M4).
    search; Open Graph and social cards; generated share images in the brand style.
 10. Performance check of article and product pages (LCP < 2.5 s, image sizes, fonts).
 
-### Part 4 — Polls and quizzes (D-087)
+### Part 4 — Polls and quizzes (D-087) *(done, D-092, migration 0027)*
 
 11. Quizzes built by staff in the admin (questions, answers, results in both languages), e.g.
     „Коя група да слушаш?“; they run in the browser and nothing about the reader is stored.

@@ -1251,3 +1251,25 @@ code {
   height: auto;
   border-radius: var(--kum-radius-sm);
 }
+
+/* Polls (M4 part 4): totals as bars, never colour alone (the % is written next to each bar). */
+.poll__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--kum-space) * 2);
+}
+.poll__results li {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 2fr) auto;
+  gap: calc(var(--kum-space) * 2);
+  align-items: center;
+}
+.poll__bar {
+  display: block;
+  height: 10px;
+  border-radius: var(--kum-radius-sm);
+  background: currentColor;
+  min-width: 2px;
+}
