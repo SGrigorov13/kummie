@@ -1,4 +1,4 @@
-import { kummiesAfterRefund, kummiesForCents, refundOfUnits } from "@kummie/core";
+import { kummiesAfterRefund, kummiesForDiscount, refundOfUnits } from "@kummie/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { RefundInput } from "../adapters/payment";
 import { kummiesLedger, orderLines, orders, payments, refunds } from "../db/schema";
@@ -137,7 +137,10 @@ export async function refundUnits(
       const units = l.refundedQty + (wanted.get(l.id) ?? 0);
       return sum + (units > 0 ? refundOfUnits(l, units).totalCents : 0);
     }, 0);
-    const kummies = kummiesAfterRefund(locked.goodsCents - locked.kummiesDiscountCents, refundedGoods);
+    // A "Двойни Kummies" order re-counts at ×2 (D-085).
+    const kummies =
+      kummiesAfterRefund(locked.goodsCents - locked.kummiesDiscountCents, refundedGoods) *
+      locked.earnMultiplier;
     if (locked.customerId) {
       const [earned] = await tx
         .select({ amount: kummiesLedger.amount })
@@ -163,7 +166,7 @@ export async function refundUnits(
           sum +
           (p.line.kummiesCost > 0
             ? Math.round((p.line.kummiesCost * p.qty) / p.line.qty)
-            : kummiesForCents(p.discountCents)),
+            : kummiesForDiscount(p.discountCents, locked.kummiesBlockCents)),
         0,
       );
       await restoreForOrder(tx, locked.customerId, order.id, kummiesBack, refund.id);

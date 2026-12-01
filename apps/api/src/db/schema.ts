@@ -407,6 +407,8 @@ export const carts = pgTable(
     country: shippingCountryEnum("country").notNull().default("BG"),
     /** A Club Drop opened from its link for this cart (checked against its dates). */
     clubDropId: uuid("club_drop_id"),
+    /** A promo code entered in the cart (members only, D-085). */
+    promoCodeId: uuid("promo_code_id"),
     ...timestamps,
   },
   (t) => [
@@ -499,6 +501,12 @@ export const orders = pgTable(
     kummiesSpent: integer("kummies_spent").notNull().default(0),
     /** Bought during this Club Drop (no €30 minimum, free delivery, limited items, D-080). */
     clubDropId: uuid("club_drop_id"),
+    /** The promo code spent on this order (D-085) and what it changed. */
+    promoCodeId: uuid("promo_code_id"),
+    /** ×2 with "Двойни Kummies": the order earns (and a refund re-counts) twice the Kummies. */
+    earnMultiplier: integer("earn_multiplier").notNull().default(1),
+    /** Value of 100 Kummies on this order: 500 (€5), or 1000 with "Двойна стойност". */
+    kummiesBlockCents: integer("kummies_block_cents").notNull().default(500),
     kummiesDiscountCents: integer("kummies_discount_cents").notNull().default(0),
     termsVersion: text("terms_version").notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
@@ -1374,5 +1382,39 @@ export const tombolaWinners = pgTable(
       .where(sql`${t.forfeitedAt} is null`),
     uniqueIndex("tombola_winners_entry_unique").on(t.entryId),
     uniqueIndex("tombola_winners_token_unique").on(t.prizeTokenHash),
+  ],
+);
+
+// ---------- Promo codes (M3 part 4, D-080, D-085) ----------
+
+export const promoKindEnum = pgEnum("promo_kind", ["double_kummies", "double_value"]);
+
+/**
+ * A campaign code: "Двойни Kummies" or "Двойна стойност", valid between two moments, with an
+ * optional total number of uses, one per customer or not, for all members or a list of e-mails.
+ */
+export const promoCodes = pgTable(
+  "promo_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Upper case, A–Z, 0–9 and "-". */
+    code: text("code").notNull(),
+    kind: promoKindEnum("kind").notNull(),
+    /** Internal note for staff (the campaign). */
+    note: text("note").notNull().default(""),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    /** null: no limit. */
+    totalUses: integer("total_uses"),
+    onePerCustomer: boolean("one_per_customer").notNull().default(true),
+    /** Lower-case e-mails; null: every member. */
+    audience: jsonb("audience").$type<string[] | null>(),
+    active: boolean("active").notNull().default(true),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("promo_codes_code_unique").on(t.code),
+    check("promo_codes_dates", sql`${t.endsAt} > ${t.startsAt}`),
+    check("promo_codes_uses", sql`${t.totalUses} is null or ${t.totalUses} > 0`),
   ],
 );

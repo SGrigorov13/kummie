@@ -159,6 +159,9 @@ export function CheckoutView() {
       } else if (code === "exchange_not_possible") {
         setError(t("exchange.problem.min_order"));
         await refresh();
+      } else if (code === "promo_invalid") {
+        setError(t("promo.invalidCheckout"));
+        await refresh();
       } else if (code === "kummies_not_available") {
         setBlocks(0);
         setError(t("shop.cartChanged"));
@@ -333,7 +336,7 @@ export function CheckoutView() {
                 <option key={n} value={n}>
                   {t("checkout.kummiesBlocks", {
                     kummies: n * KUMMIES_REDEEM_COST,
-                    amount: formatMoney(n * KUMMIES_REDEEM_CENTS, locale),
+                    amount: formatMoney(n * (cart.kummies?.blockCents ?? KUMMIES_REDEEM_CENTS), locale),
                   })}
                 </option>
               ))}

@@ -14,6 +14,7 @@ import {
   OrderDetail,
   OrderList,
   PayResponse,
+  PromoCodeRequest,
 } from "@kummie/contracts";
 import { and, desc, eq, sql } from "drizzle-orm";
 import type { FastifyRequest } from "fastify";
@@ -37,10 +38,12 @@ import {
   formatDeliveryWindow,
   KUMMIES_REDEEM_CENTS,
   KUMMIES_REDEEM_COST,
+  promoApplies,
   splitCents,
 } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import { cartView, kummiesPlan, priceCart, pricedLines, resolveCart } from "./cart-store";
+import { applyPromo, cartPromo, PromoError, removePromo, reservePromo } from "../promo/service";
 import { supplierAvailable } from "../catalogue/availability";
 import { documentFileName, renderDocumentPdf } from "../documents/pdf";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
@@ -182,6 +185,46 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
       },
     );
 
+    // ---- Promo codes (members only, D-085) ----
+
+    app.put(
+      "/cart/promo",
+      {
+        config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+        schema: {
+          body: PromoCodeRequest,
+          response: { 200: Cart, 401: ApiError, 404: ApiError, 409: ApiError },
+        },
+      },
+      async (request, reply) => {
+        const { cart, customerId } = await resolveCart(db, request, reply, { create: true, cookieSecure });
+        if (!cart) throw new Error("cart not created");
+        if (!customerId)
+          return reply.code(401).send({ error: "sign_in", message: "Promo codes are for members" });
+        try {
+          await applyPromo(db, cart.id, customerId, request.body.code);
+        } catch (error) {
+          if (!(error instanceof PromoError)) throw error;
+          return reply
+            .code(error.code === "not_found" ? 404 : 409)
+            .send({ error: `promo_${error.code}`, message: error.message });
+        }
+        const [updated] = await db.select().from(carts).where(eq(carts.id, cart.id));
+        return cartView(db, updated ?? cart, true, customerId);
+      },
+    );
+
+    app.post(
+      "/cart/promo/remove",
+      { schema: { body: z.object({}), response: { 200: Cart } } },
+      async (request, reply) => {
+        const { cart, customerId } = await resolveCart(db, request, reply, { create: false, cookieSecure });
+        if (cart) await removePromo(db, cart.id);
+        const [updated] = cart ? await db.select().from(carts).where(eq(carts.id, cart.id)) : [];
+        return cartView(db, updated ?? null, !!customerId, customerId ?? null);
+      },
+    );
+
     // ---- Checkout ----
 
     app.post(
@@ -226,7 +269,17 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
 
         // Kummies (D-075, D-080): Exclusive Exchange items are covered by their Kummies; whole blocks
         // of 100 then go on the other goods, only for accounts, up to the rest of the balance.
-        const plan = await kummiesPlan(db, lines, customer?.id ?? null, input.kummiesBlocks, !!drop);
+        // A promo code without a problem: €10 per 100 Kummies or twice the Kummies earned (D-085).
+        const promo = await cartPromo(db, cart.promoCodeId, customer?.id ?? null);
+        const effects = promo?.effects ?? { earnMultiplier: 1, blockCents: KUMMIES_REDEEM_CENTS };
+        const plan = await kummiesPlan(
+          db,
+          lines,
+          customer?.id ?? null,
+          input.kummiesBlocks,
+          !!drop,
+          effects.blockCents,
+        );
         if (input.kummiesBlocks > plan.maxBlocks) {
           return reply
             .code(409)
@@ -244,10 +297,18 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           country,
           !!customer,
           new Date(),
-          blocks * KUMMIES_REDEEM_CENTS,
+          blocks * plan.blockCents,
           plan.exchangeCents,
           !!drop,
+          effects.earnMultiplier,
         );
+        // The code is spent only when it changes this order (no Kummies used / none earned: kept).
+        const promoUsed =
+          promo && !promo.problem && customer
+            ? promoApplies(promo.promo.kind, { earnedKummies: quote.kummies, blocks })
+              ? promo.promo
+              : null
+            : null;
         // Exchange lines are covered in full; the blocks discount is spread over the other lines by
         // value, so VAT, documents and refunds stay exact.
         const other = splitCents(
@@ -268,6 +329,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
             if (cart.country !== country)
               await tx.update(carts).set({ country }).where(eq(carts.id, cart.id));
             // Limited items are never sold beyond their units (locked until the order is stored).
+            if (promoUsed && customer) await reservePromo(tx, promoUsed.id, customer.id);
             if (drop) {
               await reserveDropUnits(
                 tx,
@@ -296,6 +358,9 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
                 kummies: quote.kummies,
                 kummiesSpent: blocks * KUMMIES_REDEEM_COST + plan.exchangeKummies,
                 clubDropId: drop?.drop.id ?? null,
+                promoCodeId: promoUsed?.id ?? null,
+                earnMultiplier: promoUsed ? effects.earnMultiplier : 1,
+                kummiesBlockCents: promoUsed ? effects.blockCents : KUMMIES_REDEEM_CENTS,
                 kummiesDiscountCents: quote.kummiesDiscountCents + quote.exchangeCents,
                 termsVersion: TERMS_VERSION,
               })
@@ -348,8 +413,14 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           })
           .catch((error: unknown) => {
             if (error instanceof ClubDropError && error.code === "sold_out") return null;
+            if (error instanceof PromoError) return "promo" as const;
             throw error;
           });
+        if (order === "promo") {
+          return reply
+            .code(409)
+            .send({ error: "promo_invalid", message: "The promo code cannot be used any more" });
+        }
         if (!order) {
           return reply
             .code(409)

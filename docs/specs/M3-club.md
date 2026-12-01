@@ -76,7 +76,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
 
 ### Part 4 — Club campaigns (owner answers D-080)
 
-14. **Promo codes** "Двойни Kummies" (earn ×2 on an order) and "Двойна стойност" (one redemption
+14. **Promo codes** *(done, D-085, migration 0023)* "Двойни Kummies" (earn ×2 on an order) and "Двойна стойност" (one redemption
     worth ×2): an admin tool per campaign — type, from–to, total uses, one per customer, audience
     (all members or listed e-mails).
 15. **Exclusive Exchange** (permanent) *(done, D-082, migration 0019)*: items with a price in euro incl. VAT, shown and charged in

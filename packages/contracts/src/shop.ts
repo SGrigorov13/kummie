@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CartPromo } from "./promo";
 import { OrderComplaint } from "./complaints";
 import { OrderRating } from "./ratings";
 import { OrderReturn, WithdrawalInfo } from "./returns";
@@ -57,8 +58,16 @@ export const Cart = z.object({
   deliveryWindow: DeliveryWindow.nullable(),
   /** Signed-in customers: usable Kummies and how many blocks of 100 can go on this cart (D-075). */
   kummies: z
-    .object({ balance: z.number().int(), maxBlocks: z.number().int(), blocks: z.number().int() })
+    .object({
+      balance: z.number().int(),
+      maxBlocks: z.number().int(),
+      blocks: z.number().int(),
+      /** Value of 100 Kummies here: 500 (€5), or 1000 with a "Двойна стойност" code (D-085). */
+      blockCents: z.number().int(),
+    })
     .nullable(),
+  /** A promo code entered in this cart (members only, D-085). */
+  promo: CartPromo.nullable(),
   /** An open Club Drop for this cart: no €30 minimum, free delivery, limited items (D-080). */
   clubDrop: z.object({ name: z.string(), endsAt: z.string() }).nullable(),
   /** Exclusive Exchange items in the cart: their Kummies and what still stops the order (D-080). */

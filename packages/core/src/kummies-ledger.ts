@@ -47,10 +47,15 @@ export type KummiesState = {
 };
 
 /** Blocks of 100 the customer can use on goods worth `goodsCents` (no cap, D-075). */
-export function maxKummiesBlocks(balance: number, goodsCents: number): number {
+export function maxKummiesBlocks(
+  balance: number,
+  goodsCents: number,
+  /** Value of 100 Kummies on this order: €5, or €10 with a "Двойна стойност" code (D-085). */
+  blockCents: number = KUMMIES_REDEEM_CENTS,
+): number {
   return Math.max(
     0,
-    Math.min(Math.floor(balance / KUMMIES_REDEEM_COST), Math.floor(goodsCents / KUMMIES_REDEEM_CENTS)),
+    Math.min(Math.floor(balance / KUMMIES_REDEEM_COST), Math.floor(goodsCents / blockCents)),
   );
 }
 
