@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { ApiRequestError, type FetchLike } from "./client";
 import { ClubDropView } from "./club";
+import { ParentView, TombolaPage } from "./tombola";
 import type { ComplaintRequest } from "./complaints";
 import type { RatingRequest } from "./ratings";
 import type { ReturnRequest } from "./returns";
@@ -75,6 +76,21 @@ export function createShopClient({
     clubDrop: (token: string) => call("GET", `/club-drops/${encodeURIComponent(token)}`, ClubDropView),
     enterClubDrop: (token: string) =>
       call("POST", `/club-drops/${encodeURIComponent(token)}/enter`, Cart, {}),
+    tombola: (locale: string) => call("GET", `/tombola?locale=${encodeURIComponent(locale)}`, TombolaPage),
+    enterTombola: (id: string, locale: string, rulesVersion: string) =>
+      call("POST", `/tombola/${id}/enter?locale=${encodeURIComponent(locale)}`, TombolaPage, {
+        rulesVersion,
+        acceptRules: true,
+      }),
+    withdrawTombola: (id: string, locale: string) =>
+      call("POST", `/tombola/${id}/withdraw?locale=${encodeURIComponent(locale)}`, TombolaPage, {}),
+    askParent: (id: string, locale: string, email: string) =>
+      call("POST", `/tombola/${id}/parent?locale=${encodeURIComponent(locale)}`, TombolaPage, { email }),
+    parentView: (token: string) => call("POST", "/tombola/parent/view", ParentView, { token }),
+    parentConfirm: (token: string, name: string) =>
+      call("POST", "/tombola/parent/confirm", ParentView, { token, name, declaration: true }),
+    parentWithdraw: (token: string) => call("POST", "/tombola/parent/withdraw", ParentView, { token }),
+    parentPrize: (token: string) => call("POST", "/tombola/parent/prize", ParentView, { token }),
     /** A sales document as PDF (guests send their order key as a header, never in the URL). */
     documentPdf: async (orderId: string, documentId: string, key?: string | null): Promise<Blob> => {
       const response = await fetchImpl(`${base}/orders/${orderId}/documents/${documentId}`, {

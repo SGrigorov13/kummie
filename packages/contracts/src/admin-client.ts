@@ -18,6 +18,7 @@ import { CategoryList, GroupList } from "./catalogue";
 import { ApiRequestError, type FetchLike } from "./client";
 import { AdminReferrerList } from "./account";
 import { AdminClubDropList, type ClubDropInput, type ClubDropItemInput } from "./club";
+import { AdminTombolaList, type TombolaInput } from "./tombola";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
@@ -130,6 +131,13 @@ export function createAdminClient({
     removeClubDropItem: (id: string, sku: string) =>
       call("DELETE", `/admin-api/club-drops/${id}/items/${encodeURIComponent(sku)}`, AdminClubDropList),
     sendClubDrop: (id: string) => call("POST", `/admin-api/club-drops/${id}/send`, AdminClubDropList, {}),
+    tombolas: () => call("GET", "/admin-api/tombolas", AdminTombolaList),
+    createTombola: (input: TombolaInput) => call("POST", "/admin-api/tombolas", AdminTombolaList, input),
+    updateTombola: (id: string, input: TombolaInput) =>
+      call("PUT", `/admin-api/tombolas/${id}`, AdminTombolaList, input),
+    drawTombola: (id: string) => call("POST", `/admin-api/tombolas/${id}/draw`, AdminTombolaList, {}),
+    forfeitTombolaWinner: (id: string, winnerId: string) =>
+      call("POST", `/admin-api/tombolas/${id}/winners/${winnerId}/forfeit`, AdminTombolaList, {}),
     referrers: () => call("GET", "/admin-api/referrals", AdminReferrerList),
     setReferralActive: (customerId: string, active: boolean) =>
       call("PUT", `/admin-api/referrals/${customerId}`, AdminReferrerList, { active }),
