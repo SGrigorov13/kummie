@@ -68,7 +68,7 @@ architecture §3 "Content" and §12 (M4).
    “Comebacks” on (D-087); quiet hours 22:00–08:00 (night entries go at 08:00); once per member
    and entry; a corrected date sends one short correction, never a second announcement.
 
-### Part 3 — SEO and sharing
+### Part 3 — SEO and sharing *(done, D-091; LCP on the real hosting in M6)*
 
 8. `sitemap.xml` (products, articles, groups, static pages, both languages), `robots.txt`,
    canonical and `hreflang`, 301 redirects for changed slugs.

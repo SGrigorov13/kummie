@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ComebackList } from "@/components/ComebackList";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { localeParam } from "@/lib/paths";
+import { alternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -10,7 +11,8 @@ type Props = { params: Promise<{ locale: string }> };
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: t(localeParam((await params).locale), "calendar") };
+  const locale = localeParam((await params).locale);
+  return { title: t(locale, "calendar"), alternates: alternates(locale, "/calendar") };
 }
 
 /**

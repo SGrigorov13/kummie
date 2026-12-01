@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArticleList } from "@/components/ArticleView";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { href, localeParam } from "@/lib/paths";
+import { alternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -12,7 +13,11 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = localeParam((await params).locale);
-  return { title: t(locale, "magazine"), description: t(locale, "magazineLead") };
+  return {
+    title: t(locale, "magazine"),
+    description: t(locale, "magazineLead"),
+    alternates: alternates(locale, "/magazine"),
+  };
 }
 
 /** KUMMIE Magazine: the published articles, newest first (written in Admin → Съдържание). */

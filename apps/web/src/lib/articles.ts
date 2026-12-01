@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { href } from "@/lib/paths";
+import { alternates, shareCard } from "@/lib/seo";
 
 const SLUG = /^[a-z0-9-]{1,120}$/;
 
@@ -30,12 +31,24 @@ export async function articleMetadata(
   return {
     title: section === "teen" ? `${article.title} · Chingu Desk` : article.title,
     description: article.lead,
-    alternates: {
-      canonical: href(locale, `/${section}/${article.slugs[locale]}`),
-      languages: {
-        bg: href("bg", `/${section}/${article.slugs.bg}`),
-        en: href("en", `/${section}/${article.slugs.en}`),
-      },
-    },
+    alternates: alternates(locale, {
+      bg: `/${section}/${article.slugs.bg}`,
+      en: `/${section}/${article.slugs.en}`,
+    }),
+    ...shareCard({
+      locale,
+      title: article.title,
+      description: article.lead,
+      path: `/${section}/${article.slugs[locale]}`,
+      type: "article",
+      image: article.cover
+        ? {
+            url: article.cover.url,
+            width: article.cover.width,
+            height: article.cover.height,
+            alt: article.cover.alt[locale],
+          }
+        : null,
+    }),
   };
 }

@@ -2,11 +2,13 @@ import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import { localeParam } from "@/lib/paths";
 import { ClubView } from "./ClubView";
+import { alternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: t(localeParam((await params).locale), "club") };
+  const locale = localeParam((await params).locale);
+  return { title: t(locale, "club"), alternates: alternates(locale, "/club") };
 }
 
 export default async function ClubPage({ params }: Props) {

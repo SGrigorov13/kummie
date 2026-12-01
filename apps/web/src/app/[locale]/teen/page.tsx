@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArticleList } from "@/components/ArticleView";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { localeParam } from "@/lib/paths";
+import { alternates } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -11,7 +12,11 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = localeParam((await params).locale);
-  return { title: "Chingu Desk", description: t(locale, "teenNote") };
+  return {
+    title: "Chingu Desk",
+    description: t(locale, "teenNote"),
+    alternates: alternates(locale, "/teen"),
+  };
 }
 
 /**
