@@ -13,13 +13,14 @@ import { operationsRoutes } from "./operations-routes";
 import { ordersAdminRoutes } from "./orders-routes";
 import { salesRoutes } from "./sales-routes";
 import { imagesRoutes } from "./images-routes";
+import { articlesAdminRoutes } from "./articles-routes";
 import { importRoutes } from "./import-routes";
 import { productsAdminRoutes } from "./products-routes";
 import { settingsRoutes } from "./settings-routes";
 
-/** Product photos (D-061) and damage photos for supplier claims (D-064). */
+/** Product photos (D-061), article photos (M4) and damage photos for supplier claims (D-064). */
 const PHOTO_UPLOAD =
-  /^\/admin-api\/(products\/[0-9a-f-]{36}\/images|hub\/batches\/[0-9a-f-]{36}\/damage-photo\?sku=[^&]+)$/;
+  /^\/admin-api\/(products\/[0-9a-f-]{36}\/images|articles\/[0-9a-f-]{36}\/images|hub\/batches\/[0-9a-f-]{36}\/damage-photo\?sku=[^&]+)$/;
 const isAcceptedImageType = (type: string) =>
   (ACCEPTED_TYPES as readonly string[]).includes(type.split(";")[0]?.trim() ?? "");
 
@@ -48,6 +49,7 @@ export function adminPlugin(deps: AdminDeps): FastifyPluginAsyncZod {
     await app.register(productsAdminRoutes(deps));
     await app.register(importRoutes(deps));
     if (deps.storage) await app.register(imagesRoutes({ ...deps, storage: deps.storage }));
+    if (deps.storage) await app.register(articlesAdminRoutes({ ...deps, storage: deps.storage }));
     if (deps.shop) await app.register(ordersAdminRoutes({ ...deps, shop: deps.shop }));
     if (deps.shop) await app.register(complaintsRoutes({ ...deps, shop: deps.shop }));
     if (deps.shop) await app.register(ratingsRoutes(deps));

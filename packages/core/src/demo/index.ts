@@ -7,7 +7,7 @@ import type { Product } from "../types";
 
 export { askKummie } from "./ask";
 export type { AssistantReply } from "./ask";
-export { articleBySlug, articles, calendar } from "./content";
+export { calendar } from "./content";
 export { productById, products } from "./products";
 
 /** @demo The prototype's old 4-value category, kept only to style demo placeholders. */

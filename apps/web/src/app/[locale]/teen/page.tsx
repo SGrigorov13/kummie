@@ -1,31 +1,37 @@
-import { articles } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { href, localeParam } from "@/lib/paths";
+import { ArticleList } from "@/components/ArticleView";
+import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
+import { localeParam } from "@/lib/paths";
 
 type Props = { params: Promise<{ locale: string }> };
 
+// Refreshed every minute (ISR): must be a literal number for Next.js.
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `KUMMIE ${t(localeParam((await params).locale), "teen")}` };
+  const locale = localeParam((await params).locale);
+  return { title: "Chingu Desk", description: t(locale, "teenNote") };
 }
 
-/** Teen index: articles only. No comments, profiles, countdowns or pressure language. */
+/**
+ * Chingu Desk (KUMMIE Teen, D-088): articles only. No comments, profiles, polls, countdowns,
+ * promo bar or pressure language, and nothing that identifies the young contributor.
+ */
 export default async function TeenPage({ params }: Props) {
   const locale = localeParam((await params).locale);
-  const list = articles.filter((article) => article.section === "teen");
+  const list = await tryCatalogue(() => catalogue.listArticles({ section: "teen", locale, limit: 50 }));
   return (
     <div className="wrap section">
-      <h1>KUMMIE {t(locale, "teen")}</h1>
+      <h1>Chingu Desk</h1>
       <p className="lede">{t(locale, "teenNote")}</p>
-      <div className="list">
-        {list.map((article) => (
-          <Link key={article.slug} href={href(locale, `/teen/${article.slug}`)} className="list-row">
-            <strong>{article.title[locale]}</strong>
-            <span>{article.dek[locale]}</span>
-          </Link>
-        ))}
-      </div>
+      {list === null ? (
+        <p className="notice">{t(locale, "shop.offline")}</p>
+      ) : list.items.length === 0 ? (
+        <p>{t(locale, "article.empty")}</p>
+      ) : (
+        <ArticleList items={list.items} locale={locale} />
+      )}
     </div>
   );
 }

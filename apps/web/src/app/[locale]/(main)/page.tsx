@@ -1,5 +1,5 @@
 import { Equaliser, Star } from "@kummie/brand/react";
-import { articles, badgeSpec, categoryById } from "@kummie/core";
+import { badgeSpec, categoryById } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import Link from "next/link";
 import { PhotocardGlyph } from "@/components/Icons";
@@ -14,12 +14,13 @@ export const revalidate = 60;
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = localeParam((await params).locale);
   // Newest published products; the list comes from the admin, not from code.
-  const [latest, limitedList] = await Promise.all([
+  const [latest, limitedList, readsList] = await Promise.all([
     tryCatalogue(() => catalogue.listProducts({ pageSize: 4 })),
     tryCatalogue(() => catalogue.listProducts({ limited: true, pageSize: 1 })),
+    tryCatalogue(() => catalogue.listArticles({ section: "magazine", locale, limit: 3 })),
   ]);
   const picks = latest?.items ?? [];
-  const reads = articles.filter((article) => article.section === "magazine").slice(0, 3);
+  const reads = readsList?.items ?? [];
   // The pink tile is a scarcity claim, so it only appears when the data has a limited product.
   const hasLimited = (limitedList?.total ?? 0) > 0;
 
@@ -35,7 +36,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Link className="btn" href={href(locale, "/shop")}>
                 {t(locale, "heroCta")}
               </Link>
-              <Link className="btn btn--secondary" href={href(locale, "/magazine/what-is-a-photocard")}>
+              <Link className="btn btn--secondary" href={href(locale, "/magazine")}>
                 {t(locale, "heroAlt")}
               </Link>
             </div>
@@ -89,10 +90,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <p className="muted">{t(locale, "magazineLead")}</p>
         <div className="list">
           {reads.map((article) => (
-            <Link key={article.slug} href={href(locale, `/magazine/${article.slug}`)} className="list-row">
+            <Link key={article.id} href={href(locale, `/magazine/${article.slug}`)} className="list-row">
               <span className="label">{t(locale, "guide")}</span>
-              <strong>{article.title[locale]}</strong>
-              <span>{article.dek[locale]}</span>
+              <strong>{article.title}</strong>
+              <span>{article.lead}</span>
             </Link>
           ))}
         </div>

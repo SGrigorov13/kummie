@@ -46,7 +46,7 @@ architecture §3 "Content" and §12 (M4).
 
 ## B. Tasks
 
-### Part 1 — Articles (Magazine and Teen)
+### Part 1 — Articles (Magazine and Teen) *(done, D-089, migration 0025)*
 
 1. Database: articles (section, slug per language, title, lead, body, cover image, groups,
    products, status, publish time, editorial byline, “commercial” flag), revisions kept.

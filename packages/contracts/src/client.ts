@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { ArticleList, ArticleLookup } from "./article";
 import {
   ApiError,
   CategoryList,
@@ -63,6 +64,23 @@ export function createApiClient({ baseUrl, fetch: fetchImpl = fetch, headers = {
     listProducts: (query: ProductListQuery = {}) => get(`/catalogue/products${toSearch(query)}`, ProductList),
     getProduct: (slug: string) => get(`/catalogue/products/${encodeURIComponent(slug)}`, ProductDetail),
     traderInfo: () => get("/site/trader", TraderInfo),
+    /** Published articles of a section, newest first (optionally only those with a product). */
+    listArticles: (query: {
+      section: "magazine" | "teen";
+      locale: "bg" | "en";
+      limit?: number;
+      sku?: string;
+    }) =>
+      get(
+        `/articles?${new URLSearchParams(
+          Object.entries(query).flatMap(([k, v]): [string, string][] =>
+            v === undefined ? [] : [[k, String(v)]],
+          ),
+        ).toString()}`,
+        ArticleList,
+      ),
+    getArticle: (section: "magazine" | "teen", slug: string, locale: "bg" | "en") =>
+      get(`/articles/${section}/${encodeURIComponent(slug)}?locale=${locale}`, ArticleLookup),
   };
 }
 

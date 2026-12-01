@@ -1227,3 +1227,27 @@ code {
 .totals .totals__vat dd {
   font-weight: 400;
 }
+
+/* Articles (M4): photos and shop products inside the text. */
+.article-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--kum-radius-sm);
+}
+.article-product {
+  margin: calc(var(--kum-space) * 6) 0;
+  padding: calc(var(--kum-space) * 4);
+  border: 2px solid currentColor;
+  border-radius: var(--kum-radius-sm);
+}
+.article-product__row {
+  display: flex;
+  gap: calc(var(--kum-space) * 4);
+  align-items: flex-start;
+}
+.article-product__img {
+  width: 96px;
+  height: auto;
+  border-radius: var(--kum-radius-sm);
+}

@@ -502,3 +502,19 @@ input[type="checkbox"] {
     break-inside: avoid;
   }
 }
+
+/* Admin → Съдържание: the article text and its preview. */
+textarea.mono {
+  font-family: var(--kum-font-mono, ui-monospace, monospace);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.preview img {
+  max-width: 100%;
+  height: auto;
+}
+.preview blockquote {
+  margin: 0;
+  padding-left: calc(var(--kum-space) * 4);
+  border-left: 3px solid currentColor;
+}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
 import { Price } from "@/components/Price";
+import { ArticleList } from "@/components/ArticleView";
 import { ProductPhoto, ProductShot } from "@/components/ProductShot";
 import { catalogue, subcategoryIndex, tryCatalogue } from "@/lib/catalogue-server";
 import { href, localeParam } from "@/lib/paths";
@@ -55,6 +56,19 @@ export default async function ProductPage({ params }: Props) {
   const { compliance } = product;
   const hasSafety = Boolean(compliance.safetyInfo) || compliance.warnings.length > 0;
   const versions = product.variants.map((v) => v.version).join(" · ");
+  // Articles that place one of this product's versions in their text (both sections, newest first).
+  const related = (
+    await Promise.all(
+      (["magazine", "teen"] as const).flatMap((section) =>
+        product.variants.map((v) =>
+          tryCatalogue(() => catalogue.listArticles({ section, locale, limit: 3, sku: v.sku })),
+        ),
+      ),
+    )
+  )
+    .flatMap((list) => list?.items ?? [])
+    .filter((a, i, all) => all.findIndex((b) => b.id === a.id) === i)
+    .slice(0, 3);
 
   return (
     <div className="wrap section product">
@@ -169,6 +183,12 @@ export default async function ProductPage({ params }: Props) {
             </dd>
           </div>
         </dl>
+        {related.length > 0 ? (
+          <section>
+            <h2 className="h3">{t(locale, "article.related")}</h2>
+            <ArticleList items={related} locale={locale} />
+          </section>
+        ) : null}
       </div>
     </div>
   );

@@ -1,21 +1,183 @@
-import type { Article, Locale } from "@kummie/core";
+import type { ArticleProduct, ArticleSummary, ArticleView as Article } from "@kummie/contracts";
+import { parseArticle, type Inline, type Locale } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Badge } from "@/components/Badge";
+import { Price } from "@/components/Price";
+import { ProductPhoto } from "@/components/ProductShot";
 import { href } from "@/lib/paths";
 
-/** Long-form article on paper. Teen articles carry no author, date, comments or profile. */
+const ARTICLE_IMAGE_SIZES = "(min-width: 768px) 720px, 100vw";
+
+function Inlines({ content }: { content: readonly Inline[] }): ReactNode {
+  return content.map((node, i) => {
+    if (node.t === "text") return node.v;
+    if (node.t === "strong")
+      return (
+        <strong key={i}>
+          <Inlines content={node.c} />
+        </strong>
+      );
+    if (node.t === "em")
+      return (
+        <em key={i}>
+          <Inlines content={node.c} />
+        </em>
+      );
+    // Our own pages open in place; other sites in a new tab, without passing the referrer.
+    return node.href.startsWith("/") ? (
+      <Link key={i} href={node.href}>
+        <Inlines content={node.c} />
+      </Link>
+    ) : (
+      <a key={i} href={node.href} target="_blank" rel="noopener noreferrer nofollow">
+        <Inlines content={node.c} />
+      </a>
+    );
+  });
+}
+
+/** A shop product inside an article: live price and availability (never invented). */
+function ProductBlock({ product, locale, teen }: { product: ArticleProduct; locale: Locale; teen: boolean }) {
+  return (
+    <aside className="article-product">
+      {/* Commercial content for young readers is clearly identified (D-087). */}
+      {teen ? <p className="label">{t(locale, "article.productsLabel")}</p> : null}
+      <div className="article-product__row">
+        {product.image ? (
+          <ProductPhoto
+            image={product.image}
+            locale={locale}
+            sizes="120px"
+            className="article-product__img"
+          />
+        ) : null}
+        <div>
+          <Badge id={product.sourcing} locale={locale} />
+          <p>
+            <Link href={href(locale, `/shop/${product.slug}`)}>
+              <strong>{product.title}</strong>
+            </Link>
+            <br />
+            <span className="muted">{product.version}</span>
+          </p>
+          {product.available ? (
+            <Price cents={product.priceCents} locale={locale} kummiesOnly={product.exchangeOnly} />
+          ) : (
+            <p className="muted">{t(locale, "article.unavailable")}</p>
+          )}
+          <Link href={href(locale, `/shop/${product.slug}`)}>{t(locale, "article.view")}</Link>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * Long-form article on paper, read with the shared Markdown rules (`@kummie/core`: no HTML).
+ * Chingu Desk articles are signed only "Chingu Desk" and carry no date, comments or profile.
+ */
 export function ArticleView({ article, locale }: { article: Article; locale: Locale }) {
-  const section = article.section === "teen" ? "teen" : "magazine";
+  const teen = article.section === "teen";
+  const section = teen ? "teen" : "magazine";
   return (
     <article className="wrap section prose">
       <p className="label">
-        <Link href={href(locale, `/${section}`)}>{t(locale, section)}</Link>
+        <Link href={href(locale, `/${section}`)}>{teen ? "Chingu Desk" : t(locale, "magazine")}</Link>
       </p>
-      <h1>{article.title[locale]}</h1>
-      <p className="lede">{article.dek[locale]}</p>
-      {article.paragraphs.map((paragraph) => (
-        <p key={paragraph.en}>{paragraph[locale]}</p>
-      ))}
+      <h1>{article.title}</h1>
+      <p className="lede">{article.lead}</p>
+      <p className="muted">
+        {article.byline}
+        {article.publishedAt
+          ? ` · ${new Date(article.publishedAt).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB", {
+              timeZone: "Europe/Sofia",
+              dateStyle: "long",
+            })}`
+          : ""}
+      </p>
+      {article.cover ? (
+        <ProductPhoto
+          image={article.cover}
+          locale={locale}
+          sizes={ARTICLE_IMAGE_SIZES}
+          eager
+          className="article-image"
+        />
+      ) : null}
+      {parseArticle(article.body).map((block, i) => {
+        switch (block.t) {
+          case "h2":
+            return (
+              <h2 key={i}>
+                <Inlines content={block.c} />
+              </h2>
+            );
+          case "h3":
+            return (
+              <h3 key={i}>
+                <Inlines content={block.c} />
+              </h3>
+            );
+          case "p":
+            return (
+              <p key={i}>
+                <Inlines content={block.c} />
+              </p>
+            );
+          case "quote":
+            return (
+              <blockquote key={i}>
+                <Inlines content={block.c} />
+              </blockquote>
+            );
+          case "ul":
+          case "ol": {
+            const items = block.items.map((item, j) => (
+              <li key={j}>
+                <Inlines content={item} />
+              </li>
+            ));
+            return block.t === "ul" ? <ul key={i}>{items}</ul> : <ol key={i}>{items}</ol>;
+          }
+          case "image": {
+            const image = article.images[block.id];
+            return image ? (
+              <figure key={i}>
+                <ProductPhoto
+                  image={image}
+                  locale={locale}
+                  sizes={ARTICLE_IMAGE_SIZES}
+                  className="article-image"
+                />
+              </figure>
+            ) : null;
+          }
+          case "product": {
+            const product = article.products[block.sku];
+            return product ? <ProductBlock key={i} product={product} locale={locale} teen={teen} /> : null;
+          }
+        }
+      })}
     </article>
+  );
+}
+
+/** A list of articles (section pages, the home page, "articles about this product"). */
+export function ArticleList({ items, locale }: { items: readonly ArticleSummary[]; locale: Locale }) {
+  return (
+    <div className="list">
+      {items.map((article) => (
+        <Link
+          key={article.id}
+          href={href(locale, `/${article.section}/${article.slug}`)}
+          className="list-row"
+        >
+          <strong>{article.title}</strong>
+          <span>{article.lead}</span>
+        </Link>
+      ))}
+    </div>
   );
 }
