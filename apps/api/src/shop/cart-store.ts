@@ -244,6 +244,8 @@ export async function kummiesPlan(
   inClubDrop = false,
   /** Value of 100 Kummies: €5, or €10 with a "Двойна стойност" code (D-085). */
   blockCents = KUMMIES_REDEEM_CENTS,
+  /** The code's cap on its discount, as blocks (D-086); null: no cap. */
+  capBlocks: number | null = null,
 ) {
   const available = lines.filter((l) => l.available);
   const exchange = available.filter((l) => l.exchangeKummies > 0);
@@ -253,7 +255,10 @@ export async function kummiesPlan(
     .filter((l) => l.exchangeKummies === 0)
     .reduce((s, l) => s + l.lineTotalCents, 0);
   const balance = customerId ? (await kummiesState(db, customerId)).balance : 0;
-  const maxBlocks = maxKummiesBlocks(Math.max(0, balance - exchangeKummiesTotal), otherGoods, blockCents);
+  const maxBlocks = Math.min(
+    maxKummiesBlocks(Math.max(0, balance - exchangeKummiesTotal), otherGoods, blockCents),
+    capBlocks ?? Number.MAX_SAFE_INTEGER,
+  );
   const blocks = Math.min(Math.max(0, Math.floor(wantedBlocks)), maxBlocks);
   const problem = exchangeProblem({
     exchangeKummies: exchangeKummiesTotal,
@@ -287,8 +292,16 @@ export async function cartView(
   const lines = cart ? await pricedLines(db, cart.id, country, drop?.items ?? []) : [];
   // A promo code changes the value of 100 Kummies or the Kummies earned (members only, D-085).
   const promo = await cartPromo(db, cart?.promoCodeId ?? null, customerId);
-  const effects = promo?.effects ?? { earnMultiplier: 1, blockCents: KUMMIES_REDEEM_CENTS };
-  const plan = await kummiesPlan(db, lines, customerId, wantedBlocks, !!drop, effects.blockCents);
+  const effects = promo?.effects ?? { earnMultiplier: 1, blockCents: KUMMIES_REDEEM_CENTS, maxBlocks: null };
+  const plan = await kummiesPlan(
+    db,
+    lines,
+    customerId,
+    wantedBlocks,
+    !!drop,
+    effects.blockCents,
+    effects.maxBlocks,
+  );
   const { quote } = await priceCart(
     db,
     lines,
@@ -317,6 +330,7 @@ export async function cartView(
           applies:
             !promo.problem &&
             promoApplies(promo.promo.kind, { earnedKummies: quote.kummies, blocks: plan.blocks }),
+          maxDiscountCents: promo.promo.kind === "double_value" ? promo.promo.maxDiscountCents : null,
         }
       : null,
     exchange: { kummies: plan.exchangeKummies, problem: plan.problem },

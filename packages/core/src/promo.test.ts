@@ -32,9 +32,12 @@ describe("promo codes", () => {
   });
 
   it("doubles the earned Kummies or the value of 100 Kummies", () => {
-    expect(promoEffects(null)).toEqual({ earnMultiplier: 1, blockCents: 500 });
-    expect(promoEffects("double_kummies")).toEqual({ earnMultiplier: 2, blockCents: 500 });
-    expect(promoEffects("double_value")).toEqual({ earnMultiplier: 1, blockCents: 1000 });
+    expect(promoEffects(null)).toEqual({ earnMultiplier: 1, blockCents: 500, maxBlocks: null });
+    expect(promoEffects("double_kummies")).toEqual({ earnMultiplier: 2, blockCents: 500, maxBlocks: null });
+    expect(promoEffects("double_value")).toEqual({ earnMultiplier: 1, blockCents: 1000, maxBlocks: null });
+    // A cap on the discount: whole €10 blocks only (€45 → 4 blocks); ignored for double Kummies.
+    expect(promoEffects("double_value", 4500)).toEqual({ earnMultiplier: 1, blockCents: 1000, maxBlocks: 4 });
+    expect(promoEffects("double_kummies", 4500).maxBlocks).toBeNull();
     expect(kummiesForDiscount(1000)).toBe(200);
     expect(kummiesForDiscount(1000, 1000)).toBe(100);
   });

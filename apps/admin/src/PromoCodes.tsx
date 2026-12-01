@@ -1,5 +1,5 @@
 import { ApiRequestError, type AdminPromoCodeList } from "@kummie/contracts";
-import { parseAudience } from "@kummie/core";
+import { formatMoney, parseAudience } from "@kummie/core";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, useAdmin } from "./context";
 
@@ -13,6 +13,8 @@ type Form = {
   startsAt: string;
   endsAt: string;
   totalUses: string;
+  /** Euro, whole; empty: decided later (D-086). */
+  maxDiscount: string;
   onePerCustomer: boolean;
   audience: string;
 };
@@ -23,6 +25,7 @@ const EMPTY: Form = {
   startsAt: "",
   endsAt: "",
   totalUses: "",
+  maxDiscount: "",
   onePerCustomer: true,
   audience: "",
 };
@@ -33,6 +36,7 @@ export function PromoCodes() {
   const [data, setData] = useState<AdminPromoCodeList | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [message, setMessage] = useState("");
+  const [caps, setCaps] = useState<Record<string, string>>({});
 
   useEffect(() => {
     api.promoCodes().then(setData);
@@ -61,6 +65,8 @@ export function PromoCodes() {
           endsAt: toIso(form.endsAt),
           totalUses: form.totalUses.trim() ? Number(form.totalUses) : null,
           onePerCustomer: form.onePerCustomer,
+          maxDiscountCents:
+            form.kind === "double_value" && form.maxDiscount.trim() ? Number(form.maxDiscount) * 100 : null,
           audience: audience.length > 0 ? audience : null,
         }),
       );
@@ -135,6 +141,17 @@ export function PromoCodes() {
             />
           </div>
         </div>
+        {form.kind === "double_value" ? (
+          <div className="field">
+            <label htmlFor="promo-cap">{t("admin.promo.cap")}</label>
+            <input
+              id="promo-cap"
+              inputMode="numeric"
+              value={form.maxDiscount}
+              onChange={(e) => set({ maxDiscount: e.target.value.replace(/\D/g, "") })}
+            />
+          </div>
+        ) : null}
         <label className="check">
           <input
             type="checkbox"
@@ -176,12 +193,47 @@ export function PromoCodes() {
               ? t("admin.promo.allMembers")
               : t("admin.promo.listed", { count: p.audienceSize })}
             {p.onePerCustomer ? ` · ${t("admin.promo.perCustomer")}` : ""}
+            {p.kind === "double_value"
+              ? ` · ${
+                  p.maxDiscountCents === null
+                    ? t("admin.promo.noCap")
+                    : t("admin.promo.capShown", { amount: formatMoney(p.maxDiscountCents, locale) })
+                }`
+              : ""}
           </p>
+          {p.kind === "double_value" ? (
+            <div className="row">
+              <div className="field">
+                <label htmlFor={`cap-${p.id}`}>{t("admin.promo.cap")}</label>
+                <input
+                  id={`cap-${p.id}`}
+                  inputMode="numeric"
+                  value={caps[p.id] ?? (p.maxDiscountCents === null ? "" : String(p.maxDiscountCents / 100))}
+                  onChange={(e) => setCaps({ ...caps, [p.id]: e.target.value.replace(/\D/g, "") })}
+                />
+              </div>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => {
+                  const value = (caps[p.id] ?? "").trim();
+                  void api
+                    .updatePromoCode(p.id, { maxDiscountCents: value ? Number(value) * 100 : null })
+                    .then((list) => {
+                      setData(list);
+                      setMessage(t("admin.saved"));
+                    }, fail);
+                }}
+              >
+                {t("admin.promo.setCap")}
+              </button>
+            </div>
+          ) : null}
           <div className="row">
             <button
               type="button"
               className="btn btn--secondary"
-              onClick={() => api.setPromoCodeActive(p.id, !p.active).then(setData, fail)}
+              onClick={() => api.updatePromoCode(p.id, { active: !p.active }).then(setData, fail)}
             >
               {p.active ? t("admin.promo.stop") : t("admin.promo.start")}
             </button>

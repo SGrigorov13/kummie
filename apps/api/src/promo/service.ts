@@ -1,4 +1,4 @@
-import type { AdminPromoCodeList, PromoCodeInput } from "@kummie/contracts";
+import type { AdminPromoCodeList, PromoCodeInput, PromoCodeUpdate } from "@kummie/contracts";
 import {
   normalisePromoCode,
   PROMO_RESERVATION_MINUTES,
@@ -67,7 +67,7 @@ export async function cartPromo(db: Db, promoId: string | null, customerId: stri
   const [promo] = await db.select().from(promoCodes).where(eq(promoCodes.id, promoId));
   if (!promo) return null;
   const problem = await problemFor(db, promo, customerId, now);
-  return { promo, problem, effects: promoEffects(problem ? null : promo.kind) };
+  return { promo, problem, effects: promoEffects(problem ? null : promo.kind, promo.maxDiscountCents) };
 }
 
 /** A member enters a code in the cart: refused with the reason when it cannot be used now. */
@@ -115,6 +115,7 @@ export async function listPromoCodes(db: Database, now = new Date()): Promise<Ad
       totalUses: r.totalUses,
       onePerCustomer: r.onePerCustomer,
       audienceSize: r.audience ? r.audience.length : null,
+      maxDiscountCents: r.maxDiscountCents,
       active: r.active,
       used: used.total,
     });
@@ -136,6 +137,7 @@ export async function createPromoCode(db: Database, input: PromoCodeInput) {
       endsAt: new Date(input.endsAt),
       totalUses: input.totalUses,
       onePerCustomer: input.onePerCustomer,
+      maxDiscountCents: input.kind === "double_value" ? (input.maxDiscountCents ?? null) : null,
       audience,
     })
     .onConflictDoNothing()
@@ -144,11 +146,18 @@ export async function createPromoCode(db: Database, input: PromoCodeInput) {
   return row;
 }
 
-export async function setPromoActive(db: Database, id: string, active: boolean) {
-  const [row] = await db
-    .update(promoCodes)
-    .set({ active, updatedAt: new Date() })
-    .where(eq(promoCodes.id, id))
-    .returning();
+/** Stop or start a code, or set its cap (decided later per campaign, D-086; new carts only). */
+export async function updatePromoCode(db: Database, id: string, update: PromoCodeUpdate) {
+  const [row] = await db.select().from(promoCodes).where(eq(promoCodes.id, id));
   if (!row) throw new PromoError("not_found", "No such code");
+  await db
+    .update(promoCodes)
+    .set({
+      ...(update.active === undefined ? {} : { active: update.active }),
+      ...(update.maxDiscountCents === undefined || row.kind !== "double_value"
+        ? {}
+        : { maxDiscountCents: update.maxDiscountCents }),
+      updatedAt: new Date(),
+    })
+    .where(eq(promoCodes.id, id));
 }

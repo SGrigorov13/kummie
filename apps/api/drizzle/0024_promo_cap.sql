@@ -1,0 +1,2 @@
+ALTER TABLE "promo_codes" ADD COLUMN "max_discount_cents" integer;--> statement-breakpoint
+ALTER TABLE "promo_codes" ADD CONSTRAINT "promo_codes_cap" CHECK ("promo_codes"."max_discount_cents" is null or "promo_codes"."max_discount_cents" >= 1000);
