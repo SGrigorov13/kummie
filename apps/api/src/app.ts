@@ -17,6 +17,7 @@ import { mediaRoutes } from "./routes/media";
 import { siteRoutes } from "./routes/site";
 import { tombolaRoutes } from "./tombola/routes";
 import { articleRoutes } from "./articles/routes";
+import { groupRoutes } from "./groups/routes";
 
 export type AppDeps = {
   logger: FastifyServerOptions["logger"];
@@ -77,6 +78,7 @@ export function buildApp({
   if (accounts) app.register(accountsPlugin(accounts));
   if (accounts) app.register(tombolaRoutes(accounts));
   if (accounts && media) app.register(articleRoutes({ db: accounts.db, storage: media }));
+  if (accounts && media) app.register(groupRoutes({ db: accounts.db, storage: media }));
   if (shop) app.register(shopPlugin(shop));
   if (shop) app.register(siteRoutes(shop));
   return app;

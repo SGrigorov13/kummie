@@ -57,7 +57,7 @@ architecture §3 "Content" and §12 (M4).
 4. Markdown rendering: a safe subset (headings, lists, links, images, quotes, product blocks);
    no raw HTML, no embeds from third parties before cookie consent (M6).
 
-### Part 2 — Groups and comeback calendar
+### Part 2 — Groups and comeback calendar *(done, D-090, migration 0026)*
 
 5. Group pages `/groups/[slug]` from the seed after an editorial check (D-012): facts as text,
    official links, our products, articles about the group, the next comebacks. Staff edit the

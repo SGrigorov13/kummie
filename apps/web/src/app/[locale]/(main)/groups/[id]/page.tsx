@@ -1,0 +1,118 @@
+import { t } from "@kummie/i18n";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ArticleList } from "@/components/ArticleView";
+import { ComebackList } from "@/components/ComebackList";
+import { ProductCard } from "@/components/ProductCard";
+import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
+import { href, localeParam } from "@/lib/paths";
+import { FollowButton } from "../GroupsView";
+
+type Props = { params: Promise<{ locale: string; id: string }> };
+
+// Refreshed every minute (ISR): must be a literal number for Next.js.
+export const revalidate = 60;
+
+const ID = /^[a-z0-9-]{1,80}$/;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale: raw, id } = await params;
+  const locale = localeParam(raw);
+  if (!ID.test(id)) return {};
+  const group = await tryCatalogue(() => catalogue.getGroupPage(id, locale));
+  if (!group) return {};
+  return {
+    title: group.name,
+    description: group.description || undefined,
+    alternates: {
+      canonical: href(locale, `/groups/${id}`),
+      languages: { bg: href("bg", `/groups/${id}`), en: href("en", `/groups/${id}`) },
+    },
+  };
+}
+
+/**
+ * A group page (M4 part 2): facts as text and official links only — no photos, logos or artwork
+ * (CLAUDE.md) — the next comebacks with their sources, our products and articles. Public only
+ * after the editorial check (D-012).
+ */
+export default async function GroupPage({ params }: Props) {
+  const { locale: raw, id } = await params;
+  const locale = localeParam(raw);
+  if (!ID.test(id)) notFound();
+  const [group, products] = await Promise.all([
+    tryCatalogue(() => catalogue.getGroupPage(id, locale)),
+    tryCatalogue(() => catalogue.listProducts({ group: id, pageSize: 8 })),
+  ]);
+  if (!group) return <p className="wrap section notice">{t(locale, "shop.offline")}</p>;
+
+  const facts: [string, string][] = [
+    [t(locale, "group.generation"), String(group.generation)],
+    [t(locale, "group.agency"), group.agency],
+    [t(locale, "group.debut"), group.debutDate ? group.debutDate.split("-").toReversed().join(".") : ""],
+    [t(locale, "group.fandom"), group.fandom],
+    [t(locale, "group.colors"), group.colors],
+    [t(locale, "group.lightstick"), group.lightstick],
+  ];
+
+  return (
+    <div className="wrap section">
+      <h1>{group.name}</h1>
+      {group.aka ? <p className="muted">{group.aka}</p> : null}
+      <FollowButton groupId={group.id} />
+      {group.description ? <p className="lede">{group.description}</p> : null}
+      <dl className="facts">
+        {facts
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        {group.members.length > 0 ? (
+          <div>
+            <dt>{t(locale, "group.members")}</dt>
+            <dd>{group.members.join(" · ")}</dd>
+          </div>
+        ) : null}
+      </dl>
+      {group.links.length > 0 ? (
+        <>
+          <h2 className="h3">{t(locale, "group.links")}</h2>
+          <ul className="plain">
+            {group.links.map((link) => (
+              <li key={link.url}>
+                <a href={link.url} target="_blank" rel="noopener noreferrer nofollow">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <p className="muted">{t(locale, "group.note")}</p>
+
+      <h2>{t(locale, "group.comebacks")}</h2>
+      <ComebackList items={group.comebacks} locale={locale} showGroup={false} />
+
+      {products && products.items.length > 0 ? (
+        <>
+          <h2>{t(locale, "group.products")}</h2>
+          <div className="grid">
+            {products.items.map((product) => (
+              <ProductCard key={product.slug} product={product} locale={locale} />
+            ))}
+          </div>
+        </>
+      ) : null}
+
+      {group.articles.length > 0 ? (
+        <>
+          <h2>{t(locale, "group.articles")}</h2>
+          <ArticleList items={group.articles} locale={locale} />
+        </>
+      ) : null}
+    </div>
+  );
+}

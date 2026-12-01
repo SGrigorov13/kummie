@@ -31,6 +31,8 @@ export async function seed(db: Database): Promise<SeedResult> {
         .onConflictDoUpdate({
           target: groups.id,
           set: { name: g.name, generation: g.generation, aka: g.aka ?? null },
+          // A group checked and edited by staff keeps their changes (M4 part 2).
+          setWhere: sql`${groups.editorialCheck}`,
         });
     }
     for (const [ci, c] of TAXONOMY.entries()) {

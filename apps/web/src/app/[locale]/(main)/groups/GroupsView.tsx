@@ -1,14 +1,37 @@
 "use client";
 
-import { GENERATIONS, groups, type Generation } from "@kummie/core";
+import type { Group } from "@kummie/contracts";
+import { GENERATIONS, type Generation } from "@kummie/core";
+import Link from "next/link";
 import { useState } from "react";
 import { useDemoStore } from "@/lib/demo-store";
-import { useT } from "@/lib/locale";
+import { useLocale, useT } from "@/lib/locale";
+import { href } from "@/lib/paths";
 
-/** Group metadata only (names, generation) — no logos, photos or artwork. */
-export function GroupsView() {
+/** Follow / following for one group (kept in the account for members, M3). */
+export function FollowButton({ groupId }: { groupId: string }) {
   const t = useT();
   const { state, toggleFollow } = useDemoStore();
+  const following = state.follows.includes(groupId);
+  return (
+    <button
+      type="button"
+      className="btn btn--secondary btn--small"
+      aria-pressed={following}
+      onClick={() => toggleFollow(groupId)}
+    >
+      {following ? t("following") : t("follow")}
+    </button>
+  );
+}
+
+/**
+ * Group metadata only (names, generation) — no logos, photos or artwork. A group's own page opens
+ * once an editor has checked it (D-012).
+ */
+export function GroupsView({ groups }: { groups: readonly Group[] }) {
+  const t = useT();
+  const locale = useLocale();
   const [gen, setGen] = useState<Generation | "all">("all");
   const list = groups.filter((group) => gen === "all" || group.generation === gen);
   return (
@@ -33,29 +56,25 @@ export function GroupsView() {
         {t("results", { count: list.length })}
       </p>
       <ul className="groups">
-        {list.map((group) => {
-          const following = state.follows.includes(group.id);
-          return (
-            <li key={group.id}>
-              <div>
+        {list.map((group) => (
+          <li key={group.id}>
+            <div>
+              {group.editorialCheck ? (
                 <strong>{group.name}</strong>
-                <span className="muted">
-                  {group.aka ? `${group.aka} · ` : ""}
-                  {t("genN", { n: group.generation })}
-                </span>
-                {group.editorialCheck ? <span className="label">{t("editorialCheck")}</span> : null}
-              </div>
-              <button
-                type="button"
-                className="btn btn--secondary btn--small"
-                aria-pressed={following}
-                onClick={() => toggleFollow(group.id)}
-              >
-                {following ? t("following") : t("follow")}
-              </button>
-            </li>
-          );
-        })}
+              ) : (
+                <Link href={href(locale, `/groups/${group.id}`)}>
+                  <strong>{group.name}</strong>
+                </Link>
+              )}
+              <span className="muted">
+                {group.aka ? `${group.aka} · ` : ""}
+                {t("genN", { n: group.generation })}
+              </span>
+              {group.editorialCheck ? <span className="label">{t("editorialCheck")}</span> : null}
+            </div>
+            <FollowButton groupId={group.id} />
+          </li>
+        ))}
       </ul>
     </>
   );

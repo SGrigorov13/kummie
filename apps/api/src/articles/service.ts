@@ -475,3 +475,31 @@ export async function addArticleImage(db: Database, storage: StorageAdapter, id:
   }
   return imageId;
 }
+
+/** Live articles that place a product of the group (for the group page, newest first). */
+export async function articlesForGroup(
+  db: Database,
+  mediaBaseUrl: string,
+  groupId: string,
+  locale: Locale,
+  now = new Date(),
+): Promise<ArticleSummary[]> {
+  const rows = await db
+    .select()
+    .from(articles)
+    .where(
+      and(
+        eq(articles.status, "published"),
+        lte(articles.publishAt, now),
+        sql`exists (
+          select 1 from jsonb_array_elements_text(${articles.skus}) as placed(sku)
+          join ${variants} on upper(${variants.sku}) = upper(placed.sku)
+          join ${products} on ${products.id} = ${variants.productId}
+          where ${products.groupId} = ${groupId}
+        )`,
+      ),
+    )
+    .orderBy(desc(articles.publishAt))
+    .limit(6);
+  return Promise.all(rows.map((r) => summary(db, mediaBaseUrl, r, locale)));
+}
