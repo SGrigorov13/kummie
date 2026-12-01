@@ -1,6 +1,6 @@
 # M4 — Content: KUMMIE Magazine, KUMMIE Teen, groups, comeback calendar, SEO
 
-Status: **answers received 2026-12-01 (D-087); four small points still open** (section C). Builds on M1 (catalogue, product
+Status: **ready to build** — owner answers 2026-12-01 (D-087, D-088). Builds on M1 (catalogue, product
 pages, product photos D-061), M3 (followed groups, the "comebacks" opt-in) and the seed data of
 99 groups (D-012). Concept: v2 §15 (Teen), §16 (Magazine), §17 (content → commerce);
 architecture §3 "Content" and §12 (M4).
@@ -14,7 +14,7 @@ architecture §3 "Content" and §12 (M4).
 1. **KUMMIE Magazine** — статии на български (и английски): ръководства („Какво е фотокарта“),
    съвети за покупка („Подаръци до 25 €“), ревюта. В статията може да има карти на наши продукти
    с истинската цена и наличност.
-2. **KUMMIE Teen** — същото, но за по-малките фенове: гласът на „Kummie's Teen Desk“ (дъщеря ти
+2. **KUMMIE Teen** — същото, но за по-малките фенове: гласът на „Chingu Desk“ (дъщеря ти
    пише, без да се разкрива коя е). Без коментари, без профили, без натиск, без промо лента.
 3. **Групи** — страница за всяка група (агенция, дебют, поколение, фендъм, официални цветове,
    лайтстик, официални линкове) и нашите продукти за нея. Само текст и линкове — без снимки и лога.
@@ -39,7 +39,7 @@ architecture §3 "Content" and §12 (M4).
 | 2 | Languages | **Both Bulgarian and English are required** (D-087): an article cannot be published until title, lead, text, slug and image alt texts exist in both languages. Group facts and comeback entries are bilingual too. |
 | 3 | URLs | Latin transliteration of the Bulgarian title (`/bg/magazine/kak-da-pazish-fotokarti`); a changed slug leaves a permanent redirect. |
 | 4 | Images | Only our own photos and brand illustrations; **no artist photos, group logos, album art or official slogans** (CLAUDE.md). Uploads go through the product-photo pipeline (resized, EXIF and location removed, D-061); alt text required. |
-| 5 | Teen | Teen articles are signed only with the section's editorial name (to be chosen, C3); nothing that identifies the young contributor in text, markup, metadata, EXIF or alt text. Only adult staff publish. No comments, polls, countdowns, promo bar or pressure words; a word check in the editor warns before publishing. |
+| 5 | Teen | Teen articles are signed only **“Chingu Desk”** (D-088); nothing that identifies the young contributor in text, markup, metadata, EXIF or alt text. Only adult staff publish. No comments, polls, countdowns, promo bar or pressure words; a word check in the editor warns before publishing. |
 | 6 | Products in articles | A product block by SKU shows the live price, sourcing badge and availability (never invented). In Teen it carries a clear label „Продукти от магазина на KUMMIE“ (commercial content for minors must be identified). |
 | 7 | Comebacks | Calendar entries are entered by staff with a **source link** (required) and labelled „по данни от …“; dates change only by staff. Ask KUMMIE and the site never invent dates. **One e-mail per comeback** to the group's followers with “Comebacks” on, sent when the entry is published (at 08:00 if published during quiet hours 22:00–08:00), once per member and entry (D-087). |
 | 8 | SEO | Server-rendered pages, `sitemap.xml`, `robots.txt` (account, cart, checkout, Club Drop, tombola-parent and admin pages excluded), canonical + `hreflang` (only existing translations), JSON-LD (Product + Offer with availability, Article, BreadcrumbList, Organization, WebSite), Open Graph images generated in the brand style (no third-party IP). LCP < 2.5 s on product and article pages. |
@@ -81,7 +81,7 @@ architecture §3 "Content" and §12 (M4).
 11. Quizzes built by staff in the admin (questions, answers, results in both languages), e.g.
     „Коя група да слушаш?“; they run in the browser and nothing about the reader is stored.
 12. Polls built by staff: a question with 2–6 answers, open from–to, results shown after voting
-    and when the poll closes; voting as decided in C10; totals only, no list of who voted what.
+    and when the poll closes; only signed-in members vote, one vote each (D-088); totals only, no list of who voted what.
 13. Both only on Magazine pages and the home page — never on Teen routes; no free text from
     readers, so nothing needs moderation.
 
@@ -96,29 +96,21 @@ member profile pages (D-087); Romanian and Greek languages; Ask KUMMIE answers f
 |---|---|---|
 | 1 | Who publishes | Editor in the admin (recommended) |
 | 2 | Languages | **Every article in both Bulgarian and English** |
-| 3 | Teen name | **Open** — other names than “Kummie's Teen Desk” to consider (see 9) |
+| 3 | Teen name | **Chingu Desk** (decided in D-088, see 9) |
 | 4 | Products in Teen | Allowed, with the label „Продукти от магазина на KUMMIE“, no pressure |
 | 5 | Groups | Group pages with members by stage name; no member pages |
 | 6 | Comebacks e-mail | **One e-mail per comeback** |
 | 7 | First articles | Claude drafts the evergreen guides; the owner checks; dates and news only from the owner |
 | 8 | Polls and quizzes | **In M4** (Part 4) |
 
-Still open:
+Last answers (D-088):
 
-9. **Name of the Teen section's editorial voice** — proposals (all neutral: no name, age, gender
-   or place of the young contributor; no third-party IP):
-   - **Chingu Notes / Бележки от Chingu** — ties to the brand line “Your K-pop Chingu”;
-   - **Teen Chingu / Тийн Chingu** — short, clear who it is for;
-   - **First Bias Club / Клуб „Първи биас“** — playful, for fans who are just starting;
-   - **The Desk / На бюрото** — calm, like a study desk with an album on it;
-   - **KUMMIE Junior Desk / Младежкото бюро на KUMMIE** — formal, clearly editorial.
-10. **Who can vote in polls:** only signed-in members, one vote each *(recommended — no extra
-    cookies, harder to cheat)*, or everyone, one vote per browser (needs a cookie that falls
-    under the cookie consent, M6)?
-11. **Your daughter's part:** no account in the system — she gives you the text and you publish it
-    *(recommended)*; and her help is unpaid family help (if it is ever paid, a lawyer first)?
-12. **Number of articles at launch:** for example 10 guides drafted in M4 and 20–30 before launch,
-    as in the concept?
+| # | Question | Answer |
+|---|---|---|
+| 9 | Teen section name | **Chingu Desk** (same in Bulgarian and English) |
+| 10 | Who votes in polls | Signed-in members only, one vote each |
+| 11 | The young contributor | No account; she gives the text to the owner, who publishes it; unpaid family help |
+| 12 | Articles at launch | **20 drafted in M4**, 20 more later before launch (40 in total, BG and EN) |
 
 ## D. Definition of done
 
