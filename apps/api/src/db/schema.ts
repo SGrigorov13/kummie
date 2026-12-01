@@ -51,8 +51,19 @@ export const groups = pgTable(
     name: text("name").notNull(),
     generation: integer("generation").notNull(),
     aka: text("aka"),
-    /** True until an editor confirms the entry. */
+    /** True until an editor confirms the entry; the group page is public only after that (D-012). */
     editorialCheck: boolean("editorial_check").notNull().default(true),
+    /** Facts for the group page (M4 part 2): text and official links only — no photos or logos. */
+    agency: text("agency").notNull().default(""),
+    debutDate: date("debut_date", { mode: "string" }),
+    fandom: text("fandom").notNull().default(""),
+    colors: text("colors").notNull().default(""),
+    lightstick: text("lightstick").notNull().default(""),
+    /** Stage names only (D-087: no member pages). */
+    members: jsonb("members").$type<string[]>().notNull().default([]),
+    description: jsonb("description").$type<Localized>().notNull().default({ bg: "", en: "" }),
+    links: jsonb("links").$type<{ label: string; url: string }[]>().notNull().default([]),
+    updatedAt: timestamp("updated_at", { withTimezone: true }),
   },
   (t) => [check("groups_generation_range", sql`${t.generation} between 1 and 5`)],
 );
@@ -1504,4 +1515,37 @@ export const articleRedirects = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.section, t.slug] })],
+);
+
+// ---------- Comeback calendar (M4 part 2, D-087) ----------
+
+export const comebackKindEnum = pgEnum("comeback_kind", ["album", "single", "mv", "preorder"]);
+export const comebackStatusEnum = pgEnum("comeback_status", ["draft", "published"]);
+
+/**
+ * A comeback entered by staff with its source (never invented). Publishing e-mails the group's
+ * followers with "Comebacks" on, once; a later change of date or time sends one short correction.
+ */
+export const comebacks = pgTable(
+  "comebacks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id),
+    kind: comebackKindEnum("kind").notNull(),
+    title: jsonb("title").$type<Localized>().notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    /** "HH:MM" Bulgarian time, when known. */
+    time: text("time"),
+    sourceName: text("source_name").notNull(),
+    sourceUrl: text("source_url").notNull(),
+    status: comebackStatusEnum("status").notNull().default("draft"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** Corrections sent after a change of date or time. */
+    corrections: integer("corrections").notNull().default(0),
+    updatedBy: uuid("updated_by").references(() => staffUsers.id),
+    ...timestamps,
+  },
+  (t) => [index("comebacks_date_idx").on(t.status, t.date), index("comebacks_group_idx").on(t.groupId)],
 );

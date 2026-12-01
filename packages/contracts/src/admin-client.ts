@@ -21,6 +21,14 @@ import { AdminClubDropList, type ClubDropInput, type ClubDropItemInput } from ".
 import { AdminTombolaList, type TombolaInput } from "./tombola";
 import { AdminPromoCodeList, type PromoCodeInput, type PromoCodeUpdate } from "./promo";
 import { AdminArticle, AdminArticleList, type ArticleInput } from "./article";
+import {
+  AdminComeback,
+  AdminComebackList,
+  AdminGroup,
+  AdminGroupList,
+  type ComebackInput,
+  type GroupInput,
+} from "./groups";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
@@ -135,6 +143,17 @@ export function createAdminClient({
     sendClubDrop: (id: string) => call("POST", `/admin-api/club-drops/${id}/send`, AdminClubDropList, {}),
     tombolas: () => call("GET", "/admin-api/tombolas", AdminTombolaList),
     articles: () => call("GET", "/admin-api/articles", AdminArticleList),
+    groupsForStaff: () => call("GET", "/admin-api/groups", AdminGroupList),
+    groupForStaff: (id: string) => call("GET", `/admin-api/groups/${encodeURIComponent(id)}`, AdminGroup),
+    saveGroup: (id: string, input: GroupInput) =>
+      call("PUT", `/admin-api/groups/${encodeURIComponent(id)}`, AdminGroup, input),
+    comebacks: () => call("GET", "/admin-api/comebacks", AdminComebackList),
+    newComeback: (input: ComebackInput) => call("POST", "/admin-api/comebacks", AdminComeback, input),
+    saveComeback: (id: string, input: ComebackInput) =>
+      call("PUT", `/admin-api/comebacks/${id}`, AdminComeback, input),
+    publishComeback: (id: string) => call("POST", `/admin-api/comebacks/${id}/publish`, AdminComeback, {}),
+    unpublishComeback: (id: string) =>
+      call("POST", `/admin-api/comebacks/${id}/unpublish`, AdminComeback, {}),
     article: (id: string) => call("GET", `/admin-api/articles/${id}`, AdminArticle),
     newArticle: (section: "magazine" | "teen") =>
       call("POST", "/admin-api/articles", AdminArticle, { section }),
