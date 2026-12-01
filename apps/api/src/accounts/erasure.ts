@@ -1,7 +1,15 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { EmailAdapter, EmailMessage } from "../adapters/email";
 import type { Database } from "../db/client";
-import { addresses, customers, customerSessions, customerTokens, jobs } from "../db/schema";
+import {
+  addresses,
+  customers,
+  customerSessions,
+  customerTokens,
+  jobs,
+  tombolaEntries,
+  tombolaParentConsents,
+} from "../db/schema";
 import { loadCompanySettings } from "../admin/settings-routes";
 import { documentAttachments } from "../documents/attachments";
 import { renderEmailHtml } from "../email/layout";
@@ -31,6 +39,20 @@ export async function eraseCustomer(db: Database, customerId: string, now = new 
     await tx.delete(addresses).where(eq(addresses.customerId, customerId));
     await tx.delete(customerSessions).where(eq(customerSessions.customerId, customerId));
     await tx.delete(customerTokens).where(eq(customerTokens.customerId, customerId));
+    // The parent's details given for tombola entries (D-084): the dates of the consent stay.
+    await tx
+      .update(tombolaParentConsents)
+      .set({ parentEmail: "", parentName: null, ip: null })
+      .where(
+        inArray(
+          tombolaParentConsents.entryId,
+          tx
+            .select({ id: tombolaEntries.id })
+            .from(tombolaEntries)
+            .where(eq(tombolaEntries.customerId, customerId)),
+        ),
+      );
+    await tx.update(tombolaEntries).set({ ip: null }).where(eq(tombolaEntries.customerId, customerId));
     await tx
       .update(customers)
       .set({

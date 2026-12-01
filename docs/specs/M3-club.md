@@ -83,7 +83,7 @@ and M2 (partial refunds). The customer account is the Club membership and it is 
     whole Kummies (100 = €5, rounded up: €12 = 240); only Kummies, never money; the rest of the
     order at least €30 incl. VAT after discounts; the Kummies taken on payment and returned on a
     refund like the discount (D-076).
-16. **Quarterly tombola** (first draw 23 April 2027): free entry for members who opt in and accept
+16. **Quarterly tombola** *(done, D-084, migration 0022)* (first draw 23 April 2027): free entry for members who opt in and accept
     the rules; under 18 with the parent's e-mail confirmation (declaration, name, time, IP, rules
     version; withdrawable); random, recorded draw; a minor's prize goes to the parent, who confirms
     again; winners published.

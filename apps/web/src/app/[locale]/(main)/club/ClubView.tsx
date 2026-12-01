@@ -106,6 +106,12 @@ export function ClubView() {
         </section>
       )}
 
+      <section className="panel">
+        <h2 className="h3">{t("tombola.title")}</h2>
+        <p>{t("tombola.lead")}</p>
+        <Link href={href(locale, "/club/tombola")}>{t("tombola.title")}</Link>
+      </section>
+
       <h2>{t("club.forYou")}</h2>
       {suggestions && suggestions.length > 0 ? (
         <>

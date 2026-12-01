@@ -15,6 +15,7 @@ import { shopPlugin } from "./shop/plugin";
 import { healthRoutes, type DbCheck } from "./routes/health";
 import { mediaRoutes } from "./routes/media";
 import { siteRoutes } from "./routes/site";
+import { tombolaRoutes } from "./tombola/routes";
 
 export type AppDeps = {
   logger: FastifyServerOptions["logger"];
@@ -73,6 +74,7 @@ export function buildApp({
   if (catalogue) app.register(catalogueRoutes(catalogue));
   if (admin) app.register(adminPlugin(admin));
   if (accounts) app.register(accountsPlugin(accounts));
+  if (accounts) app.register(tombolaRoutes(accounts));
   if (shop) app.register(shopPlugin(shop));
   if (shop) app.register(siteRoutes(shop));
   return app;

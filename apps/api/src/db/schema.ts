@@ -1258,3 +1258,121 @@ export const parcelLines = pgTable(
     check("parcel_lines_qty", sql`${t.qty} > 0`),
   ],
 );
+
+// ---------- Quarterly tombola (M3 part 4, D-080, D-084) ----------
+
+/**
+ * A free tombola: entries while it is open, then a random, recorded draw. The rules are fixed once
+ * the first member has entered (`rulesVersion` is a hash of exactly the text people accepted).
+ */
+export const tombolas = pgTable(
+  "tombolas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    /** One winner per prize, in this order. */
+    prizes: jsonb("prizes").$type<Localized[]>().notNull(),
+    opensAt: timestamp("opens_at", { withTimezone: true }).notNull(),
+    closesAt: timestamp("closes_at", { withTimezone: true }).notNull(),
+    /** The published draw date (staff press "Draw" from the close). */
+    drawAt: timestamp("draw_at", { withTimezone: true }).notNull(),
+    rules: jsonb("rules").$type<Localized>().notNull(),
+    rulesVersion: text("rules_version").notNull(),
+    drawnAt: timestamp("drawn_at", { withTimezone: true }),
+    /** Random seed of the draw: with the entry numbers anyone can repeat the order. */
+    drawSeed: text("draw_seed"),
+    validEntries: integer("valid_entries"),
+    drawnBy: uuid("drawn_by").references(() => staffUsers.id),
+    ...timestamps,
+  },
+  (t) => [
+    check("tombolas_dates", sql`${t.closesAt} > ${t.opensAt} and ${t.drawAt} >= ${t.closesAt}`),
+    index("tombolas_opens_idx").on(t.opensAt),
+  ],
+);
+
+/** A member's entry: the rules version they accepted, when and from which IP. */
+export const tombolaEntries = pgTable(
+  "tombola_entries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Public entry number (winners are published by it). */
+    number: bigint("number", { mode: "number" }).generatedAlwaysAsIdentity({ startWith: 1001 }),
+    tombolaId: uuid("tombola_id")
+      .notNull()
+      .references(() => tombolas.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    rulesVersion: text("rules_version").notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+    ip: text("ip"),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+    /** Place in the recorded draw order (valid entries only); 1..prizes are the winners. */
+    drawRank: integer("draw_rank"),
+  },
+  (t) => [
+    uniqueIndex("tombola_entries_member_unique").on(t.tombolaId, t.customerId),
+    uniqueIndex("tombola_entries_number_unique").on(t.number),
+    index("tombola_entries_customer_idx").on(t.customerId),
+  ],
+);
+
+/**
+ * A parent's consent for a minor's entry (GDPR Art. 8 "reasonable efforts"): the e-mail link,
+ * then the declaration with name, time, IP and rules version; withdrawable. Latest row counts.
+ */
+export const tombolaParentConsents = pgTable(
+  "tombola_parent_consents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => tombolaEntries.id, { onDelete: "cascade" }),
+    parentEmail: text("parent_email").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    parentName: text("parent_name"),
+    ip: text("ip"),
+    rulesVersion: text("rules_version"),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("tombola_parent_consents_token_unique").on(t.tokenHash),
+    index("tombola_parent_consents_entry_idx").on(t.entryId, t.requestedAt),
+  ],
+);
+
+/**
+ * Winners, one per prize. A forfeited prize (e.g. never confirmed) passes to the next place in the
+ * recorded order. A minor's prize is confirmed by the parent from a new link.
+ */
+export const tombolaWinners = pgTable(
+  "tombola_winners",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tombolaId: uuid("tombola_id")
+      .notNull()
+      .references(() => tombolas.id, { onDelete: "cascade" }),
+    prizeIndex: integer("prize_index").notNull(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => tombolaEntries.id),
+    minor: boolean("minor").notNull(),
+    forfeitedAt: timestamp("forfeited_at", { withTimezone: true }),
+    /** Minors only: the parent's link to confirm the prize. */
+    prizeTokenHash: text("prize_token_hash"),
+    prizeConfirmedAt: timestamp("prize_confirmed_at", { withTimezone: true }),
+    prizeConfirmIp: text("prize_confirm_ip"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("tombola_winners_prize_unique")
+      .on(t.tombolaId, t.prizeIndex)
+      .where(sql`${t.forfeitedAt} is null`),
+    uniqueIndex("tombola_winners_entry_unique").on(t.entryId),
+    uniqueIndex("tombola_winners_token_unique").on(t.prizeTokenHash),
+  ],
+);
