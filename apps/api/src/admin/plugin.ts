@@ -15,6 +15,7 @@ import { salesRoutes } from "./sales-routes";
 import { imagesRoutes } from "./images-routes";
 import { articlesAdminRoutes } from "./articles-routes";
 import { groupsAdminRoutes } from "./groups-routes";
+import { interactiveAdminRoutes } from "./interactive-routes";
 import { importRoutes } from "./import-routes";
 import { productsAdminRoutes } from "./products-routes";
 import { settingsRoutes } from "./settings-routes";
@@ -59,6 +60,7 @@ export function adminPlugin(deps: AdminDeps): FastifyPluginAsyncZod {
     if (deps.shop) await app.register(tombolaAdminRoutes({ ...deps, shop: deps.shop }));
     if (deps.shop) await app.register(promoAdminRoutes(deps));
     if (deps.shop) await app.register(groupsAdminRoutes({ ...deps, shop: deps.shop }));
+    await app.register(interactiveAdminRoutes(deps));
     if (deps.shop) await app.register(salesRoutes({ ...deps, runtime: runtimeOf(deps.shop) }));
     if (deps.operations) await app.register(operationsRoutes({ ...deps, operations: deps.operations }));
   };

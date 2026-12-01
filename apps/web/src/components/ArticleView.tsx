@@ -4,6 +4,7 @@ import { t } from "@kummie/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/Badge";
+import { PollCard } from "@/components/PollCard";
 import { Price } from "@/components/Price";
 import { ProductPhoto } from "@/components/ProductShot";
 import { JsonLd } from "@/components/JsonLd";
@@ -185,6 +186,8 @@ export function ArticleView({ article, locale }: { article: Article; locale: Loc
             const product = article.products[block.sku];
             return product ? <ProductBlock key={i} product={product} locale={locale} teen={teen} /> : null;
           }
+          case "poll":
+            return teen ? null : <PollCard key={i} id={block.id} />;
         }
       })}
     </article>

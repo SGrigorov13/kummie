@@ -17,3 +17,4 @@ export * from "./tombola";
 export * from "./promo";
 export * from "./article";
 export * from "./groups";
+export * from "./interactive";

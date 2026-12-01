@@ -1549,3 +1549,70 @@ export const comebacks = pgTable(
   },
   (t) => [index("comebacks_date_idx").on(t.status, t.date), index("comebacks_group_idx").on(t.groupId)],
 );
+
+// ---------- Polls and quizzes in KUMMIE Magazine (M4 part 4, D-087, D-088) ----------
+
+export const interactiveStatusEnum = pgEnum("interactive_status", ["draft", "published"]);
+
+/** A Magazine poll: open from–to; members vote once (D-088). */
+export const polls = pgTable(
+  "polls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    question: jsonb("question").$type<Localized>().notNull(),
+    opensAt: timestamp("opens_at", { withTimezone: true }).notNull(),
+    closesAt: timestamp("closes_at", { withTimezone: true }).notNull(),
+    status: interactiveStatusEnum("status").notNull().default("draft"),
+    updatedBy: uuid("updated_by").references(() => staffUsers.id),
+    ...timestamps,
+  },
+  (t) => [check("polls_dates", sql`${t.closesAt} > ${t.opensAt}`)],
+);
+
+/** The answers of a poll with their totals (only totals: who voted is kept apart from what). */
+export const pollOptions = pgTable(
+  "poll_options",
+  {
+    pollId: uuid("poll_id")
+      .notNull()
+      .references(() => polls.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    label: jsonb("label").$type<Localized>().notNull(),
+    votes: integer("votes").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.pollId, t.position] })],
+);
+
+/** That a member has voted in a poll (one vote each) — not which answer they chose. */
+export const pollVoters = pgTable(
+  "poll_voters",
+  {
+    pollId: uuid("poll_id")
+      .notNull()
+      .references(() => polls.id, { onDelete: "cascade" }),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.pollId, t.customerId] })],
+);
+
+/** A Magazine quiz; it runs in the reader's browser and nothing about the reader is stored. */
+export const quizzes = pgTable("quizzes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: jsonb("title").$type<Localized>().notNull().default({ bg: "", en: "" }),
+  intro: jsonb("intro").$type<Localized>().notNull().default({ bg: "", en: "" }),
+  questions: jsonb("questions")
+    .$type<{ text: Localized; answers: { text: Localized; outcome: number }[] }[]>()
+    .notNull()
+    .default([]),
+  outcomes: jsonb("outcomes")
+    .$type<{ title: Localized; text: Localized; link: string }[]>()
+    .notNull()
+    .default([]),
+  status: interactiveStatusEnum("status").notNull().default("draft"),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  updatedBy: uuid("updated_by").references(() => staffUsers.id),
+  ...timestamps,
+});

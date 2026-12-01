@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { ApiRequestError, type FetchLike } from "./client";
 import { ClubDropView } from "./club";
 import { ParentView, TombolaPage } from "./tombola";
+import { PollList, PollView } from "./interactive";
 import type { ComplaintRequest } from "./complaints";
 import type { RatingRequest } from "./ratings";
 import type { ReturnRequest } from "./returns";
@@ -78,6 +79,14 @@ export function createShopClient({
     clubDrop: (token: string) => call("GET", `/club-drops/${encodeURIComponent(token)}`, ClubDropView),
     enterClubDrop: (token: string) =>
       call("POST", `/club-drops/${encodeURIComponent(token)}/enter`, Cart, {}),
+    /** Magazine polls (with the member's own vote state); voting is for members (D-088). */
+    polls: (locale: string) => call("GET", `/polls?locale=${encodeURIComponent(locale)}`, PollList),
+    poll: (id: string, locale: string) =>
+      call("GET", `/polls/${encodeURIComponent(id)}?locale=${encodeURIComponent(locale)}`, PollView),
+    votePoll: (id: string, locale: string, option: number) =>
+      call("POST", `/polls/${encodeURIComponent(id)}/vote?locale=${encodeURIComponent(locale)}`, PollView, {
+        option,
+      }),
     tombola: (locale: string) => call("GET", `/tombola?locale=${encodeURIComponent(locale)}`, TombolaPage),
     enterTombola: (id: string, locale: string, rulesVersion: string) =>
       call("POST", `/tombola/${id}/enter?locale=${encodeURIComponent(locale)}`, TombolaPage, {

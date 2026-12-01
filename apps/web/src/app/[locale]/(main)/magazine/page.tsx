@@ -2,6 +2,7 @@ import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleList } from "@/components/ArticleView";
+import { PollsSection } from "@/components/PollCard";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { href, localeParam } from "@/lib/paths";
 import { alternates } from "@/lib/seo";
@@ -23,7 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** KUMMIE Magazine: the published articles, newest first (written in Admin → Съдържание). */
 export default async function MagazinePage({ params }: Props) {
   const locale = localeParam((await params).locale);
-  const list = await tryCatalogue(() => catalogue.listArticles({ section: "magazine", locale, limit: 50 }));
+  const [list, quizzes] = await Promise.all([
+    tryCatalogue(() => catalogue.listArticles({ section: "magazine", locale, limit: 50 })),
+    tryCatalogue(() => catalogue.listQuizzes(locale)),
+  ]);
   return (
     <div className="wrap section">
       <h1>{t(locale, "magazine")}</h1>
@@ -35,6 +39,20 @@ export default async function MagazinePage({ params }: Props) {
       ) : (
         <ArticleList items={list.items} locale={locale} />
       )}
+      {quizzes && quizzes.items.length > 0 ? (
+        <>
+          <h2>{t(locale, "quiz.list")}</h2>
+          <div className="list">
+            {quizzes.items.map((quiz) => (
+              <Link key={quiz.id} href={href(locale, `/magazine/quiz/${quiz.id}`)} className="list-row">
+                <strong>{quiz.title}</strong>
+                <span>{quiz.intro}</span>
+              </Link>
+            ))}
+          </div>
+        </>
+      ) : null}
+      <PollsSection />
       <p>
         <Link href={href(locale, "/calendar")}>{t(locale, "calendar")}</Link>
       </p>

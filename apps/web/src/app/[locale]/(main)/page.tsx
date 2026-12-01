@@ -6,6 +6,7 @@ import { PhotocardGlyph } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { JsonLd } from "@/components/JsonLd";
+import { PollsSection } from "@/components/PollCard";
 import { href, localeParam } from "@/lib/paths";
 import { absolute, alternates } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -133,6 +134,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </Link>
           ))}
         </div>
+        <PollsSection limit={1} title={false} />
       </section>
 
       <section className="band on-ink">

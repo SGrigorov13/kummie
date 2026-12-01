@@ -30,10 +30,13 @@ export type Block =
   /** An image uploaded to the article: `![description](image:<id>)` on its own line. */
   | { t: "image"; id: string; alt: string }
   /** A product from the shop: `{{product:SKU}}` on its own line (live price and availability). */
-  | { t: "product"; sku: string };
+  | { t: "product"; sku: string }
+  /** A Magazine poll: `{{poll:<id>}}` on its own line (never on Chingu Desk, D-087). */
+  | { t: "poll"; id: string };
 
 const IMAGE_LINE = /^!\[([^\]]*)\]\(image:([0-9a-f-]{36})\)$/i;
 const PRODUCT_LINE = /^\{\{product:([A-Za-z0-9._-]{1,64})\}\}$/;
+const POLL_LINE = /^\{\{poll:([0-9a-f-]{36})\}\}$/i;
 /** Links may go to our own pages ("/…") or to https sites; anything else stays plain text. */
 const SAFE_HREF = /^(https:\/\/[^\s<>"]+|\/[^\s<>"]*)$/;
 
@@ -121,6 +124,7 @@ export function parseArticle(markdown: string): Block[] {
     }
     const image = IMAGE_LINE.exec(line);
     const product = PRODUCT_LINE.exec(line);
+    const poll = POLL_LINE.exec(line);
     const heading = /^(#{1,3})\s+(.*)$/.exec(line);
     const bullet = /^[-*]\s+(.*)$/.exec(line);
     const numbered = /^\d+[.)]\s+(.*)$/.exec(line);
@@ -128,6 +132,9 @@ export function parseArticle(markdown: string): Block[] {
     if (image) {
       flushAll();
       blocks.push({ t: "image", alt: (image[1] ?? "").trim(), id: (image[2] ?? "").toLowerCase() });
+    } else if (poll) {
+      flushAll();
+      blocks.push({ t: "poll", id: (poll[1] ?? "").toLowerCase() });
     } else if (product) {
       flushAll();
       blocks.push({ t: "product", sku: product[1] ?? "" });
@@ -172,7 +179,7 @@ function linksOf(blocks: readonly Block[]): string[] {
   };
   for (const block of blocks) {
     if (block.t === "ul" || block.t === "ol") block.items.forEach(walk);
-    else if (block.t !== "image" && block.t !== "product") walk(block.c);
+    else if (block.t !== "image" && block.t !== "product" && block.t !== "poll") walk(block.c);
   }
   return hrefs;
 }
@@ -185,7 +192,7 @@ export function bodyText(blocks: readonly Block[]): string {
         ? block.items.map(inlineText).join("\n")
         : block.t === "image"
           ? block.alt
-          : block.t === "product"
+          : block.t === "product" || block.t === "poll"
             ? ""
             : inlineText(block.c),
     )
@@ -306,7 +313,9 @@ export type ArticleProblem = {
     | "unknown_image"
     | "unknown_sku"
     | "teen_pressure"
-    | "teen_contact";
+    | "teen_contact"
+    | "teen_interactive"
+    | "unknown_poll";
   locale?: Locale;
   /** The word, SKU or image the problem is about. */
   detail?: string;
@@ -348,6 +357,8 @@ export function articleProblems(draft: ArticleDraft): ArticleProblem[] {
       if (block.t === "image" && !block.alt) problems.push({ code: "image_alt", locale, detail: block.id });
 
     if (draft.section === "teen") {
+      // Polls and quizzes never appear on Chingu Desk (D-087).
+      if (blocks.some((b) => b.t === "poll")) problems.push({ code: "teen_interactive", locale });
       const text = [draft.title[locale], draft.lead[locale], bodyText(blocks), draft.coverAlt[locale]].join(
         "\n",
       );
@@ -369,4 +380,8 @@ export function articleLive(article: { status: string; publishAt: Date | null },
   return (
     article.status === "published" && !!article.publishAt && article.publishAt.getTime() <= now.getTime()
   );
+}
+
+export function articlePollIds(blocks: readonly Block[]): string[] {
+  return [...new Set(blocks.flatMap((b) => (b.t === "poll" ? [b.id] : [])))];
 }

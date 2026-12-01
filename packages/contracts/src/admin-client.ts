@@ -22,6 +22,14 @@ import { AdminTombolaList, type TombolaInput } from "./tombola";
 import { AdminPromoCodeList, type PromoCodeInput, type PromoCodeUpdate } from "./promo";
 import { AdminArticle, AdminArticleList, type ArticleInput } from "./article";
 import {
+  AdminPoll,
+  AdminPollList,
+  AdminQuiz,
+  AdminQuizList,
+  type PollInput,
+  type QuizInput,
+} from "./interactive";
+import {
   AdminComeback,
   AdminComebackList,
   AdminGroup,
@@ -143,6 +151,16 @@ export function createAdminClient({
     sendClubDrop: (id: string) => call("POST", `/admin-api/club-drops/${id}/send`, AdminClubDropList, {}),
     tombolas: () => call("GET", "/admin-api/tombolas", AdminTombolaList),
     articles: () => call("GET", "/admin-api/articles", AdminArticleList),
+    polls: () => call("GET", "/admin-api/polls", AdminPollList),
+    newPoll: (input: PollInput) => call("POST", "/admin-api/polls", AdminPoll, input),
+    savePoll: (id: string, input: PollInput) => call("PUT", `/admin-api/polls/${id}`, AdminPoll, input),
+    publishPoll: (id: string) => call("POST", `/admin-api/polls/${id}/publish`, AdminPoll, {}),
+    unpublishPoll: (id: string) => call("POST", `/admin-api/polls/${id}/unpublish`, AdminPoll, {}),
+    quizzes: () => call("GET", "/admin-api/quizzes", AdminQuizList),
+    newQuiz: (input: QuizInput) => call("POST", "/admin-api/quizzes", AdminQuiz, input),
+    saveQuiz: (id: string, input: QuizInput) => call("PUT", `/admin-api/quizzes/${id}`, AdminQuiz, input),
+    publishQuiz: (id: string) => call("POST", `/admin-api/quizzes/${id}/publish`, AdminQuiz, {}),
+    unpublishQuiz: (id: string) => call("POST", `/admin-api/quizzes/${id}/unpublish`, AdminQuiz, {}),
     groupsForStaff: () => call("GET", "/admin-api/groups", AdminGroupList),
     groupForStaff: (id: string) => call("GET", `/admin-api/groups/${encodeURIComponent(id)}`, AdminGroup),
     saveGroup: (id: string, input: GroupInput) =>
