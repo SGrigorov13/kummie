@@ -9,12 +9,13 @@ import {
   splitCents,
 } from "@kummie/core";
 import { t } from "@kummie/i18n";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { PaymentEvent, PaymentProvider } from "../adapters/payment";
 import type { FakePaymentProvider } from "../adapters/fake-payment";
 import type { AccountDeps } from "../accounts/context";
 import type { Database } from "../db/client";
 import {
+  carts,
   kummiesLedger,
   orderEvents,
   orderLines,
@@ -160,6 +161,13 @@ async function afterPayment(deps: ShopDeps, tx: Tx, locked: OrderRow, documentId
         validUntil: kummiesValidUntil(earnedOn),
       })
       .onConflictDoNothing();
+  }
+  // A promo code spent on this order leaves the cart (D-085).
+  if (locked.cartId && locked.promoCodeId) {
+    await tx
+      .update(carts)
+      .set({ promoCodeId: null })
+      .where(and(eq(carts.id, locked.cartId), eq(carts.promoCodeId, locked.promoCodeId)));
   }
   if (locked.cartId) {
     await clearBought(

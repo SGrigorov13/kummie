@@ -19,6 +19,7 @@ import { ApiRequestError, type FetchLike } from "./client";
 import { AdminReferrerList } from "./account";
 import { AdminClubDropList, type ClubDropInput, type ClubDropItemInput } from "./club";
 import { AdminTombolaList, type TombolaInput } from "./tombola";
+import { AdminPromoCodeList, type PromoCodeInput } from "./promo";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
@@ -132,6 +133,11 @@ export function createAdminClient({
       call("DELETE", `/admin-api/club-drops/${id}/items/${encodeURIComponent(sku)}`, AdminClubDropList),
     sendClubDrop: (id: string) => call("POST", `/admin-api/club-drops/${id}/send`, AdminClubDropList, {}),
     tombolas: () => call("GET", "/admin-api/tombolas", AdminTombolaList),
+    promoCodes: () => call("GET", "/admin-api/promo-codes", AdminPromoCodeList),
+    createPromoCode: (input: PromoCodeInput) =>
+      call("POST", "/admin-api/promo-codes", AdminPromoCodeList, input),
+    setPromoCodeActive: (id: string, active: boolean) =>
+      call("PUT", `/admin-api/promo-codes/${id}`, AdminPromoCodeList, { active }),
     createTombola: (input: TombolaInput) => call("POST", "/admin-api/tombolas", AdminTombolaList, input),
     updateTombola: (id: string, input: TombolaInput) =>
       call("PUT", `/admin-api/tombolas/${id}`, AdminTombolaList, input),

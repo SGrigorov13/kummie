@@ -66,6 +66,8 @@ export function createShopClient({
       call("GET", kummiesBlocks > 0 ? `/cart?kummies=${kummiesBlocks}` : "/cart", Cart),
     setLine: (update: CartLineUpdate) => call("PUT", "/cart/lines", Cart, update),
     setCountry: (country: "BG" | "RO" | "GR") => call("PUT", "/cart/country", Cart, { country }),
+    applyPromo: (code: string) => call("PUT", "/cart/promo", Cart, { code }),
+    removePromo: () => call("POST", "/cart/promo/remove", Cart, {}),
     checkout: (input: CheckoutRequest) => call("POST", "/checkout", CheckoutResponse, input),
     order: (id: string, key?: string | null) =>
       call("GET", `/orders/${id}`, OrderDetail, undefined, keyHeader(key)),

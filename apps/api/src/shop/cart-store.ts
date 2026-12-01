@@ -9,6 +9,7 @@ import {
   kummiesValueCents,
   latestWindow,
   maxKummiesBlocks,
+  promoApplies,
   quoteCart,
   vatCountryFor,
   type Country,
@@ -16,6 +17,7 @@ import {
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { deliveryWindows } from "../catalogue/delivery";
 import { openDropFor } from "../club-drops/service";
+import { cartPromo } from "../promo/service";
 import { kummiesState } from "../kummies/service";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { customerFromRequest } from "../accounts/context";
@@ -198,6 +200,8 @@ export async function priceCart(
   exchangeCents = 0,
   /** An open Club Drop: free delivery (D-080). */
   freeShipping = false,
+  /** ×2 with a "Двойни Kummies" code (D-085). */
+  earnMultiplier = 1,
 ) {
   const company = await loadCompanySettings(db);
   const shippingFeeCents = company.deliveryFeesCents[country];
@@ -217,7 +221,7 @@ export async function priceCart(
       vatRate: quote.vatRate,
       vatCents: quote.vatCents,
       // Kummies are for accounts only (A1).
-      kummies: signedIn ? quote.kummies : 0,
+      kummies: signedIn ? quote.kummies * earnMultiplier : 0,
       kummiesBaseCents: quote.kummiesBaseCents,
       shippingFeeCents,
       freeShippingFromCents: FREE_SHIPPING_FROM_CENTS,
@@ -238,6 +242,8 @@ export async function kummiesPlan(
   customerId: string | null,
   wantedBlocks: number,
   inClubDrop = false,
+  /** Value of 100 Kummies: €5, or €10 with a "Двойна стойност" code (D-085). */
+  blockCents = KUMMIES_REDEEM_CENTS,
 ) {
   const available = lines.filter((l) => l.available);
   const exchange = available.filter((l) => l.exchangeKummies > 0);
@@ -247,17 +253,25 @@ export async function kummiesPlan(
     .filter((l) => l.exchangeKummies === 0)
     .reduce((s, l) => s + l.lineTotalCents, 0);
   const balance = customerId ? (await kummiesState(db, customerId)).balance : 0;
-  const maxBlocks = maxKummiesBlocks(Math.max(0, balance - exchangeKummiesTotal), otherGoods);
+  const maxBlocks = maxKummiesBlocks(Math.max(0, balance - exchangeKummiesTotal), otherGoods, blockCents);
   const blocks = Math.min(Math.max(0, Math.floor(wantedBlocks)), maxBlocks);
   const problem = exchangeProblem({
     exchangeKummies: exchangeKummiesTotal,
     signedIn: !!customerId,
     balance,
     discountKummies: blocks * KUMMIES_REDEEM_COST,
-    otherGoodsAfterDiscountCents: otherGoods - blocks * KUMMIES_REDEEM_CENTS,
+    otherGoodsAfterDiscountCents: otherGoods - blocks * blockCents,
     inClubDrop,
   });
-  return { balance, maxBlocks, blocks, exchangeKummies: exchangeKummiesTotal, exchangeCents, problem };
+  return {
+    balance,
+    maxBlocks,
+    blocks,
+    blockCents,
+    exchangeKummies: exchangeKummiesTotal,
+    exchangeCents,
+    problem,
+  };
 }
 
 export async function cartView(
@@ -271,16 +285,20 @@ export async function cartView(
   // A Club Drop opened from its link counts only for members and while it is open (D-080).
   const drop = customerId ? await openDropFor(db, cart?.clubDropId ?? null) : null;
   const lines = cart ? await pricedLines(db, cart.id, country, drop?.items ?? []) : [];
-  const plan = await kummiesPlan(db, lines, customerId, wantedBlocks, !!drop);
+  // A promo code changes the value of 100 Kummies or the Kummies earned (members only, D-085).
+  const promo = await cartPromo(db, cart?.promoCodeId ?? null, customerId);
+  const effects = promo?.effects ?? { earnMultiplier: 1, blockCents: KUMMIES_REDEEM_CENTS };
+  const plan = await kummiesPlan(db, lines, customerId, wantedBlocks, !!drop, effects.blockCents);
   const { quote } = await priceCart(
     db,
     lines,
     country,
     signedIn,
     new Date(),
-    plan.blocks * KUMMIES_REDEEM_CENTS,
+    plan.blocks * plan.blockCents,
     plan.exchangeCents,
     !!drop,
+    effects.earnMultiplier,
   );
   return {
     lines: lines.map(({ productId: _p, sourcing: _s, ...line }) => line),
@@ -288,7 +306,19 @@ export async function cartView(
     count: lines.reduce((sum, l) => sum + l.qty, 0),
     quote,
     deliveryWindow: latestWindow(lines.filter((l) => l.available).map((l) => l.deliveryWindow)),
-    kummies: customerId ? { balance: plan.balance, maxBlocks: plan.maxBlocks, blocks: plan.blocks } : null,
+    kummies: customerId
+      ? { balance: plan.balance, maxBlocks: plan.maxBlocks, blocks: plan.blocks, blockCents: plan.blockCents }
+      : null,
+    promo: promo
+      ? {
+          code: promo.promo.code,
+          kind: promo.promo.kind,
+          problem: promo.problem,
+          applies:
+            !promo.problem &&
+            promoApplies(promo.promo.kind, { earnedKummies: quote.kummies, blocks: plan.blocks }),
+        }
+      : null,
     exchange: { kummies: plan.exchangeKummies, problem: plan.problem },
     clubDrop: drop ? { name: drop.drop.name, endsAt: drop.drop.endsAt.toISOString() } : null,
   };

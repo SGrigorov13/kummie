@@ -5,6 +5,7 @@ import {
   formatDeliveryWindow,
   formatMoney,
   KUMMIES_MIN_ORDER_CENTS,
+  KUMMIES_REDEEM_COST,
   SHIPPING_COUNTRIES,
   type ShippingCountry,
 } from "@kummie/core";
@@ -12,6 +13,7 @@ import Link from "next/link";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
 import { shopApi, useCart } from "@/lib/shop";
+import { PromoBox } from "./PromoBox";
 
 /**
  * Totals the customer sees before paying: goods, delivery, total and the VAT inside it, the
@@ -38,7 +40,7 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
         ) : null}
         {q.kummiesDiscountCents > 0 ? (
           <div>
-            <dt>{t("kummiesDiscount", { count: (q.kummiesDiscountCents / 500) * 100 })}</dt>
+            <dt>{t("kummiesDiscount", { count: (cart.kummies?.blocks ?? 0) * KUMMIES_REDEEM_COST })}</dt>
             <dd>−{formatMoney(q.kummiesDiscountCents, locale)}</dd>
           </div>
         ) : null}
@@ -66,6 +68,12 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
               timeStyle: "short",
             }),
           })}
+        </p>
+      ) : null}
+      {/* At checkout: the promo code that changes this order (the cart has its own box). */}
+      {signedIn !== null && cart.promo?.applies ? (
+        <p className="notice">
+          <strong>{cart.promo.code}</strong> — {t(`promo.applies.${cart.promo.kind}`)}
         </p>
       ) : null}
       {cart.exchange.problem ? (
@@ -190,6 +198,7 @@ export function CartView() {
             ))}
           </select>
         </div>
+        <PromoBox cart={cart} onCart={setCart} />
         <CartTotals cart={cart} signedIn={null} />
         {blocked ? <p className="notice">{t("shop.cartChanged")}</p> : null}
         {blocked ? (

@@ -162,6 +162,13 @@
       "when": 1796111165083,
       "tag": "0022_tombola",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796114765561,
+      "tag": "0023_promo_codes",
+      "breakpoints": true
     }
   ]
 }
