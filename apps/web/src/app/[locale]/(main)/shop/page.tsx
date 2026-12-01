@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { href, localeParam } from "@/lib/paths";
 import { ShopFilters } from "./ShopView";
+import { alternates } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -16,7 +17,8 @@ const PAGE_SIZE = 24;
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: t(localeParam((await params).locale), "shop") };
+  const locale = localeParam((await params).locale);
+  return { title: t(locale, "shop"), alternates: alternates(locale, "/shop") };
 }
 
 /**

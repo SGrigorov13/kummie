@@ -5,7 +5,9 @@ import { ArticleList } from "@/components/ArticleView";
 import { ComebackList } from "@/components/ComebackList";
 import { ProductCard } from "@/components/ProductCard";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
+import { JsonLd } from "@/components/JsonLd";
 import { href, localeParam } from "@/lib/paths";
+import { alternates, breadcrumbs, shareCard } from "@/lib/seo";
 import { FollowButton } from "../GroupsView";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
@@ -24,10 +26,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: group.name,
     description: group.description || undefined,
-    alternates: {
-      canonical: href(locale, `/groups/${id}`),
-      languages: { bg: href("bg", `/groups/${id}`), en: href("en", `/groups/${id}`) },
-    },
+    alternates: alternates(locale, `/groups/${id}`),
+    ...shareCard({
+      locale,
+      title: group.name,
+      description: group.description || undefined,
+      path: `/groups/${id}`,
+    }),
   };
 }
 
@@ -57,6 +62,13 @@ export default async function GroupPage({ params }: Props) {
 
   return (
     <div className="wrap section">
+      <JsonLd
+        data={breadcrumbs([
+          { name: "KUMMIE", path: href(locale) },
+          { name: t(locale, "groups"), path: href(locale, "/groups") },
+          { name: group.name, path: href(locale, `/groups/${group.id}`) },
+        ])}
+      />
       <h1>{group.name}</h1>
       {group.aka ? <p className="muted">{group.aka}</p> : null}
       <FollowButton groupId={group.id} />

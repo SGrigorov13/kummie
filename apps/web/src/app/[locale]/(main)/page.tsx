@@ -5,11 +5,22 @@ import Link from "next/link";
 import { PhotocardGlyph } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
+import { JsonLd } from "@/components/JsonLd";
 import { href, localeParam } from "@/lib/paths";
+import { absolute, alternates } from "@/lib/seo";
+import type { Metadata } from "next";
 
 /** Refreshed every minute from the catalogue (ISR). */
 // Refreshed every minute (ISR): must be a literal number for Next.js.
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return { alternates: alternates(localeParam((await params).locale), "") };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = localeParam((await params).locale);
@@ -26,6 +37,31 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": absolute("/#organization"),
+              name: "KUMMIE",
+              url: absolute(href(locale)),
+              logo: absolute("/icon.svg"),
+            },
+            {
+              "@type": "WebSite",
+              name: "KUMMIE",
+              url: absolute(href(locale)),
+              inLanguage: locale,
+              publisher: { "@id": absolute("/#organization") },
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${absolute(href(locale, "/shop"))}?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            },
+          ],
+        }}
+      />
       <section className="hero on-violet">
         <div className="wrap hero__grid">
           <div className="hero__copy">

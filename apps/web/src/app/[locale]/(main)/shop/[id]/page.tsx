@@ -9,7 +9,9 @@ import { Price } from "@/components/Price";
 import { ArticleList } from "@/components/ArticleView";
 import { ProductPhoto, ProductShot } from "@/components/ProductShot";
 import { catalogue, subcategoryIndex, tryCatalogue } from "@/lib/catalogue-server";
+import { JsonLd } from "@/components/JsonLd";
 import { href, localeParam } from "@/lib/paths";
+import { absolute, alternates, breadcrumbs, shareCard } from "@/lib/seo";
 import { ProductActions } from "./ProductActions";
 
 /** The photo column is 5/12 of the page from 768 px (max ~1200 px wide), the full width below. */
@@ -28,7 +30,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   if (!SLUG.test(id)) return {};
   const product = await tryCatalogue(() => catalogue.getProduct(id));
-  return product ? { title: product.title, description: product.summary[localeParam(locale)] } : {};
+  if (!product) return {};
+  const loc = localeParam(locale);
+  const image = product.images[0];
+  return {
+    title: product.title,
+    description: product.summary[loc],
+    alternates: alternates(loc, `/shop/${product.slug}`),
+    ...shareCard({
+      locale: loc,
+      title: product.title,
+      description: product.summary[loc],
+      path: `/shop/${product.slug}`,
+      image: image ? { url: image.url, width: image.width, height: image.height, alt: image.alt[loc] } : null,
+    }),
+  };
 }
 
 /**
@@ -70,8 +86,52 @@ export default async function ProductPage({ params }: Props) {
     .filter((a, i, all) => all.findIndex((b) => b.id === a.id) === i)
     .slice(0, 3);
 
+  const path = href(locale, `/shop/${product.slug}`);
+  const structured = {
+    "@graph": [
+      {
+        "@type": "Product",
+        name: product.title,
+        description: product.summary[locale],
+        url: absolute(path),
+        sku: product.variants[0]?.sku,
+        ...(product.images.length ? { image: product.images.map((i) => i.url) } : {}),
+        ...(product.sourcing === "KUMMIE_ORIGINAL" ? { brand: { "@type": "Brand", name: "KUMMIE" } } : {}),
+        // Exclusive Exchange items are not sold for money: no price offer (D-080).
+        ...(product.exchangeOnly
+          ? {}
+          : {
+              offers: product.variants.map((v) => ({
+                "@type": "Offer",
+                sku: v.sku,
+                name: v.version,
+                price: (v.priceCents / 100).toFixed(2),
+                priceCurrency: "EUR",
+                availability: v.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                itemCondition: "https://schema.org/NewCondition",
+                url: absolute(path),
+              })),
+            }),
+      },
+      breadcrumbs([
+        { name: "KUMMIE", path: href(locale) },
+        { name: t(locale, "shop"), path: href(locale, "/shop") },
+        ...(sub
+          ? [
+              {
+                name: sub[locale],
+                path: href(locale, `/shop?cat=${sub.category.id}&sub=${product.subcategoryId}`),
+              },
+            ]
+          : []),
+        { name: product.title, path },
+      ]),
+    ],
+  };
+
   return (
     <div className="wrap section product">
+      <JsonLd data={structured} />
       <div className="product__media">
         <ProductShot product={product} locale={locale} sizes={PRODUCT_SIZES} eager />
         {product.images.length > 1 ? (

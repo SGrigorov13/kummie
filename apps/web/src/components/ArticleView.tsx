@@ -6,7 +6,9 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/Badge";
 import { Price } from "@/components/Price";
 import { ProductPhoto } from "@/components/ProductShot";
+import { JsonLd } from "@/components/JsonLd";
 import { href } from "@/lib/paths";
+import { absolute, breadcrumbs } from "@/lib/seo";
 
 const ARTICLE_IMAGE_SIZES = "(min-width: 768px) 720px, 100vw";
 
@@ -81,8 +83,33 @@ function ProductBlock({ product, locale, teen }: { product: ArticleProduct; loca
 export function ArticleView({ article, locale }: { article: Article; locale: Locale }) {
   const teen = article.section === "teen";
   const section = teen ? "teen" : "magazine";
+  const path = href(locale, `/${section}/${article.slug}`);
+  const sectionName = teen ? "Chingu Desk" : t(locale, "magazine");
   return (
     <article className="wrap section prose">
+      <JsonLd
+        data={{
+          "@graph": [
+            {
+              "@type": "Article",
+              headline: article.title,
+              description: article.lead,
+              inLanguage: locale,
+              mainEntityOfPage: absolute(path),
+              // Chingu Desk: the editorial voice only, no date (no schedule of the young contributor).
+              author: { "@type": "Organization", name: article.byline },
+              publisher: { "@type": "Organization", name: "KUMMIE", logo: absolute("/icon.svg") },
+              ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
+              ...(article.cover ? { image: [article.cover.url] } : {}),
+            },
+            breadcrumbs([
+              { name: "KUMMIE", path: href(locale) },
+              { name: sectionName, path: href(locale, `/${section}`) },
+              { name: article.title, path },
+            ]),
+          ],
+        }}
+      />
       <p className="label">
         <Link href={href(locale, `/${section}`)}>{teen ? "Chingu Desk" : t(locale, "magazine")}</Link>
       </p>

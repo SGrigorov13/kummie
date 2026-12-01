@@ -3,6 +3,7 @@ import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { localeParam } from "@/lib/paths";
+import { alternates } from "@/lib/seo";
 import { GroupsView } from "./GroupsView";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -11,7 +12,8 @@ type Props = { params: Promise<{ locale: string }> };
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: t(localeParam((await params).locale), "groups") };
+  const locale = localeParam((await params).locale);
+  return { title: t(locale, "groups"), alternates: alternates(locale, "/groups") };
 }
 
 /** All groups (names and generation); checked groups link to their page (D-012). */
