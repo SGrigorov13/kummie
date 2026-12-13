@@ -16,6 +16,34 @@
 
 ---
 
+## 13.12.2026 — D3: резултати от проверките в cPanel · клон `d3-bulinfo-facts`
+
+**Направено**
+- `docs/hosting/bulinfo-checklist.md` — нов раздел „What is set up on the server“: SSH (87.121.18.11,
+  порт 1022, `kummieeu`, вход с ключ, без паролата за cPanel); home `/storage/kummieeu`; document
+  roots (kummie.eu → `public_html`, api.kummie.eu → `api.kummie.eu`, admin.kummie.eu →
+  `admin.kummie.eu`) с Force HTTPS; Let's Encrypt (AutoSSL) за kummie.eu, \*.kummie.eu, api и admin;
+  PostgreSQL — още няма бази, представка `kummieeu_`; Node.js 24.24.0 (24.22.3 вече я няма); cron —
+  няма задачи, Cron Email е реалният адрес → задачите пишат изход само при грешка;
+  `MEDIA_DIR` = `/storage/kummieeu/kummie-media`; JetBackup 5 — всеки ден около 08:30, пази 7 дни →
+  нашият `pg_dump` се пази 30 дни извън сървъра; център за данни в София.
+- `DECISIONS.md`: бележка към D-059 (Node 24.24.0, `/storage/kummieeu`). Пътищата `/home/<акаунт>` в
+  `.env.example`, `config.ts` и чеклиста са сменени на `/storage/kummieeu`.
+- STATUS: D3 — готово; D4 — предстои, без блокер. Отбелязано и сливането на #57, #58, #60: D1 и D2
+  — готово; D5 — шрифтовете слети, остава промо лентата.
+
+**За документите**
+- Документ 1: §6 D3 — готово; D4 — без блокер, може да започне; §3 — PR #57–#60 са слети.
+- Документ 3 (архитектура, deploy): пътищата и стойностите от таблицата в `bulinfo-checklist.md`;
+  Node 24.24.0; cron с изход само при грешка; `pg_dump` 30 дни извън сървъра.
+- За D4 (бележка от Claude Code): CI сглобява с Node от `.nvmrc` (сега **26**), а сървърът е
+  **24.24.0** — в D4 сглобяването за сървъра да е с Node 24.
+
+**За Слави**
+- Слей PR-а за D3.
+
+**Статус в STATUS.md:** D3 — `готово`; D4 — `предстои` (без блокер); D1, D2 — `готово`; D5 — `в работа`.
+
 ## 13.12.2026 — D5: кирилски шрифтове по D-109 · PR #60
 
 **Направено**

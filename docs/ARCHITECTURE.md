@@ -213,7 +213,8 @@ push if allowed; D-031).
 - **Builds never run on the server** (not enough RAM). GitHub Actions builds each app; a deploy
   workflow uploads the build over SSH (rsync) and restarts the Node apps. Database migrations run
   as a deploy step.
-- **Backups:** nightly `pg_dump` via cron, copied off the server; cPanel backups as a second layer.
+- **Backups:** nightly `pg_dump` via cron, kept 30 days and copied off the server; cPanel JetBackup 5
+  (daily, kept 7 days) as a second layer. Server paths are under `/storage/kummieeu` (D-059).
 - **Upgrade path:** if memory/CPU limits are reached, move the same build to a VPS (Bulinfo also
   offers managed cloud VPS) without code changes — that is why nothing depends on cPanel-specific
   features beyond cron and the Node app runner.
