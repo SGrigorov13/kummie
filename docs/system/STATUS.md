@@ -23,7 +23,7 @@
 | A10 | Документ 10 Google Ads | Claude → Слави | 23.12 / 28.12 | предстои | — | — | |
 | A11 | D-093 … D-106 в DECISIONS.md (+ CR-001) | Claude Code | 15.12 | готово | #56 | 13.12 | D-093 … D-106 вписани; D-026 и частично D-075/D-076 отбелязани като заменени; CR-001 поет (terms, README, returns) |
 | A12 | Архив на `D:\Projects\KUMIIE`; актуални документи в Claude проекта | Claude → Слави | 15.12 | предстои | — | — | |
-| A13 | docs/system + правила в CLAUDE.md + шаблон за PR | Claude → Claude Code → Слави | 15.12 | за преглед | #56 | 13.12 | docs/system, точка 0 в CLAUDE.md и `.github/pull_request_template.md` — слято (#56). Допълнение: `docs/system/inbox/` — обмен без посредник (D-111, MSG-001) — за преглед |
+| A13 | docs/system + правила в CLAUDE.md + шаблон за PR | Claude → Claude Code → Слави | 15.12 | за преглед | #56, #62 | 13.12 | docs/system, точка 0 в CLAUDE.md и `.github/pull_request_template.md` — слято (#56). Допълнение: `docs/system/inbox/` — обмен без посредник (D-111, MSG-001) — за преглед (#62) |
 
 ## B — Фирма, регистрации, плащания, правни текстове
 | ID | Задача | Отговорен | Срок | Статус | PR | Обновено | Бележка |
