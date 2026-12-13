@@ -1,7 +1,7 @@
 import { ArchivoBlack_400Regular } from "@expo-google-fonts/archivo-black";
-import { JetBrainsMono_400Regular, JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono";
-import { Montserrat_900Black } from "@expo-google-fonts/montserrat";
-import { Onest_400Regular, Onest_500Medium, Onest_700Bold } from "@expo-google-fonts/onest";
+import { CascadiaCode_400Regular, CascadiaCode_700Bold } from "@expo-google-fonts/cascadia-code";
+import { Geologica_900Black } from "@expo-google-fonts/geologica";
+import { Manrope_400Regular, Manrope_500Medium, Manrope_700Bold } from "@expo-google-fonts/manrope";
 import {
   SpaceGrotesk_400Regular,
   SpaceGrotesk_500Medium,
@@ -27,7 +27,7 @@ SplashScreen.preventAutoHideAsync();
 
 const { latin, cyrillic } = FONT_FAMILIES;
 
-/** Brand fonts for Latin, chosen companions for Cyrillic (D-003). All SIL OFL. */
+/** Brand fonts for Latin, Cyrillic companions with the Bulgarian letter forms (D-109). All SIL OFL. */
 const FONT_MAP = {
   [latin.display]: ArchivoBlack_400Regular,
   [latin.text]: SpaceGrotesk_400Regular,
@@ -35,12 +35,12 @@ const FONT_MAP = {
   [latin.textBold]: SpaceGrotesk_700Bold,
   [latin.mono]: SpaceMono_400Regular,
   [latin.monoBold]: SpaceMono_700Bold,
-  [cyrillic.display]: Montserrat_900Black,
-  [cyrillic.text]: Onest_400Regular,
-  [cyrillic.textMedium]: Onest_500Medium,
-  [cyrillic.textBold]: Onest_700Bold,
-  [cyrillic.mono]: JetBrainsMono_400Regular,
-  [cyrillic.monoBold]: JetBrainsMono_700Bold,
+  [cyrillic.display]: Geologica_900Black,
+  [cyrillic.text]: Manrope_400Regular,
+  [cyrillic.textMedium]: Manrope_500Medium,
+  [cyrillic.textBold]: Manrope_700Bold,
+  [cyrillic.mono]: CascadiaCode_400Regular,
+  [cyrillic.monoBold]: CascadiaCode_700Bold,
 };
 
 export default function RootLayout() {

@@ -327,15 +327,15 @@ importers:
       '@expo-google-fonts/archivo-black':
         specifier: ^0.4.1
         version: 0.4.1
-      '@expo-google-fonts/jetbrains-mono':
+      '@expo-google-fonts/cascadia-code':
         specifier: ^0.4.1
         version: 0.4.1
-      '@expo-google-fonts/montserrat':
+      '@expo-google-fonts/geologica':
         specifier: ^0.4.2
         version: 0.4.2
-      '@expo-google-fonts/onest':
-        specifier: ^0.4.2
-        version: 0.4.2
+      '@expo-google-fonts/manrope':
+        specifier: ^0.4.3
+        version: 0.4.3
       '@expo-google-fonts/space-grotesk':
         specifier: ^0.4.1
         version: 0.4.1
@@ -1377,17 +1377,17 @@ packages:
   '@expo-google-fonts/archivo-black@0.4.1':
     resolution: {integrity: sha512-Zi4M9NPyKBllCd8TobvYRRAAm/dbhnrYTywbkfGVOJ7cThEetli+jYBh/deAjzOEqYMTrlSM89uEiherIPjkpQ==}
 
-  '@expo-google-fonts/jetbrains-mono@0.4.1':
-    resolution: {integrity: sha512-CslACrtMOcRwoWXCO7OMEI+9w3fukWSoBtvNz46OqPoogEuuoY0tkDY1O8sFumk8t0pC6Cx0Xr95O0TOQhpkug==}
+  '@expo-google-fonts/cascadia-code@0.4.1':
+    resolution: {integrity: sha512-od96PdcTrJ38MlIQaej+U5nt6eB3Ovk1epseZNTJ+cIoPeJ4kUX1YcHBWUCAlzQDn7lYAZZGi2Z0WG0MVJgYwg==}
+
+  '@expo-google-fonts/geologica@0.4.2':
+    resolution: {integrity: sha512-apUsi0qE2iVk/IAlsnCwTegnMnAwh12xR6MLbDIjvCJYms8nYdI8szgfazEaACZRCwrXyWg6QYtDjq1+SpaRGg==}
+
+  '@expo-google-fonts/manrope@0.4.3':
+    resolution: {integrity: sha512-Jvu9AYoSfjum1maq5JT01OLj1xlr90/tmb+6beHRhL1bC/lYzXMrieH6PzACP7YcE03PT9/Ks9l0WphoLEV/wg==}
 
   '@expo-google-fonts/material-symbols@0.4.54':
     resolution: {integrity: sha512-BcwBgi5EX5sA3sCzwPFM9Cp2squg3ugfw+e3OKBvWkZs9bEDkO0QiTeX8AlezS032vyAryikwEOqeJXVs5hNgQ==}
-
-  '@expo-google-fonts/montserrat@0.4.2':
-    resolution: {integrity: sha512-Xyq7rKJhhZOE1Xk4wKSSVoUeOkFmQEMhtZ3pdFrgYckGZMs115Apmld1AI8Ju+yrl5GzDdfRCCqRr33dvEDYUA==}
-
-  '@expo-google-fonts/onest@0.4.2':
-    resolution: {integrity: sha512-BJELCJFIZWmztzxvvzcQ5H6WXXnsdBgN/jhOQZkG4LQ+tYMqAZ6Z3Z7xe9yzbToe+Ul0RJ+hqPzAjkVJqvWVLg==}
 
   '@expo-google-fonts/space-grotesk@0.4.1':
     resolution: {integrity: sha512-ZVQYw4Ok/pgcSJiufP8oRZE3AVxS9xtmKEUfsurbHkHNdMc/GA1gDXP9G4Cr7KL4KqSc0haexR2TuMigotCn4Q==}
@@ -6067,13 +6067,13 @@ snapshots:
 
   '@expo-google-fonts/archivo-black@0.4.1': {}
 
-  '@expo-google-fonts/jetbrains-mono@0.4.1': {}
+  '@expo-google-fonts/cascadia-code@0.4.1': {}
+
+  '@expo-google-fonts/geologica@0.4.2': {}
+
+  '@expo-google-fonts/manrope@0.4.3': {}
 
   '@expo-google-fonts/material-symbols@0.4.54': {}
-
-  '@expo-google-fonts/montserrat@0.4.2': {}
-
-  '@expo-google-fonts/onest@0.4.2': {}
 
   '@expo-google-fonts/space-grotesk@0.4.1': {}
 

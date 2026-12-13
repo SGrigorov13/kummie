@@ -63,7 +63,7 @@ export function renderEmailHtml(input: {
   const footer = companyFooter(company, locale)
     .map((line) => `<p style="margin:0 0 6px">${escapeHtml(line)}</p>`)
     .join("");
-  const font = "Onest, 'Segoe UI', Arial, Helvetica, sans-serif";
+  const font = "Manrope, 'Segoe UI', Arial, Helvetica, sans-serif";
 
   return `<!doctype html>
 <html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -73,11 +73,11 @@ export function renderEmailHtml(input: {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:${colors.paper}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:${colors.white};border-radius:16px;overflow:hidden;border:1px solid ${colors.hairline}">
 <tr><td style="background:${colors.violet};padding:20px 28px">
-<span style="font-family:Montserrat,'Arial Black',Arial,sans-serif;font-weight:900;font-size:26px;letter-spacing:-0.5px;color:${colors.white}">KUMMIE</span>
-<span style="display:block;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;letter-spacing:2px;color:${colors.glow};text-transform:uppercase">Your K-pop Chingu</span>
+<span style="font-family:Geologica,'Arial Black',Arial,sans-serif;font-weight:900;font-size:26px;letter-spacing:-0.5px;color:${colors.white}">KUMMIE</span>
+<span style="display:block;font-family:'Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:2px;color:${colors.glow};text-transform:uppercase">Your K-pop Chingu</span>
 </td></tr>
 <tr><td style="padding:28px">
-<h1 style="margin:0 0 20px;font-family:Montserrat,'Arial Black',Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.25;color:${colors.ink}">${escapeHtml(subject)}</h1>
+<h1 style="margin:0 0 20px;font-family:Geologica,'Arial Black',Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.25;color:${colors.ink}">${escapeHtml(subject)}</h1>
 ${body}
 </td></tr>
 <tr><td style="padding:20px 28px;background:${colors.paper};font-size:13px;line-height:1.5;color:${colors.bodyMuted}">

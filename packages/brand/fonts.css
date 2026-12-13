@@ -4,9 +4,11 @@
  * the stack by a "KUMMIE Cyrillic …" companion that is limited to the Cyrillic unicode-range, so Latin
  * always renders in the brand font and Bulgarian falls back to a Cyrillic-capable font.
  *
- * The companions are self-hosted: Montserrat Black (display), Onest (text) and JetBrains Mono
- * (labels), chosen on 2026-11-16 (D-003). To change one, replace the `src` of its companion family
- * below — no component changes needed. Review them on /dev/typography in the web app.
+ * The companions are self-hosted: Geologica Black (display), Manrope (text) and Cascadia Code
+ * (labels) — option B "Geo", D-109 (replaces the D-003 choice). All three carry the Bulgarian letter
+ * forms (OpenType `locl` for BGR), which the browser uses when the page says lang="bg"; a test in
+ * src/fonts.test.ts checks it. To change one, replace the `src` of its companion family below — no
+ * component changes needed. Review them on /dev/typography in the web app.
  *
  * Load after tokens.css: it narrows the --kum-font-* stacks defined there.
  */
@@ -138,15 +140,15 @@
     U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* ---- Cyrillic companions (D-003, chosen 2026-11-16): Montserrat Black for display, Onest for text,
-        JetBrains Mono for labels. Cyrillic unicode-range only, so Latin stays in the brand fonts.
+/* ---- Cyrillic companions (D-109): Geologica Black for display, Manrope for text, Cascadia Code
+        for labels. Cyrillic unicode-range only, so Latin stays in the brand fonts.
         All SIL OFL (fonts/<family>/OFL.txt). ---- */
 @font-face {
   font-family: "KUMMIE Cyrillic Display";
   font-style: normal;
   font-weight: 400 900;
   font-display: swap;
-  src: url("./fonts/montserrat/montserrat-cyrillic-900-normal.woff2") format("woff2");
+  src: url("./fonts/geologica/geologica-cyrillic-900-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
@@ -154,7 +156,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("./fonts/onest/onest-cyrillic-400-normal.woff2") format("woff2");
+  src: url("./fonts/manrope/manrope-cyrillic-400-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
@@ -162,7 +164,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("./fonts/onest/onest-cyrillic-500-normal.woff2") format("woff2");
+  src: url("./fonts/manrope/manrope-cyrillic-500-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
@@ -170,7 +172,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("./fonts/onest/onest-cyrillic-700-normal.woff2") format("woff2");
+  src: url("./fonts/manrope/manrope-cyrillic-700-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
@@ -178,7 +180,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("./fonts/jetbrains-mono/jetbrains-mono-cyrillic-400-normal.woff2") format("woff2");
+  src: url("./fonts/cascadia-code/cascadia-code-cyrillic-400-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
@@ -186,7 +188,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("./fonts/jetbrains-mono/jetbrains-mono-cyrillic-700-normal.woff2") format("woff2");
+  src: url("./fonts/cascadia-code/cascadia-code-cyrillic-700-normal.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 

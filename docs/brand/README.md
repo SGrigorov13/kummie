@@ -96,6 +96,12 @@ enough that a teen reads it as "almost gone".
 Both families are SIL Open Font License. Self-host woff2, `font-display: swap`, subset
 **Latin + Cyrillic** (Bulgarian is a launch language).
 
+The brand fonts have no Cyrillic, so each is followed by a companion limited to the Cyrillic range
+(D-109): **Geologica Black** for display, **Manrope** (400/500/700) for text, **Cascadia Code**
+(400/700) for labels — all SIL OFL, self-hosted in `packages/brand/fonts/`. They carry the
+**Bulgarian letter forms** (д, ж, з, к, л, т …), which show when the page or text is `lang="bg"`;
+`packages/brand/src/fonts.test.ts` checks every file for it. Sample: `docs/brand/d5-bulgarian-forms.png`.
+
 | Role | Size / line-height | Face |
 |---|---|---|
 | Display | 44 / 48 | Archivo Black |

@@ -1417,7 +1417,7 @@ export const bg = {
   // ---- /dev/typography (owner review of Cyrillic fallbacks, D-003) ----
   "dev.title": "Типография",
   "dev.intro":
-    "Всеки текстов стил на български и английски. Латиницата е с фирмените шрифтове, кирилицата — с Montserrat Black, Onest и JetBrains Mono (D-003).",
+    "Всеки текстов стил на български и английски. Латиницата е с фирмените шрифтове, кирилицата — с Geologica Black, Manrope и Cascadia Code, в българските форми (D-109).",
   "dev.sampleDisplay": "Новият албум е тук",
   "dev.sampleH2": "Събери цялата версия",
   "dev.sampleH3": "Класьор за фотокарти A5",
