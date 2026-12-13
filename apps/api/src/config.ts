@@ -61,7 +61,7 @@ const EnvSchema = z.object({
   MEDIA_BASE_URL: z.string().min(1).default("/media"),
   /**
    * Folder for product photos, relative to the app root or absolute. Production: outside the
-   * deployed app (e.g. /home/<account>/kummie-media) so a release never deletes photos.
+   * deployed app (on the server: /storage/kummieeu/kummie-media) so a release never deletes photos.
    */
   MEDIA_DIR: z.string().min(1).default("media"),
   /** Test supplier (M2): purchase orders are written as CSV files to this folder (git-ignored). */
