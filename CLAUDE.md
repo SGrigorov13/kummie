@@ -6,6 +6,8 @@ This repo holds **everything**: web storefront, Android/iOS app, admin panel, ou
 shared packages and the concept/brand documents.
 
 Read before any task:
+
+0. `docs/system/README.md` и `STATUS.md` — планът, правилата за синхрон и статусът; работи само по ID от плана.
 1. `docs/ARCHITECTURE.md` — how the system is built and why.
 2. `docs/DECISIONS.md` — decisions already taken. Do not re-open them silently.
 3. The milestone spec you were asked to implement, in `docs/specs/`.
