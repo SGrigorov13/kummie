@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/Badge";
+import { FreeShippingNote } from "@/components/FreeShippingNote";
 import { Price } from "@/components/Price";
 import { ArticleList } from "@/components/ArticleView";
 import { ProductPhoto, ProductShot } from "@/components/ProductShot";
@@ -160,7 +161,7 @@ export default async function ProductPage({ params }: Props) {
         <Price cents={product.priceCents} locale={locale} large kummiesOnly={product.exchangeOnly} />
         {product.exchangeOnly ? <p className="muted">{t(locale, "exchange.rules")}</p> : null}
         <p className="muted price-note">
-          {t(locale, "priceNote")} {t(locale, "deliveryFrom")}
+          {t(locale, "priceNote")} {t(locale, "deliveryFrom")} <FreeShippingNote />
         </p>
         <p>{product.summary[locale]}</p>
         <ProductActions slug={product.slug} variants={product.variants} />

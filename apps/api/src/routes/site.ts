@@ -1,5 +1,5 @@
 import { TraderInfo } from "@kummie/contracts";
-import { FREE_SHIPPING_FROM_CENTS, SHIPPING_COUNTRIES } from "@kummie/core";
+import { freeShippingFromCents, SHIPPING_COUNTRIES } from "@kummie/core";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { loadCompanySettings } from "../admin/settings-routes";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
@@ -28,8 +28,8 @@ export function siteRoutes(shop: ShopDeps): FastifyPluginAsyncZod {
           fees: SHIPPING_COUNTRIES.map((country) => ({
             country,
             feeCents: company.deliveryFeesCents[country],
+            freeFromCents: freeShippingFromCents(country),
           })),
-          freeFromCents: FREE_SHIPPING_FROM_CENTS,
         },
       };
     });

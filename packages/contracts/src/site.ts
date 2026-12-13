@@ -17,9 +17,10 @@ export const TraderInfo = z.object({
   /** What checkout does: test payments before go-live, real ones after, or nothing. */
   salesMode: z.enum(["test", "live", "closed"]),
   delivery: z.object({
-    fees: z.array(z.object({ country: ShippingCountry, feeCents: z.number().int() })),
-    /** Free delivery from this goods value (D-026). */
-    freeFromCents: z.number().int(),
+    /** Per delivery country: the fee and the goods value from which delivery is free (D-093). */
+    fees: z.array(
+      z.object({ country: ShippingCountry, feeCents: z.number().int(), freeFromCents: z.number().int() }),
+    ),
   }),
 });
 export type TraderInfo = z.infer<typeof TraderInfo>;

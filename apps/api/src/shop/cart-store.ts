@@ -1,7 +1,6 @@
 import type { Cart, CartLine } from "@kummie/contracts";
 import {
   businessDay,
-  FREE_SHIPPING_FROM_CENTS,
   exchangeKummies,
   exchangeProblem,
   KUMMIES_REDEEM_CENTS,
@@ -224,7 +223,7 @@ export async function priceCart(
       kummies: signedIn ? quote.kummies * earnMultiplier : 0,
       kummiesBaseCents: quote.kummiesBaseCents,
       shippingFeeCents,
-      freeShippingFromCents: FREE_SHIPPING_FROM_CENTS,
+      freeShippingFromCents: quote.freeShippingFromCents,
       kummiesDiscountCents: Math.max(0, quote.creditCents - exchangeCents),
       exchangeCents,
     },

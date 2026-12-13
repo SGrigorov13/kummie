@@ -20,6 +20,21 @@ export function formatMoney(cents: number, locale: Locale): string {
   );
 }
 
+/**
+ * Like `formatMoney`, without the cents when the amount is whole euros: 6000 → "60 €" (bg) /
+ * "€60" (en); 6050 → "60,50 €". For thresholds in short copy (promo bar, D-093).
+ */
+export function formatMoneyShort(cents: number, locale: Locale): string {
+  assertCents(cents);
+  const whole = cents % 100 === 0;
+  return new Intl.NumberFormat(intlLocale[locale], {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  }).format(cents / 100);
+}
+
 /** Reference BGN amount for integer euro cents. Show only when `SHOW_BGN` is on. */
 export function formatBgn(cents: number, locale: Locale): string {
   assertCents(cents);

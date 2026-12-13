@@ -27,8 +27,8 @@ describe("vatCountryFor (A12: Bulgarian VAT until OSS is active)", () => {
 
 describe("delivery fee per country (A5)", () => {
   it("uses the configured fee below the free-delivery threshold", () => {
-    expect(shippingCents(5000, 590)).toBe(590);
-    expect(shippingCents(8000, 590)).toBe(0);
+    expect(shippingCents(5000, "RO", 590)).toBe(590);
+    expect(shippingCents(6000, "RO", 590)).toBe(0);
     const quote = quoteCart([{ priceCents: 5000, qty: 1 }], "RO", 0, NOV_2026, { shippingFeeCents: 690 });
     expect(quote.shippingCents).toBe(690);
     expect(quote.totalCents).toBe(5690);

@@ -83,8 +83,12 @@ export default async function TypographyPage({ params }: Props) {
           <Badge id="PRE_ORDER" locale="en" />
           <Badge id="LIMITED" locale="bg" />
         </div>
-        <p className="promo__text typo__promo">{messages.bg.promoBar}</p>
-        <p className="promo__text typo__promo">{messages.en.promoBar}</p>
+        <p className="promo__text typo__promo">
+          {messages.bg.promoBar.replace("{country}", "БЪЛГАРИЯ").replace("{amount}", "60 €")}
+        </p>
+        <p className="promo__text typo__promo">
+          {messages.en.promoBar.replace("{country}", "BULGARIA").replace("{amount}", "€60")}
+        </p>
       </section>
     </div>
   );

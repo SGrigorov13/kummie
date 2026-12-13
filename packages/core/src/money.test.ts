@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { FREE_SHIPPING_FROM_CENTS, SHIPPING_FEE_CENTS, quoteCart, shippingCents } from "./cart";
-import { formatBgn, formatMoney, parseEuroToCents, SHOW_BGN } from "./money";
+import {
+  FREE_SHIPPING_FROM_CENTS,
+  SHIPPING_FEE_CENTS,
+  freeShippingFromCents,
+  missingForFreeShippingCents,
+  quoteCart,
+  shippingCents,
+} from "./cart";
+import { formatBgn, formatMoney, formatMoneyShort, parseEuroToCents, SHOW_BGN } from "./money";
 import { netOfVatCents, vatIncludedCents, vatRate } from "./vat";
 
 const NOV_2026 = new Date("2026-11-16T12:00:00Z");
@@ -73,23 +80,60 @@ describe("one consumer price everywhere (D-025)", () => {
   });
 });
 
-describe("free delivery when goods are worth more than €79.99 (D-026)", () => {
-  it("charges delivery at €79.99 and is free from €80.00", () => {
-    expect(FREE_SHIPPING_FROM_CENTS).toBe(8000);
-    expect(shippingCents(7999)).toBe(SHIPPING_FEE_CENTS);
-    expect(shippingCents(8000)).toBe(0);
-    expect(shippingCents(12000)).toBe(0);
+describe("free delivery by destination country (D-093)", () => {
+  it("is free from €60.00 to Bulgaria and Romania and from €80.00 to the other countries", () => {
+    expect(FREE_SHIPPING_FROM_CENTS).toEqual({ BG: 6000, RO: 6000, GR: 8000, PL: 8000 });
+    expect(freeShippingFromCents("BG")).toBe(6000);
+    expect(freeShippingFromCents("PL")).toBe(8000);
+    for (const country of ["BG", "RO"] as const) {
+      expect(shippingCents(5999, country)).toBe(SHIPPING_FEE_CENTS);
+      expect(shippingCents(6000, country)).toBe(0);
+    }
+    for (const country of ["GR", "PL"] as const) {
+      expect(shippingCents(6000, country)).toBe(SHIPPING_FEE_CENTS);
+      expect(shippingCents(7999, country)).toBe(SHIPPING_FEE_CENTS);
+      expect(shippingCents(8000, country)).toBe(0);
+    }
+    expect(shippingCents(0, "BG")).toBe(0);
   });
 
-  it("applies the threshold to the goods after the Kummies discount (D-075)", () => {
-    expect(quoteCart([{ priceCents: 7999, qty: 1 }], "BG", 0, NOV_2026).shippingCents).toBe(490);
-    const discounted = quoteCart([{ priceCents: 8500, qty: 1 }], "BG", 1000, NOV_2026);
-    expect(discounted.shippingCents).toBe(490);
-    expect(discounted.totalCents).toBe(7990);
-    expect(quoteCart([{ priceCents: 9000, qty: 1 }], "BG", 1000, NOV_2026).shippingCents).toBe(0);
+  it("applies the country's threshold to the goods after the Kummies discount, never counting delivery", () => {
+    // €65 of goods − €5 (100 Kummies) = €60 → free to Romania.
+    const ro = quoteCart([{ priceCents: 6500, qty: 1 }], "RO", 500, NOV_2026);
+    expect(ro).toMatchObject({ shippingCents: 0, totalCents: 6000, freeShippingFromCents: 6000 });
+    // €65 − €10 = €55 → delivery is paid.
+    expect(quoteCart([{ priceCents: 6500, qty: 1 }], "RO", 1000, NOV_2026).shippingCents).toBe(490);
+    // €59.99 + €4.90 delivery is still below the threshold: delivery does not count.
+    expect(quoteCart([{ priceCents: 5999, qty: 1 }], "BG", 0, NOV_2026).shippingCents).toBe(490);
+    // The same €70 cart: free to Bulgaria, paid to Greece.
+    expect(quoteCart([{ priceCents: 7000, qty: 1 }], "BG", 0, NOV_2026).shippingCents).toBe(0);
+    const gr = quoteCart([{ priceCents: 7000, qty: 1 }], "GR", 0, NOV_2026);
+    expect(gr).toMatchObject({ shippingCents: 490, freeShippingFromCents: 8000 });
   });
 
-  it("ships nothing for an empty cart", () => {
+  it("follows the destination, not the VAT country, before OSS", () => {
+    const quote = quoteCart([{ priceCents: 7000, qty: 1 }], "GR", 0, NOV_2026, { vatCountry: "BG" });
+    expect(quote.shippingCents).toBe(490);
+  });
+
+  it("says how much is missing for free delivery", () => {
+    expect(missingForFreeShippingCents(4500, "BG")).toBe(1500);
+    expect(missingForFreeShippingCents(6000, "RO")).toBe(0);
+    expect(missingForFreeShippingCents(7000, "GR")).toBe(1000);
+    expect(missingForFreeShippingCents(9000, "PL")).toBe(0);
+  });
+});
+
+describe("formatMoneyShort", () => {
+  it("drops the cents of whole euros only", () => {
+    expect(formatMoneyShort(6000, "bg")).toBe("60\u00a0€");
+    expect(formatMoneyShort(6000, "en")).toBe("€60");
+    expect(formatMoneyShort(6050, "en")).toBe("€60.50");
+  });
+});
+
+describe("empty cart", () => {
+  it("ships nothing", () => {
     const quote = quoteCart([], "BG", 0, NOV_2026);
     expect(quote.shippingCents).toBe(0);
     expect(quote.totalCents).toBe(0);

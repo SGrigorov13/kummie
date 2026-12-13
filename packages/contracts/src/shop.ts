@@ -41,6 +41,7 @@ export const CartQuote = z.object({
   kummies: z.number().int(),
   kummiesBaseCents: z.number().int(),
   shippingFeeCents: z.number().int(),
+  /** Free-delivery threshold of the cart's country, on goods after the Kummies discount (D-093). */
   freeShippingFromCents: z.number().int(),
   /** Discount from the Kummies chosen for this order (D-075). */
   kummiesDiscountCents: z.number().int(),

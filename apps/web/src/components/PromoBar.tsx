@@ -2,7 +2,8 @@
 
 import { Star } from "@kummie/brand/react";
 import { PROMO_DISMISSED_KEY } from "@/lib/promo";
-import { useT } from "@/lib/locale";
+import { useFreeShipping } from "@/lib/free-shipping";
+import { useLocale, useT } from "@/lib/locale";
 import { CloseIcon } from "./Icons";
 
 /**
@@ -20,11 +21,15 @@ function dismiss() {
 
 export function PromoBar() {
   const t = useT();
+  const locale = useLocale();
+  // The free-delivery threshold of the cart's country (D-093): true for the customer reading it.
+  const { countryName, amount } = useFreeShipping();
+  const country = countryName.toLocaleUpperCase(locale === "bg" ? "bg-BG" : "en-GB");
   return (
     <section className="promo" aria-label={t("promoRegion")}>
       <div className="promo__inner">
         <Star className="promo__star" />
-        <p className="promo__text">{t("promoBar")}</p>
+        <p className="promo__text">{t("promoBar", { country, amount })}</p>
       </div>
       <button type="button" className="promo__close" onClick={dismiss} aria-label={t("dismiss")}>
         <CloseIcon />

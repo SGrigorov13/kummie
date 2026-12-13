@@ -123,7 +123,8 @@ describe.skipIf(!safe)("cart, checkout and payment on PostgreSQL", () => {
     expect(cart.count).toBe(2);
     const goods = cheap.priceCents * 2;
     expect(cart.quote).toMatchObject({ goodsCents: goods, vatRate: 0.2, kummies: 0 });
-    expect(cart.quote.shippingCents).toBe(goods >= 8000 ? 0 : 490);
+    expect(cart.quote.shippingCents).toBe(goods >= 6000 ? 0 : 490);
+    expect(cart.quote.freeShippingFromCents).toBe(6000);
   });
 
   it("uses Bulgarian VAT before the OSS date and the admin's delivery fee per country", async () => {

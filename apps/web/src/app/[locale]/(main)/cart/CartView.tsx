@@ -4,6 +4,8 @@ import type { Cart } from "@kummie/contracts";
 import {
   formatDeliveryWindow,
   formatMoney,
+  formatMoneyShort,
+  missingForFreeShippingCents,
   KUMMIES_MIN_ORDER_CENTS,
   KUMMIES_REDEEM_COST,
   SHIPPING_COUNTRIES,
@@ -23,7 +25,8 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
   const t = useT();
   const locale = useLocale();
   const q = cart.quote;
-  const missingForFree = q.freeShippingFromCents - q.goodsCents;
+  // Counted on the goods after the Kummies discount (and Exchange items), without delivery (D-093).
+  const missingForFree = missingForFreeShippingCents(q.kummiesBaseCents, cart.country);
   const missingForKummies = KUMMIES_MIN_ORDER_CENTS - q.kummiesBaseCents;
   return (
     <>
@@ -82,7 +85,11 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
         </p>
       ) : null}
       <p className="muted">
-        {missingForFree > 0
+        {t("freeShip", {
+          country: t(`country.${cart.country}`),
+          amount: formatMoneyShort(q.freeShippingFromCents, locale),
+        })}{" "}
+        {missingForFree > 0 && q.shippingCents > 0
           ? t("freeShipLeft", { amount: formatMoney(missingForFree, locale) })
           : t("freeShipReached")}
       </p>
