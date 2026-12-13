@@ -1,4 +1,4 @@
-import { formatMoney } from "@kummie/core";
+import { formatMoney, freeShippingFromCents, SHIPPING_COUNTRIES } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * "Плащане и доставка": payment methods, delivery countries and fees (from Admin → Фирма, A5),
- * free delivery threshold (D-026), delivery times and the "no customs" promise — before any purchase.
+ * free delivery threshold per country (D-093), delivery times and the "no customs" promise — before any purchase.
  */
 export default async function DeliveryPage({ params }: Props) {
   const locale = localeParam((await params).locale);
@@ -36,6 +36,7 @@ export default async function DeliveryPage({ params }: Props) {
             <tr>
               <th>{t(locale, "country")}</th>
               <th>{t(locale, "shipping")}</th>
+              <th>{t(locale, "delivery.freeFrom")}</th>
             </tr>
           </thead>
           <tbody>
@@ -43,18 +44,27 @@ export default async function DeliveryPage({ params }: Props) {
               <tr key={fee.country}>
                 <td>{t(locale, `country.${fee.country}`)}</td>
                 <td>{formatMoney(fee.feeCents, locale)}</td>
+                <td>{formatMoney(fee.freeFromCents, locale)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
-        <p>{t(locale, "deliveryFrom")}</p>
+        <>
+          <p>{t(locale, "deliveryFrom")}</p>
+          <ul>
+            {SHIPPING_COUNTRIES.map((country) => (
+              <li key={country}>
+                {t(locale, "freeShip", {
+                  country: t(locale, `country.${country}`),
+                  amount: formatMoney(freeShippingFromCents(country), locale),
+                })}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-      <p>
-        {t(locale, "delivery.free", {
-          amount: formatMoney(info?.delivery.freeFromCents ?? 8000, locale),
-        })}
-      </p>
+      <p>{t(locale, "delivery.free")}</p>
 
       <h2 className="h3">{t(locale, "delivery.whenTitle")}</h2>
       <p>{t(locale, "delivery.whenText")}</p>

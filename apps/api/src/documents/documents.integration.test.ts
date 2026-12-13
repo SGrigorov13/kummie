@@ -298,8 +298,11 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
       eik: "123456789",
       eShopNumber: "RF0001234",
       delivery: {
-        freeFromCents: 8000,
-        fees: [{ country: "BG", feeCents: 490 }, { country: "RO" }, { country: "GR" }],
+        fees: [
+          { country: "BG", feeCents: 490, freeFromCents: 6000 },
+          { country: "RO", freeFromCents: 6000 },
+          { country: "GR", freeFromCents: 8000 },
+        ],
       },
     });
     expect(res.body).not.toMatch(/iban/i);

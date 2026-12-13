@@ -3,9 +3,30 @@ import type { Country } from "./types";
 import { assertCents, vatIncludedCents, vatRate } from "./vat";
 
 /**
- * Free delivery when the goods incl. VAT are worth MORE than €79.99, i.e. from €80.00 (D-026).
+ * Free delivery threshold per destination country (D-093, replaces D-026): Bulgaria and Romania
+ * from €60.00, every other country from €80.00. Counted on the goods incl. VAT after the Kummies
+ * discount, without the delivery itself; the amount itself already qualifies (€60.00 → free).
  */
-export const FREE_SHIPPING_FROM_CENTS = 8000;
+export const FREE_SHIPPING_FROM_CENTS: Readonly<Record<Country, number>> = {
+  BG: 6000,
+  RO: 6000,
+  GR: 8000,
+  PL: 8000,
+};
+
+/** The free-delivery threshold for a destination country (D-093). */
+export function freeShippingFromCents(country: Country): number {
+  return FREE_SHIPPING_FROM_CENTS[country];
+}
+
+/**
+ * How much more goods (after the Kummies discount) the customer needs for free delivery to
+ * `country`; 0 once reached.
+ */
+export function missingForFreeShippingCents(goodsAfterDiscountCents: number, country: Country): number {
+  assertCents(goodsAfterDiscountCents);
+  return Math.max(0, freeShippingFromCents(country) - goodsAfterDiscountCents);
+}
 /** Flat delivery fee below the threshold, incl. VAT. */
 export const SHIPPING_FEE_CENTS = 490;
 
@@ -32,16 +53,25 @@ export type Quote = {
   netCents: number;
   /** Goods incl. VAT after the discount, without delivery — what Kummies are counted on. */
   kummiesBaseCents: number;
+  /** Free-delivery threshold of the destination country (D-093). */
+  freeShippingFromCents: number;
   /** Kummies this order would earn. */
   kummies: number;
 };
 
-/** Delivery for a goods value incl. VAT. An empty cart ships nothing. */
-export function shippingCents(goodsCents: number, feeCents: number = SHIPPING_FEE_CENTS): number {
+/**
+ * Delivery for a goods value incl. VAT (after any Kummies discount) to `country`. An empty cart
+ * ships nothing.
+ */
+export function shippingCents(
+  goodsCents: number,
+  country: Country,
+  feeCents: number = SHIPPING_FEE_CENTS,
+): number {
   assertCents(goodsCents);
   assertCents(feeCents);
   if (goodsCents <= 0) return 0;
-  return goodsCents >= FREE_SHIPPING_FROM_CENTS ? 0 : feeCents;
+  return goodsCents >= freeShippingFromCents(country) ? 0 : feeCents;
 }
 
 /**
@@ -87,11 +117,12 @@ export function quoteCart(
     goods += line.priceCents * line.qty;
   }
   // The Kummies discount covers goods only, with no cap (D-075); free delivery is decided on the
-  // goods after the discount.
+  // goods after the discount, with the destination country's threshold (D-093).
   const credit = Math.min(Math.max(availableCreditCents, 0), goods);
   const fee = options.shippingFeeCents ?? SHIPPING_FEE_CENTS;
   assertCents(fee);
-  const shipping = goods <= 0 || options.freeShipping || goods - credit >= FREE_SHIPPING_FROM_CENTS ? 0 : fee;
+  const shipping =
+    goods <= 0 || options.freeShipping || goods - credit >= freeShippingFromCents(country) ? 0 : fee;
   const total = goods + shipping - credit;
   const rate = vatRate(options.vatCountry ?? country, date);
   const vat = vatIncludedCents(total, rate);
@@ -105,6 +136,7 @@ export function quoteCart(
     netCents: total - vat,
     kummiesBaseCents: kummiesBaseCents(goods, credit),
     kummies: kummiesEarned(kummiesBaseCents(goods, credit)),
+    freeShippingFromCents: freeShippingFromCents(country),
   };
 }
 

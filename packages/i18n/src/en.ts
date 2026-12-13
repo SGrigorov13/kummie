@@ -27,7 +27,7 @@ export const en: Messages = {
   open: "Open",
 
   // ---- Promo bar (D-007). Never rendered on Teen routes. ----
-  promoBar: "ORDER NOW * 1 KUMMIE FOR EVERY €1 ON ORDERS FROM €30 * FREE DELIVERY OVER €79.99",
+  promoBar: "ORDER NOW * 1 KUMMIE FOR EVERY €1 ON ORDERS FROM €30 * FREE DELIVERY TO {country} FROM {amount}",
   promoRegion: "Promotion",
   dismiss: "Dismiss the promotion",
 
@@ -110,7 +110,7 @@ export const en: Messages = {
   vatLine: "incl. VAT {rate}%",
   shipping: "Shipping",
   shippingFree: "Free",
-  freeShip: "Delivery is on us for orders from €80.",
+  freeShip: "Free delivery to {country} on orders from {amount}.",
   freeShipLeft: "Add {amount} more and delivery is on us.",
   freeShipReached: "Lovely — delivery is on us!",
   deliveryWindow: "Delivery window: per each item's dispatch date. No customs or hidden fees.",
@@ -1102,7 +1102,9 @@ export const en: Messages = {
   "delivery.payText":
     "By bank card on the bank's secure page. Card details never pass through KUMMIE. Cash on delivery is not available yet.",
   "delivery.whereTitle": "Where we deliver and what it costs",
-  "delivery.free": "Delivery is free for orders from {amount}.",
+  "delivery.free":
+    "The free-delivery threshold is counted on the goods after the Kummies discount, without the delivery fee itself.",
+  "delivery.freeFrom": "Free from",
   "delivery.whenTitle": "When it arrives",
   "delivery.whenText":
     "Every product shows its own dispatch time. Pre-orders and batched supplier shipments arrive at our hub in Bulgaria and then reach you by courier. Your order page shows each of the 7 steps.",

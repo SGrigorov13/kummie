@@ -26,9 +26,12 @@ describe("i18n", () => {
     expect(format("{a} {b}", { a: 1 })).toBe("1 {b}");
   });
 
-  it("keeps the promo bar in line with the delivery and Kummies rules (D-026, D-027, D-028)", () => {
+  it("keeps the promo bar in line with the delivery and Kummies rules (D-093, D-027, D-028)", () => {
     for (const locale of ["bg", "en"] as const) {
-      expect(messages[locale].promoBar).toMatch(/79[.,]99/);
+      // The free-delivery amount is never typed in: it is the threshold of the customer's country.
+      expect(messages[locale].promoBar).not.toMatch(/79[.,]99|80|60/);
+      expect(messages[locale].promoBar).toMatch(/\{country\}/);
+      expect(messages[locale].promoBar).toMatch(/\{amount\}/);
       expect(messages[locale].promoBar).toMatch(/30/);
     }
   });
