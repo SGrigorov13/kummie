@@ -1421,7 +1421,7 @@ export const en: Messages = {
   // ---- /dev/typography (owner review of Cyrillic fallbacks, D-003) ----
   "dev.title": "Typography",
   "dev.intro":
-    "Every text style in Bulgarian and English. Latin uses the brand fonts; Cyrillic uses Montserrat Black, Onest and JetBrains Mono (D-003).",
+    "Every text style in Bulgarian and English. Latin uses the brand fonts; Cyrillic uses Geologica Black, Manrope and Cascadia Code, in the Bulgarian letter forms (D-109).",
   "dev.sampleDisplay": "The new album is here",
   "dev.sampleH2": "Collect the whole version",
   "dev.sampleH3": "A5 photocard binder",

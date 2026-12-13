@@ -1,4 +1,8 @@
-Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
+Copyright (c) 2019 - Present, Microsoft Corporation,
+with Reserved Font Name Cascadia Code.
+
+Cyrillic subset (woff2) as served by Google Fonts / Fontsource (@fontsource/cascadia-code 5.3.1,
+font version 2407.024). Used in KUMMIE only under the family name "KUMMIE Cyrillic Mono".
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

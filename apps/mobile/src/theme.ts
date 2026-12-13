@@ -7,8 +7,10 @@ import type { TextStyle } from "react-native";
  * weights for custom fonts, so each weight is its own family.
  *
  * React Native cannot fall back from one custom font to another per glyph, so the family follows the
- * language (D-003): Latin brand fonts for English, the chosen Cyrillic companions for Bulgarian —
- * Montserrat Black (display), Onest (text), JetBrains Mono (labels).
+ * language (D-003): Latin brand fonts for English, the Cyrillic companions for Bulgarian (D-109) —
+ * Geologica Black (display), Manrope (text), Cascadia Code (labels). All three carry the Bulgarian
+ * letter forms (OpenType locl for BGR); Android and iOS pick them by the text locale, so they show
+ * when the phone's language is Bulgarian.
  */
 const LATIN = {
   display: "ArchivoBlack",
@@ -20,12 +22,12 @@ const LATIN = {
 } as const;
 
 const CYRILLIC = {
-  display: "Montserrat-Black",
-  text: "Onest",
-  textMedium: "Onest-Medium",
-  textBold: "Onest-Bold",
-  mono: "JetBrainsMono",
-  monoBold: "JetBrainsMono-Bold",
+  display: "Geologica-Black",
+  text: "Manrope",
+  textMedium: "Manrope-Medium",
+  textBold: "Manrope-Bold",
+  mono: "CascadiaCode",
+  monoBold: "CascadiaCode-Bold",
 } as const;
 
 export type FontSet = { [K in keyof typeof LATIN]: string };
