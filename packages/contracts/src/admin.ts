@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ShippingCountry } from "./account";
 import { Country, Localized, Sourcing } from "./catalogue";
 
 // ---------- Staff authentication (password + mandatory TOTP 2FA) ----------
@@ -82,6 +83,8 @@ export const CompanySettings = z.object({
   courierDays: z
     .object({ BG: DayRange, RO: DayRange, GR: DayRange })
     .default({ BG: { min: 1, max: 2 }, RO: { min: 2, max: 4 }, GR: { min: 2, max: 5 } }),
+  /** Markets open for orders (D-102): Bulgaria and Romania at launch; Greece from February 2027. */
+  markets: z.array(ShippingCountry).min(1).default(["BG", "RO"]),
 });
 export type CompanySettings = z.infer<typeof CompanySettings>;
 
@@ -101,6 +104,7 @@ export const EMPTY_COMPANY_SETTINGS: CompanySettings = {
   deliveryFeesCents: { BG: 490, RO: 490, GR: 490 },
   invoiceRequestDays: 5,
   courierDays: { BG: { min: 1, max: 2 }, RO: { min: 2, max: 4 }, GR: { min: 2, max: 5 } },
+  markets: ["BG", "RO"],
 };
 
 // ---------- Document numbering ranges (D-067) ----------

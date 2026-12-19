@@ -23,6 +23,7 @@ const ready: GoLiveInput = {
     napEShopNumber: "RF0001234",
     napRegisteredOn: "2026-12-10",
     deliveryFeesCents: { BG: 490, RO: 690, GR: 790 },
+    markets: ["BG", "RO"],
   },
   today: "2027-01-05",
   paymentProvider: "unicredit",
@@ -38,6 +39,19 @@ const ready: GoLiveInput = {
 };
 
 describe("goLiveConditions", () => {
+  it("asks for delivery fees only for the open markets, and for at least one market (D-102)", () => {
+    const fees = { BG: 490, RO: 690, GR: Number.NaN };
+    const withGreeceUnset = goLiveConditions({ ...ready, company: { ...ready.company, deliveryFeesCents: fees } });
+    expect(withGreeceUnset.find((c) => c.id === "delivery")).toEqual({ id: "delivery", ok: true, missing: [] });
+    const greeceOpen = goLiveConditions({
+      ...ready,
+      company: { ...ready.company, deliveryFeesCents: fees, markets: ["BG", "RO", "GR"] },
+    });
+    expect(greeceOpen.find((c) => c.id === "delivery")).toEqual({ id: "delivery", ok: false, missing: ["GR"] });
+    const none = goLiveConditions({ ...ready, company: { ...ready.company, markets: [] } });
+    expect(none.find((c) => c.id === "delivery")?.missing).toEqual(["markets"]);
+  });
+
   it("is all green when everything is in place", () => {
     const conditions = goLiveConditions(ready);
     expect(conditions.map((c) => c.id)).toEqual([

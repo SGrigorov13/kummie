@@ -16,8 +16,10 @@ export const TraderInfo = z.object({
   eShopNumber: z.string().nullable(),
   /** What checkout does: test payments before go-live, real ones after, or nothing. */
   salesMode: z.enum(["test", "live", "closed"]),
+  /** Markets open for orders, in the fixed order (D-102). */
+  markets: z.array(ShippingCountry),
   delivery: z.object({
-    /** Per delivery country: the fee and the goods value from which delivery is free (D-093). */
+    /** Per open market: the fee and the goods value from which delivery is free (D-093). */
     fees: z.array(
       z.object({ country: ShippingCountry, feeCents: z.number().int(), freeFromCents: z.number().int() }),
     ),

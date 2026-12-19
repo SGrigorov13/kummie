@@ -47,6 +47,8 @@ export type GoLiveInput = {
     napEShopNumber: string | null;
     napRegisteredOn: string | null;
     deliveryFeesCents: Record<"BG" | "RO" | "GR", number>;
+    /** Open markets (D-102); only these need a delivery fee. */
+    markets: readonly ("BG" | "RO" | "GR")[];
   };
   /** Business day in Sofia (YYYY-MM-DD). */
   today: string;
@@ -78,7 +80,11 @@ export function goLiveConditions(input: GoLiveInput): GoLiveCondition[] {
     (f) => !company[f],
   );
   const legalMissing = LEGAL_PAGE_IDS.filter((page) => !input.legalApproved[page]);
-  const deliveryMissing = (["BG", "RO", "GR"] as const).filter((c) => !(company.deliveryFeesCents[c] >= 0));
+  // Only the open markets need a delivery fee (D-102); at least one market must be open.
+  const deliveryMissing =
+    company.markets.length === 0
+      ? ["markets"]
+      : company.markets.filter((c) => !(company.deliveryFeesCents[c] >= 0));
   return [
     { id: "company", ok: companyMissing.length === 0, missing: [...companyMissing] },
     { id: "oss", ok: ossMissing.length === 0, missing: ossMissing },

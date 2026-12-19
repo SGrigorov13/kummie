@@ -8,7 +8,6 @@ import {
   missingForFreeShippingCents,
   KUMMIES_MIN_ORDER_CENTS,
   KUMMIES_REDEEM_COST,
-  SHIPPING_COUNTRIES,
   type ShippingCountry,
 } from "@kummie/core";
 import Link from "next/link";
@@ -198,7 +197,7 @@ export function CartView() {
               shopApi.setCountry(event.target.value as ShippingCountry).then(setCart, () => undefined)
             }
           >
-            {SHIPPING_COUNTRIES.map((country) => (
+            {cart.markets.map((country) => (
               <option key={country} value={country}>
                 {t(`country.${country}`)}
               </option>

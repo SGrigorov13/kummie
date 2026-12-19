@@ -141,6 +141,35 @@ describe.skipIf(!safe)("cart, checkout and payment on PostgreSQL", () => {
     await handle.db.delete(settings).where(eq(settings.key, "company"));
   });
 
+  it("lets the customer choose only the open markets: BG and RO at launch, GR once ticked (D-102)", async () => {
+    const add = await call("PUT", "/cart/lines", { variantId: cheap.id, qty: 1, add: true });
+    const cookie = cookieOf(add, "kummie_cart");
+    const greece = await call("PUT", "/cart/country", { country: "GR" }, { cookie });
+    expect(greece.statusCode).toBe(400);
+    expect(greece.json()).toMatchObject({ error: "market_closed" });
+    const checkout = await call(
+      "POST",
+      "/checkout",
+      {
+        email: "guest@kummie.test",
+        locale: "bg",
+        address: { ...ADDRESS, country: "GR" },
+        invoice: null,
+        acceptTerms: true,
+      },
+      { cookie },
+    );
+    expect(checkout.statusCode).toBe(400);
+    expect(checkout.json()).toMatchObject({ error: "market_closed" });
+    const cart = (await call("GET", "/cart", undefined, { cookie })).json();
+    expect(cart.markets).toEqual(["BG", "RO"]);
+    await handle.db.insert(settings).values({ key: "company", value: { markets: ["GR", "BG", "RO"] } });
+    const opened = await call("PUT", "/cart/country", { country: "GR" }, { cookie });
+    expect(opened.statusCode).toBe(200);
+    expect(opened.json().markets).toEqual(["BG", "RO", "GR"]);
+    await handle.db.delete(settings).where(eq(settings.key, "company"));
+  });
+
   it("checks out a guest, pays on the test page and confirms by webhook only once", async () => {
     const add = await call("PUT", "/cart/lines", { variantId: cheap.id, qty: 1, add: true });
     const cookie = cookieOf(add, "kummie_cart");

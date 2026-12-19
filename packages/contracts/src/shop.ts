@@ -53,6 +53,8 @@ export type CartQuote = z.infer<typeof CartQuote>;
 export const Cart = z.object({
   lines: z.array(CartLine),
   country: ShippingCountry,
+  /** Markets the customer may choose for delivery now (D-102). */
+  markets: z.array(ShippingCountry),
   count: z.number().int(),
   quote: CartQuote,
   /** The whole order arrives together: the latest of the lines' windows (D-071). */

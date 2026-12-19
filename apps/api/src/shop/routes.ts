@@ -40,6 +40,7 @@ import {
   KUMMIES_REDEEM_COST,
   promoApplies,
   splitCents,
+  isMarketOpen,
 } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import { cartView, kummiesPlan, priceCart, pricedLines, resolveCart } from "./cart-store";
@@ -47,6 +48,7 @@ import { applyPromo, cartPromo, PromoError, removePromo, reservePromo } from "..
 import { supplierAvailable } from "../catalogue/availability";
 import { documentFileName, renderDocumentPdf } from "../documents/pdf";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
+import { loadCompanySettings } from "../admin/settings-routes";
 import { changeOrderStatus, StatusChangeError } from "./lifecycle";
 import { ClubDropError, dropView, enterDrop, openDropFor, reserveDropUnits } from "../club-drops/service";
 import { ComplaintError, fileCustomerComplaint } from "../complaints/service";
@@ -71,6 +73,7 @@ const CartChanged = ApiError.extend({
 const MAX_LINES = 50;
 /** Real sales are switched off (go-live gate, Task 13) — nothing can be paid right now. */
 const SALES_CLOSED = { error: "sales_closed", message: "The shop is not taking orders yet" } as const;
+const MARKET_CLOSED = { error: "market_closed", message: "We do not deliver to this country yet" } as const;
 const MAX_ADDRESSES = 10;
 
 export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
@@ -172,8 +175,12 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
 
     app.put(
       "/cart/country",
-      { schema: { body: CartCountryUpdate, response: { 200: Cart } } },
+      { schema: { body: CartCountryUpdate, response: { 200: Cart, 400: ApiError } } },
       async (request, reply) => {
+        // Only open markets can be chosen (D-102).
+        if (!isMarketOpen((await loadCompanySettings(db)).markets, request.body.country)) {
+          return reply.code(400).send(MARKET_CLOSED);
+        }
         const { cart, customerId } = await resolveCart(db, request, reply, { create: true, cookieSecure });
         if (!cart) throw new Error("cart not created");
         const [updated] = await db
@@ -250,6 +257,9 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         const customer = await customerFromRequest(db, request);
         const { cart } = await resolveCart(db, request, reply, { create: false, cookieSecure });
         const country = input.address.country;
+        if (!isMarketOpen((await loadCompanySettings(db)).markets, country)) {
+          return reply.code(400).send(MARKET_CLOSED);
+        }
         // An open Club Drop (members only): promo prices, no €30 minimum, free delivery (D-080).
         const drop = customer ? await openDropFor(db, cart?.clubDropId ?? null) : null;
         const lines = cart ? await pricedLines(db, cart.id, country, drop?.items ?? []) : [];

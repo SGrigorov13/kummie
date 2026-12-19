@@ -297,14 +297,16 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
       legalName: "СГ Корпорейшън ЕООД",
       eik: "123456789",
       eShopNumber: "RF0001234",
+      markets: ["BG", "RO"],
       delivery: {
         fees: [
           { country: "BG", feeCents: 490, freeFromCents: 6000 },
           { country: "RO", freeFromCents: 6000 },
-          { country: "GR", freeFromCents: 8000 },
         ],
       },
     });
+    // Greece is not open yet (D-102): no fee row.
+    expect(res.json().delivery.fees).toHaveLength(2);
     expect(res.body).not.toMatch(/iban/i);
   });
 

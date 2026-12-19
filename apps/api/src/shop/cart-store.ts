@@ -286,6 +286,7 @@ export async function cartView(
   wantedBlocks = 0,
 ): Promise<Cart> {
   const country = cart?.country ?? "BG";
+  const { markets } = await loadCompanySettings(db);
   // A Club Drop opened from its link counts only for members and while it is open (D-080).
   const drop = customerId ? await openDropFor(db, cart?.clubDropId ?? null) : null;
   const lines = cart ? await pricedLines(db, cart.id, country, drop?.items ?? []) : [];
@@ -315,6 +316,7 @@ export async function cartView(
   return {
     lines: lines.map(({ productId: _p, sourcing: _s, ...line }) => line),
     country,
+    markets,
     count: lines.reduce((sum, l) => sum + l.qty, 0),
     quote,
     deliveryWindow: latestWindow(lines.filter((l) => l.available).map((l) => l.deliveryWindow)),
