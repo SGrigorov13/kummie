@@ -26,14 +26,22 @@ describe("i18n", () => {
     expect(format("{a} {b}", { a: 1 })).toBe("1 {b}");
   });
 
-  it("keeps the promo bar in line with the delivery and Kummies rules (D-093, D-027, D-028)", () => {
+  it("keeps the promo bar in line with the delivery and Kummies rules (D-112, D-093, D-027)", () => {
     for (const locale of ["bg", "en"] as const) {
+      const m = messages[locale];
+      expect(m["promo.bar.chingu"]).toBe("YOUR K-POP CHINGU");
       // The free-delivery amount is never typed in: it is the threshold of the customer's country.
-      expect(messages[locale].promoBar).not.toMatch(/79[.,]99|80|60/);
-      expect(messages[locale].promoBar).toMatch(/\{country\}/);
-      expect(messages[locale].promoBar).toMatch(/\{amount\}/);
-      expect(messages[locale].promoBar).toMatch(/30/);
+      expect(m["promo.bar.delivery"]).not.toMatch(/79[.,]99|80|60/);
+      expect(m["promo.bar.delivery"]).toMatch(/\{country\}/);
+      expect(m["promo.bar.delivery"]).toMatch(/\{amount\}/);
+      expect(m["promo.bar.kummies"]).toMatch(/30/);
+      // The brand star separates the segments, never a typed "*".
+      for (const key of ["promo.bar.chingu", "promo.bar.delivery", "promo.bar.kummies", "promo.bar.clubFree", "promo.bar.allInOne"] as const) {
+        expect(m[key], `${locale}.${key}`).not.toMatch(/[*★]/);
+      }
     }
+    expect(t("bg", "promo.bar.delivery", { country: "РУМЪНИЯ", amount: "60 €" })).toBe("БЕЗПЛАТНА ДОСТАВКА ДО РУМЪНИЯ ОТ 60 €");
+    expect(t("en", "promo.bar.delivery", { country: "GREECE", amount: "€80" })).toBe("FREE DELIVERY TO GREECE FROM €80");
   });
 });
 

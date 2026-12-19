@@ -26,8 +26,13 @@ export const en: Messages = {
   back: "Back",
   open: "Open",
 
-  // ---- Promo bar (D-007). Never rendered on Teen routes. ----
-  promoBar: "ORDER NOW * 1 KUMMIE FOR EVERY €1 ON ORDERS FROM €30 * FREE DELIVERY TO {country} FROM {amount}",
+  // ---- Promo bar, variant C "Chingu" (D-112). Never rendered on Teen routes. ----
+  "promo.bar.chingu": "YOUR K-POP CHINGU",
+  "promo.bar.delivery": "FREE DELIVERY TO {country} FROM {amount}",
+  "promo.bar.kummies": "COLLECT KUMMIES ON EVERY ORDER FROM €30",
+  // Shop-hidden mode (D-103, D13).
+  "promo.bar.clubFree": "KUMMIE CLUB IS FREE",
+  "promo.bar.allInOne": "MAGAZINE, GROUPS AND CONCERTS IN ONE PLACE",
   promoRegion: "Promotion",
   dismiss: "Dismiss the promotion",
 

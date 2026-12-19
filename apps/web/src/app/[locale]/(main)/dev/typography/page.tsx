@@ -84,10 +84,10 @@ export default async function TypographyPage({ params }: Props) {
           <Badge id="LIMITED" locale="bg" />
         </div>
         <p className="promo__text typo__promo">
-          {messages.bg.promoBar.replace("{country}", "БЪЛГАРИЯ").replace("{amount}", "60 €")}
+          {[messages.bg["promo.bar.chingu"], messages.bg["promo.bar.delivery"].replace("{country}", "БЪЛГАРИЯ").replace("{amount}", "60 €"), messages.bg["promo.bar.kummies"]].join(" ★ ")}
         </p>
         <p className="promo__text typo__promo">
-          {messages.en.promoBar.replace("{country}", "BULGARIA").replace("{amount}", "€60")}
+          {[messages.en["promo.bar.chingu"], messages.en["promo.bar.delivery"].replace("{country}", "BULGARIA").replace("{amount}", "€60"), messages.en["promo.bar.kummies"]].join(" ★ ")}
         </p>
       </section>
     </div>

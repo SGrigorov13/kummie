@@ -27,8 +27,15 @@ export const bg = {
   back: "Назад",
   open: "Отвори",
 
-  // ---- Promo bar (D-028). Never rendered on Teen routes. Every claim must stay true. ----
-  promoBar: "ПОРЪЧАЙ СЕГА * 1 KUMMIE ЗА ВСЯКО ЕВРО ПРИ ПОРЪЧКА ОТ 30 € * БЕЗПЛАТНА ДОСТАВКА ДО {country} ОТ {amount}",
+  // ---- Promo bar, variant C "Chingu" (D-112). Never rendered on Teen routes. Every claim must
+  // stay true. Segments are separate keys (order in `promoBarSegments`, @kummie/core); the brand
+  // star sits between them. On a phone only the delivery segment is shown (M1).
+  "promo.bar.chingu": "YOUR K-POP CHINGU",
+  "promo.bar.delivery": "БЕЗПЛАТНА ДОСТАВКА ДО {country} ОТ {amount}",
+  "promo.bar.kummies": "СЪБИРАЙ KUMMIES ПРИ ВСЯКА ПОРЪЧКА ОТ 30 €",
+  // Shop-hidden mode (D-103, D13).
+  "promo.bar.clubFree": "KUMMIE CLUB Е БЕЗПЛАТЕН",
+  "promo.bar.allInOne": "СПИСАНИЕ, ГРУПИ И КОНЦЕРТИ НА ЕДНО МЯСТО",
   promoRegion: "Промоция",
   dismiss: "Затвори промоцията",
 
