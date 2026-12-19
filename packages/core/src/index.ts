@@ -25,6 +25,7 @@ export * from "./exchange";
 export * from "./club-drop";
 export * from "./tombola";
 export * from "./promo";
+export * from "./promo-bar";
 export * from "./article";
 export * from "./comeback";
 export * from "./interactive";
