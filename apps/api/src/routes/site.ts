@@ -1,5 +1,5 @@
 import { TraderInfo } from "@kummie/contracts";
-import { freeShippingFromCents, SHIPPING_COUNTRIES } from "@kummie/core";
+import { freeShippingFromCents } from "@kummie/core";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { loadCompanySettings } from "../admin/settings-routes";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
@@ -24,8 +24,9 @@ export function siteRoutes(shop: ShopDeps): FastifyPluginAsyncZod {
         phone: company.contactPhone,
         eShopNumber: company.napEShopNumber ?? company.napRfNumber,
         salesMode: readiness.mode,
+        markets: company.markets,
         delivery: {
-          fees: SHIPPING_COUNTRIES.map((country) => ({
+          fees: company.markets.map((country) => ({
             country,
             feeCents: company.deliveryFeesCents[country],
             freeFromCents: freeShippingFromCents(country),

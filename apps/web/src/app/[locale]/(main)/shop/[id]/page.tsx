@@ -1,5 +1,5 @@
 import type { DeliveryWindow } from "@kummie/contracts";
-import { badgeSpec, formatDeliveryWindow } from "@kummie/core";
+import { badgeSpec, DEFAULT_MARKETS, formatDeliveryWindow } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,10 +57,13 @@ export default async function ProductPage({ params }: Props) {
   const { locale: rawLocale, id } = await params;
   const locale = localeParam(rawLocale);
   if (!SLUG.test(id)) notFound();
-  const [product, categories] = await Promise.all([
+  const [product, categories, trader] = await Promise.all([
     tryCatalogue(() => catalogue.getProduct(id)),
     tryCatalogue(() => catalogue.listCategories()),
+    tryCatalogue(() => catalogue.traderInfo()),
   ]);
+  // Delivery estimates only for the open markets (D-102).
+  const markets = trader?.markets ?? DEFAULT_MARKETS;
   if (!product) {
     return (
       <div className="wrap section narrow">
@@ -183,7 +186,7 @@ export default async function ProductPage({ params }: Props) {
             <dd>
               {product.deliveryWindows.BG ? (
                 <>
-                  {(["BG", "RO", "GR"] as const)
+                  {markets
                     .filter((c) => product.deliveryWindows[c] && compliance.deliveryRegions.includes(c))
                     .map((c) => (
                       <span key={c} style={{ display: "block" }}>

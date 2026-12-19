@@ -34,6 +34,23 @@ export const SHIPPING_FEE_CENTS = 490;
 export const SHIPPING_COUNTRIES = ["BG", "RO", "GR"] as const satisfies readonly Country[];
 export type ShippingCountry = (typeof SHIPPING_COUNTRIES)[number];
 
+/**
+ * Markets open at launch (D-102): Bulgaria and Romania. Greece (and later Poland) is switched on
+ * in Admin → Фирма from February 2027. Only open markets can be chosen in the cart and checkout,
+ * and the sales gate asks for delivery fees only for them.
+ */
+export const DEFAULT_MARKETS: readonly ShippingCountry[] = ["BG", "RO"];
+
+/** Open markets in the fixed order, without duplicates or unknown codes. */
+export function normaliseMarkets(list: readonly string[]): ShippingCountry[] {
+  return SHIPPING_COUNTRIES.filter((c) => list.includes(c));
+}
+
+/** Can the customer ship to `country` now? */
+export function isMarketOpen(markets: readonly string[], country: string): country is ShippingCountry {
+  return (SHIPPING_COUNTRIES as readonly string[]).includes(country) && markets.includes(country);
+}
+
 /** One cart line: the consumer price incl. VAT (same in every country) and a quantity. */
 export type CartLineInput = { priceCents: number; qty: number };
 

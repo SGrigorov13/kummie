@@ -1486,6 +1486,9 @@ export const en: Messages = {
   "admin.napEShop": "Unique e-shop number (E_SHOP_N)",
   "admin.napDate": "Registration date",
   "admin.deliveryFees": "Delivery fee per country (€ incl. VAT)",
+  "admin.markets": "Markets — where we deliver",
+  "admin.marketsLead":
+    "Only the ticked countries can be chosen in the cart and at checkout, and only they need a delivery fee for the sales switch. At launch Bulgaria and Romania; Greece from February 2027 (D-102).",
   "admin.products": "Products",
   "admin.newProduct": "New product",
   "admin.searchProducts": "Search by name or slug",

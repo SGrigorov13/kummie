@@ -1,10 +1,10 @@
 import { ApiRequestError, CompanySettings as Settings } from "@kummie/contracts";
-import { parseEuroToCents } from "@kummie/core";
+import { normaliseMarkets, parseEuroToCents } from "@kummie/core";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, centsToEuroInput, useAdmin } from "./context";
 import { NumberingSettings } from "./NumberingSettings";
 
-type TextKey = Exclude<keyof Settings, "deliveryFeesCents" | "invoiceRequestDays" | "courierDays">;
+type TextKey = Exclude<keyof Settings, "deliveryFeesCents" | "invoiceRequestDays" | "courierDays" | "markets">;
 
 const FIELDS: { key: TextKey; label: Parameters<ReturnType<typeof useAdmin>["t"]>[0]; type?: string }[] = [
   { key: "legalName", label: "admin.legalName" },
@@ -59,6 +59,7 @@ export function CompanySettings() {
       setInvalid(keys);
       const labels = [...FIELDS, ...NAP].filter((f) => keys.includes(f.key)).map((f) => t(f.label));
       if (keys.includes("deliveryFeesCents")) labels.push(t("admin.deliveryFees"));
+      if (keys.includes("markets")) labels.push(t("admin.markets"));
       if (keys.includes("invoiceRequestDays")) labels.push(t("admin.invoiceRequestDays"));
       if (keys.includes("courierDays")) labels.push(t("admin.courierDays"));
       setMessage(t("admin.checkFields", { fields: labels.join(", ") }));
@@ -94,6 +95,27 @@ export function CompanySettings() {
         <div className="grid-2">{FIELDS.map(field)}</div>
         <h2>{t("admin.napTitle")}</h2>
         <div className="grid-2">{NAP.map(field)}</div>
+        <h2>{t("admin.markets")}</h2>
+        <p className="note">{t("admin.marketsLead")}</p>
+        <div className={invalid.includes("markets") ? "row field--missing" : "row"}>
+          {COUNTRIES.map((c) => (
+            <label key={c} className="row">
+              <input
+                type="checkbox"
+                checked={settings.markets.includes(c)}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    markets: normaliseMarkets(
+                      e.target.checked ? [...settings.markets, c] : settings.markets.filter((m) => m !== c),
+                    ),
+                  })
+                }
+              />
+              {t(`country.${c}`)}
+            </label>
+          ))}
+        </div>
         <h2>{t("admin.deliveryFees")}</h2>
         <div className="grid-3">
           {COUNTRIES.map((c) => (

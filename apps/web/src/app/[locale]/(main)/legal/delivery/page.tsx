@@ -1,4 +1,4 @@
-import { formatMoney, freeShippingFromCents, SHIPPING_COUNTRIES } from "@kummie/core";
+import { DEFAULT_MARKETS, formatMoney, freeShippingFromCents } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -53,7 +53,7 @@ export default async function DeliveryPage({ params }: Props) {
         <>
           <p>{t(locale, "deliveryFrom")}</p>
           <ul>
-            {SHIPPING_COUNTRIES.map((country) => (
+            {DEFAULT_MARKETS.map((country) => (
               <li key={country}>
                 {t(locale, "freeShip", {
                   country: t(locale, `country.${country}`),

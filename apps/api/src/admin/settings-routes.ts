@@ -5,7 +5,7 @@ import {
   NumberingList,
   NumberingRangeInput,
 } from "@kummie/contracts";
-import { MAX_DOC_NUMBER } from "@kummie/core";
+import { MAX_DOC_NUMBER, normaliseMarkets } from "@kummie/core";
 import { count, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -24,6 +24,7 @@ export async function loadCompanySettings(db: Database): Promise<CompanySettings
     ...stored,
     deliveryFeesCents: { ...EMPTY_COMPANY_SETTINGS.deliveryFeesCents, ...stored.deliveryFeesCents },
     courierDays: { ...EMPTY_COMPANY_SETTINGS.courierDays, ...stored.courierDays },
+    markets: normaliseMarkets(stored.markets ?? EMPTY_COMPANY_SETTINGS.markets),
   });
 }
 

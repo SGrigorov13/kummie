@@ -8,7 +8,7 @@ import type {
   InvoiceRequest,
   ShippingCountry,
 } from "@kummie/contracts";
-import { formatMoney, KUMMIES_REDEEM_CENTS, KUMMIES_REDEEM_COST, SHIPPING_COUNTRIES } from "@kummie/core";
+import { formatMoney, KUMMIES_REDEEM_CENTS, KUMMIES_REDEEM_COST } from "@kummie/core";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Field } from "@/components/Field";
@@ -264,7 +264,7 @@ export function CheckoutView() {
               value={address.country}
               onChange={(e) => setAddress({ ...address, country: e.target.value as ShippingCountry })}
             >
-              {SHIPPING_COUNTRIES.map((c) => (
+              {cart.markets.map((c) => (
                 <option key={c} value={c}>
                   {t(`country.${c}`)}
                 </option>
