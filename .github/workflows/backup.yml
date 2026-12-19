@@ -1,0 +1,45 @@
+name: Database copy off the server
+
+# Task D4, D-117. The server keeps 30 days of nightly pg_dump files (deploy/backup-db.sh, cron at
+# 03:30). Every morning this job pulls the newest one, encrypts it with BACKUP_PASSPHRASE (AES-256)
+# and keeps it as a private workflow artifact for 30 days — a copy outside Bulinfo. Restore steps:
+# docs/hosting/deploy.md. Secrets: BULINFO_SSH_KEY, BULINFO_KNOWN_HOSTS, BACKUP_PASSPHRASE.
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.BULINFO_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.BULINFO_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Pull and encrypt the newest copy
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$BACKUP_PASSPHRASE"
+          scp -P 1022 -i ~/.ssh/id_deploy kummieeu@87.121.18.11:backups/latest.dump kummie.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+            -o "kummie-$(date -u +%F).dump.gpg" kummie.dump 3<<<"$BACKUP_PASSPHRASE"
+          shred -u kummie.dump
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kummie-db-${{ github.run_id }}
+          path: kummie-*.dump.gpg
+          retention-days: 30
+          if-no-files-found: error

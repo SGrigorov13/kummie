@@ -50,7 +50,7 @@ Checked by the owner in cPanel (task D3). These are the values the deploy (task 
    cron and backups — table above. **D3 is done.**
 5. ✅ Photo folder created **outside** the deployed app: `/storage/kummieeu/kummie-media`; it becomes
    `MEDIA_DIR`, so a new release never deletes product photos (D-061).
-6. Next, together (task D4): create the PostgreSQL database and user in cPanel (`kummieeu_…`), add
+6. Next, together (task D4) — step by step in [deploy.md](deploy.md), section 1: create the PostgreSQL database and user in cPanel (`kummieeu_…`), add
    the GitHub deploy key, create the two Node apps on 24.24.0, set their environment variables and
    the cron lines (output only on errors). Check once on the server that photo upload works
    (`sharp` ships a ready-made Linux build; no compiler needed).

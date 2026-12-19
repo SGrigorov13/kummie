@@ -1,0 +1,99 @@
+name: Deploy to Bulinfo
+
+# Manual only (task D4, D-117): Actions → "Deploy to Bulinfo" → Run workflow, on main.
+# Builds in GitHub Actions (never on the server), uploads a new release over SSH (port 1022),
+# migrates the database, switches the `current` symlink and restarts the two Node apps.
+# Needs repository secrets: BULINFO_SSH_KEY (private key, the public half is in cPanel → SSH Access)
+# and BULINFO_KNOWN_HOSTS (`ssh-keyscan -p 1022 87.121.18.11`). See docs/hosting/deploy.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "deploy" to upload this commit to kummie.eu'
+        required: true
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SSH_HOST: 87.121.18.11
+  SSH_PORT: "1022"
+  SSH_USER: kummieeu
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Public, baked into the browser code at build time.
+  NEXT_PUBLIC_API_URL: https://api.kummie.eu
+  NEXT_PUBLIC_SITE_URL: https://kummie.eu
+  VITE_API_URL: https://api.kummie.eu
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Test before upload
+        run: pnpm lint && pnpm typecheck && pnpm test
+
+      - name: Build web, api, admin
+        run: pnpm turbo run build --filter=web --filter=api --filter=admin
+
+      - name: Assemble the release
+        run: |
+          set -euo pipefail
+          RELEASE="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
+          mkdir -p out/web out/api
+          # Web: Next.js standalone server + its static files and public folder.
+          cp -a apps/web/.next/standalone/. out/web/
+          mkdir -p out/web/apps/web/.next
+          cp -a apps/web/.next/static out/web/apps/web/.next/static
+          if [ -d apps/web/public ]; then cp -a apps/web/public out/web/apps/web/public; fi
+          # API: bundle + production node_modules for Linux (sharp, argon2 prebuilt).
+          pnpm --filter api deploy --prod deploy-api
+          cp -a deploy-api/dist deploy-api/drizzle deploy-api/node_modules deploy-api/package.json out/api/
+          echo "$GITHUB_SHA" > out/web/REVISION
+          echo "$GITHUB_SHA" > out/api/REVISION
+
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.BULINFO_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.BULINFO_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf 'Host bulinfo\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' \
+            "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
+
+      - name: Upload
+        run: |
+          set -euo pipefail
+          ssh bulinfo "mkdir -p apps/deploy apps/web/releases/$RELEASE apps/api/releases/$RELEASE"
+          rsync -az --delete deploy/ bulinfo:apps/deploy/
+          rsync -az out/web/ "bulinfo:apps/web/releases/$RELEASE/"
+          rsync -az out/api/ "bulinfo:apps/api/releases/$RELEASE/"
+          # Admin is static files; keep cPanel's own .htaccess and .well-known.
+          rsync -az --delete --exclude .htaccess --exclude .well-known apps/admin/dist/ bulinfo:admin.kummie.eu/
+
+      - name: Migrate, switch and restart
+        run: ssh bulinfo "bash apps/deploy/activate.sh $RELEASE"
+
+      - name: Check
+        run: |
+          sleep 10
+          curl -fsS https://api.kummie.eu/health
+          curl -sS -o /dev/null -w 'kummie.eu: %{http_code}\n' https://kummie.eu/bg
