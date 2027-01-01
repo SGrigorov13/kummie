@@ -17,6 +17,7 @@ import {
 import { CategoryList, GroupList } from "./catalogue";
 import { ApiRequestError, type FetchLike } from "./client";
 import { AdminReferrerList } from "./account";
+import { AdminHome, type HomeSettingsInput } from "./home";
 import { AdminClubDropList, type ClubDropInput, type ClubDropItemInput } from "./club";
 import { AdminTombolaList, type TombolaInput } from "./tombola";
 import { AdminPromoCodeList, type PromoCodeInput, type PromoCodeUpdate } from "./promo";
@@ -228,6 +229,10 @@ export function createAdminClient({
       call("POST", "/admin-api/products/import", ProductImportReport, { csv, dryRun }),
     salesReadiness: () => call("GET", "/admin-api/sales", SalesReadiness),
     setSales: (enabled: boolean) => call("PUT", "/admin-api/sales", SalesReadiness, { enabled }),
+    home: () => call("GET", "/admin-api/home", AdminHome),
+    saveHome: (input: HomeSettingsInput) => call("PUT", "/admin-api/home", AdminHome, input),
+    setHomePhoto: (file: Blob) => call("POST", "/admin-api/home/referral-photo", AdminHome, file),
+    removeHomePhoto: () => call("DELETE", "/admin-api/home/referral-photo", AdminHome),
     setShopHidden: (hidden: boolean) =>
       call("PUT", "/admin-api/sales/visibility", SalesReadiness, { hidden }),
     approveLegalPage: (page: string, approved: boolean) =>

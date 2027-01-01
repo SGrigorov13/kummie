@@ -12,7 +12,16 @@ import { shopApi } from "@/lib/shop";
  * A Magazine poll (M4 part 4, D-088): members vote once; results show after the vote and for
  * everyone when the poll closes. Only totals exist — not who chose what. Never on Chingu Desk.
  */
-export function PollCard({ id, initial }: { id: string; initial?: PollView }) {
+export function PollCard({
+  id,
+  initial,
+  refresh = false,
+}: {
+  id: string;
+  initial?: PollView;
+  /** `initial` came from a shared page (a guest's view): ask again for this member's own vote. */
+  refresh?: boolean;
+}) {
   const t = useT();
   const locale = useLocale();
   const [poll, setPoll] = useState<PollView | null>(initial ?? null);
@@ -21,8 +30,8 @@ export function PollCard({ id, initial }: { id: string; initial?: PollView }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!initial) shopApi.poll(id, locale).then(setPoll, () => undefined);
-  }, [id, initial, locale]);
+    if (!initial || refresh) shopApi.poll(id, locale).then(setPoll, () => undefined);
+  }, [id, initial, refresh, locale]);
 
   if (!poll) return null;
   const until = new Date(poll.closesAt).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB", {

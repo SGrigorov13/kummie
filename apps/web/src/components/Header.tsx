@@ -4,7 +4,7 @@ import Link from "next/link";
 import { href } from "@/lib/paths";
 import { HeaderTools, MainNav, SearchForm } from "./HeaderClient";
 
-/** Violet header: logo, always-visible search, tools, and Shop · Collect · Magazine · Teen · Club. */
+/** Violet header: logo, always-visible search, languages, account and cart, and the section menu. */
 export function Header({ locale }: { locale: Locale }) {
   return (
     <header className="site-header on-violet">

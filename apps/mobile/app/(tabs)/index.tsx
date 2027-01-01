@@ -45,8 +45,8 @@ export default function HomeTab() {
       </View>
 
       <View style={{ paddingHorizontal: sp(4), paddingTop: sp(6), gap: sp(1) }}>
-        <Text style={[type.h2, { color: c.text }]}>{t("picks")}</Text>
-        <Text style={[type.small, { color: c.muted }]}>{t("bundleHint")}</Text>
+        <Text style={[type.h2, { color: c.text }]}>{t("mobile.picks")}</Text>
+        <Text style={[type.small, { color: c.muted }]}>{t("mobile.bundleHint")}</Text>
       </View>
       <FlatList
         horizontal

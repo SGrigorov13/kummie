@@ -14,6 +14,7 @@ import { Tombolas } from "./Tombolas";
 import { PromoCodes } from "./PromoCodes";
 import { Articles } from "./Articles";
 import { Groups } from "./Groups";
+import { HomeSettings } from "./HomeSettings";
 import { Calendar } from "./Calendar";
 import { Interactive } from "./Interactive";
 import { Complaints } from "./Complaints";
@@ -34,6 +35,7 @@ type Section =
   | "clubDrops"
   | "tombola"
   | "promo"
+  | "home"
   | "articles"
   | "groups"
   | "calendar"
@@ -46,6 +48,7 @@ type Section =
 const NAV: { id: Section; label: MessageKey; roles?: Staff["role"][] }[] = [
   { id: "dashboard", label: "admin.dashboard" },
   { id: "catalog", label: "admin.catalog", roles: ["admin", "content"] },
+  { id: "home", label: "admin.home", roles: ["admin", "content"] },
   { id: "articles", label: "admin.articles", roles: ["admin", "content"] },
   { id: "groups", label: "admin.groups", roles: ["admin", "content"] },
   { id: "calendar", label: "admin.calendar", roles: ["admin", "content"] },
@@ -178,6 +181,7 @@ function Shell({ langButton, onSignOut }: { langButton: React.ReactNode; onSignO
         {section === "clubDrops" ? <ClubDrops /> : null}
         {section === "tombola" ? <Tombolas /> : null}
         {section === "promo" ? <PromoCodes /> : null}
+        {section === "home" ? <HomeSettings /> : null}
         {section === "articles" ? <Articles /> : null}
         {section === "groups" ? <Groups /> : null}
         {section === "calendar" ? <Calendar /> : null}

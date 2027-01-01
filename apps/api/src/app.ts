@@ -17,7 +17,8 @@ import { healthRoutes, type DbCheck } from "./routes/health";
 import { mediaRoutes } from "./routes/media";
 import { siteRoutes } from "./routes/site";
 import { tombolaRoutes } from "./tombola/routes";
-import { articleRoutes } from "./articles/routes";
+import { articleRoutes, mediaBaseOf } from "./articles/routes";
+import { homeRoutes } from "./home/routes";
 import { groupRoutes } from "./groups/routes";
 import { interactiveRoutes } from "./interactive/routes";
 
@@ -82,6 +83,8 @@ export function buildApp({
   if (accounts && media) app.register(articleRoutes({ db: accounts.db, storage: media }));
   if (accounts && media) app.register(groupRoutes({ db: accounts.db, storage: media }));
   if (accounts) app.register(interactiveRoutes(accounts));
+  if (accounts && media && catalogue)
+    app.register(homeRoutes({ db: accounts.db, catalogue, mediaBaseUrl: mediaBaseOf(media) }));
   if (shop) app.register(shopPlugin(shop));
   if (shop) app.register(siteRoutes(shop));
   return app;

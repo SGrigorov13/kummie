@@ -64,6 +64,18 @@ export function createMemoryCatalogueRepository(
       const start = (f.page - 1) * f.pageSize;
       return { items: matches.slice(start, start + f.pageSize).map(card), total: matches.length };
     },
+    async listCards(query) {
+      return list
+        .filter(
+          (p) =>
+            (!query.slugs || query.slugs.includes(p.id)) &&
+            (!query.sourcing || p.sourcing === query.sourcing) &&
+            (!query.limited || p.isLimited) &&
+            query.exchangeOnly !== true,
+        )
+        .slice(0, query.limit)
+        .map((p) => ({ card: card(p), available: true }));
+    },
     async getProduct(slug) {
       const p = list.find((item) => item.id === slug);
       if (!p) return null;

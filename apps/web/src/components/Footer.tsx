@@ -1,4 +1,4 @@
-import { t, type Locale } from "@kummie/i18n";
+import { t, type Locale, type MessageKey } from "@kummie/i18n";
 import Link from "next/link";
 import { href } from "@/lib/paths";
 import { ShopOnly } from "./ShopOnly";
@@ -6,9 +6,36 @@ import { ShopOnly } from "./ShopOnly";
 export const LEGAL_PAGES = ["withdrawal", "returns", "guarantee", "privacy", "terms", "complaints"] as const;
 export type LegalPage = (typeof LEGAL_PAGES)[number];
 
+/** One column of links; `shop` marks those that exist only while the shop is open (D-103). */
+function Column({
+  locale,
+  title,
+  links,
+}: {
+  locale: Locale;
+  title: string;
+  links: readonly { path: string; label: MessageKey; shop?: true }[];
+}) {
+  return (
+    <nav aria-label={title}>
+      <p className="footer-title">{title}</p>
+      <ul className="footer-links">
+        {links.map(({ path, label, shop }) => {
+          const item = (
+            <li key={path}>
+              <Link href={href(locale, path)}>{t(locale, label)}</Link>
+            </li>
+          );
+          return shop ? <ShopOnly key={path}>{item}</ShopOnly> : item;
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 /**
- * Rendered on every page, Teen included: withdrawal, returns, guarantee, privacy, terms, complaints,
- * trader data and payment & delivery (ЗЗП).
+ * Rendered on every page, Teen included: the six legal pages (CLAUDE.md), payment & delivery and
+ * cookies. The trader's data is on "За нас", one click away (document 2, step 2.4).
  */
 export function Footer({ locale }: { locale: Locale }) {
   return (
@@ -19,37 +46,38 @@ export function Footer({ locale }: { locale: Locale }) {
           <p>{t(locale, "footerTagline")}</p>
           <p className="footer-note">{t(locale, "rights")}</p>
         </div>
-        <nav aria-label={t(locale, "footerLegal")}>
-          <ul className="footer-links">
-            {LEGAL_PAGES.map((page) => (
-              <li key={page}>
-                <Link href={href(locale, `/legal/${page}`)}>{t(locale, page)}</Link>
-              </li>
-            ))}
-            <li>
-              <Link href={href(locale, "/legal/trader")}>{t(locale, "trader")}</Link>
-            </li>
-            <li>
-              <Link href={href(locale, "/legal/delivery")}>{t(locale, "deliveryPage")}</Link>
-            </li>
-          </ul>
-        </nav>
-        <nav aria-label={t(locale, "explore")}>
-          <ul className="footer-links">
-            <li>
-              <Link href={href(locale, "/groups")}>{t(locale, "groups")}</Link>
-            </li>
-            <li>
-              <Link href={href(locale, "/calendar")}>{t(locale, "calendar")}</Link>
-            </li>
-            {/* Ask KUMMIE answers with products and prices (D-103). */}
-            <ShopOnly>
-              <li>
-                <Link href={href(locale, "/ask")}>{t(locale, "chingu")}</Link>
-              </li>
-            </ShopOnly>
-          </ul>
-        </nav>
+        <ShopOnly>
+          <Column
+            locale={locale}
+            title={t(locale, "shop")}
+            links={[
+              { path: "/shop", label: "home.allProducts" },
+              { path: "/collect", label: "collect" },
+              // Ask KUMMIE answers with products and prices.
+              { path: "/ask", label: "chingu" },
+            ]}
+          />
+        </ShopOnly>
+        <Column
+          locale={locale}
+          title="KUMMIE"
+          links={[
+            { path: "/magazine", label: "magazine" },
+            { path: "/groups", label: "groups" },
+            { path: "/calendar", label: "calendar" },
+            { path: "/club", label: "club" },
+            { path: "/about", label: "about" },
+          ]}
+        />
+        <Column
+          locale={locale}
+          title={t(locale, "footerLegal")}
+          links={[
+            ...LEGAL_PAGES.map((page) => ({ path: `/legal/${page}`, label: page })),
+            { path: "/legal/delivery", label: "deliveryPage" },
+            { path: "/legal/cookies", label: "cookieTitle" },
+          ]}
+        />
       </div>
     </footer>
   );
