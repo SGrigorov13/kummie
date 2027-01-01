@@ -39,7 +39,8 @@ export const en: Messages = {
   // ---- Footer ----
   footerTagline: "Your K-pop Chingu. Discover. Collect. Connect.",
   footerLegal: "Legal information",
-  rights: "Demo interface. Not a shop and not legal advice.",
+  rights: "© KUMMIE",
+  about: "About us",
   withdrawal: "14-day withdrawal",
   returns: "Returns",
   guarantee: "2-year guarantee",
@@ -49,21 +50,34 @@ export const en: Messages = {
 
   // ---- Cookie banner ----
   cookieTitle: "Cookies",
-  cookie: "We only use what this test needs to work. There is no analytics and no advertising.",
+  cookie: "We only use the cookies the site needs to work. There is no analytics and no advertising.",
   cookieOk: "Essential only",
 
   // ---- Home ----
   heroKicker: "Your K-pop Chingu",
   heroTitle: "Discover. Collect. Connect.",
   heroBody:
-    "A European place for K-pop, starting from Bulgaria. This screen is a demo with sample items, no warehouse and no payment.",
+    "K-pop albums, merch and everything for your collection, with a clear origin and a final price. Plus a magazine, groups and a comeback calendar.",
+  heroBodyNoShop:
+    "A K-pop magazine, the groups you follow and a comeback calendar in one place. The Club is free.",
   heroCta: "Browse the shop",
-  heroAlt: "How to start a collection",
   categoriesTitle: "Categories",
-  picks: "KUMMIE Picks",
-  bundleHint: "A starter set for cards: sleeves, a binder, and toploaders.",
+  "home.cards": "Picked for you",
+  "home.pick": "KUMMIE Pick",
+  "home.pick.available": "Available to order",
+  "home.event": "Next event",
+  "home.refer.badge": "+{n} KUMMIES",
+  "home.refer.title": "Invite a friend, get Kummies",
+  "home.refer.terms":
+    "{first} Kummies on their first order from {from}, and {step} more for every further {stepAmount}.",
+  "home.new": "New and pre-order",
+  "home.allProducts": "All products",
+  "home.calendar": "Comeback calendar",
+  "home.allDates": "All dates",
+  "home.allArticles": "All articles",
+  "home.allGroups": "All groups",
+  "home.club": "KUMMIE Club",
   magazineLead: "Useful reading, not news about us.",
-  guide: "Guide",
   clubLead: "Get 1 Kummie for every euro on orders of €30 or more.",
   kummiesLeft: "{amount} more and you start collecting Kummies.",
   clubLeadNoShop: "Joining is free: follow your favourite groups, vote in polls and invite friends.",
@@ -844,6 +858,27 @@ export const en: Messages = {
   "article.related": "Articles about this product",
   "article.unavailable": "Not available right now",
   "article.view": "See the product",
+  "admin.home": "Home page",
+  "admin.home.lead":
+    "Anything left on “Automatic” is chosen by the site. Changes show on the site within a few minutes.",
+  "admin.home.auto": "Automatic",
+  "admin.home.gone": "{name} (no longer published)",
+  "admin.home.eventGone": "The chosen event has passed or was taken down",
+  "admin.home.hero": "Cards at the top",
+  "admin.home.pick": "KUMMIE Pick (left card)",
+  "admin.home.event": "Next event (right card)",
+  "admin.home.heroRule":
+    "Automatic: the newest KUMMIE Original in stock, else the newest product in stock; and the nearest pre-order in the calendar. Without one, or with a hidden shop, the newest article takes the place. Only KUMMIE Original products show a photo.",
+  "admin.home.products": "New and pre-order",
+  "admin.home.productsRule": "The chosen ones come first. Empty places are filled with the newest products.",
+  "admin.home.referRule":
+    "The middle card. The “+{n} KUMMIES” star and the conditions under the text always show, because they follow the programme's rules.",
+  "admin.home.text": "Text ({lang})",
+  "admin.home.textStandard": "The standard text",
+  "admin.home.bothLanguages": "Fill in the text in both languages or leave both empty.",
+  "admin.home.photo": "Photo of the card",
+  "admin.home.photoRules":
+    "An upright 4:5 photo, at least 480 px wide, up to 20 MB. Our own photo only: no artists, group logos or covers.",
   "admin.articles": "Content",
   "admin.articles.lead":
     "Articles for KUMMIE Magazine and Chingu Desk (D-087, D-088). Every article must be in Bulgarian and English before it is published. Chingu Desk is signed only “Chingu Desk”; no pressure words and nothing that identifies or contacts the author.",
@@ -1092,6 +1127,20 @@ export const en: Messages = {
   "shop.pageOf": "Page {page} of {pages}",
   "shop.searchFor": "Search: “{q}”",
   "shop.clearSearch": "Clear search",
+  "about.lead": "KUMMIE is your K-pop chingu: a shop, a magazine and a place for collectors, from Bulgaria.",
+  "about.products":
+    "Every product says where it comes from: official, licensed, our own or direct from a supplier. The price is final, includes VAT and is the same in every country we deliver to.",
+  "about.content":
+    "The magazine has useful reading about groups, albums and collecting. Dates in the comeback calendar always name their source.",
+  "cookies.lead":
+    "We keep only what the site cannot work without. There are no analytics or advertising cookies. If that changes, we will ask you first.",
+  "cookies.session": "Remembers that you are signed in.",
+  "cookies.cart": "Remembers your cart if you are not signed in.",
+  "cookies.lists": "Your wishlist, collection, followed groups and cookie choice, in this browser only.",
+  "cookies.promo": "Remembers that you closed the bar at the top.",
+  "cookies.days30": "Kept for 30 days.",
+  "cookies.days60": "Kept for 60 days.",
+  "cookies.untilCleared": "Kept until you clear the browser's data.",
   trader: "Trader information",
   "trader.name": "Trader",
   "trader.eik": "Company ID (ЕИК)",
@@ -1402,7 +1451,7 @@ export const en: Messages = {
   "packingSlip.orderPage": "Your order: {url}",
   "packingSlip.returnTitle": "Return address",
   // ---- Groups and calendar ----
-  follow: "Follow",
+  follow: "+ Follow",
   following: "Following",
   editorialCheck: "Awaiting editorial check",
   calendarNote:

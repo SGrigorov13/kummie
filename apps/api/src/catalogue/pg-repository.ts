@@ -181,6 +181,31 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
       };
     },
 
+    async listCards(query) {
+      // `supplierAvailable` needs "variants" as its outer table.
+      const available = sql<boolean>`exists (select 1 from "variants" where "variants"."product_id" = "products"."id" and "variants"."active" and ${supplierAvailable()})`;
+      const rows = await db
+        .select({ ...cardColumns, available })
+        .from(products)
+        .innerJoin(subcategories, eq(subcategories.id, products.subcategoryId))
+        .leftJoin(groups, eq(groups.id, products.groupId))
+        .innerJoin(minPrice, eq(minPrice.productId, products.id))
+        .where(
+          and(
+            eq(products.status, "published"),
+            query.slugs ? inArray(products.slug, query.slugs) : undefined,
+            query.sourcing ? eq(products.sourcing, query.sourcing) : undefined,
+            query.limited ? eq(products.isLimited, true) : undefined,
+            query.exchangeOnly === undefined ? undefined : eq(products.exchangeOnly, query.exchangeOnly),
+            query.available ? available : undefined,
+          ),
+        )
+        .orderBy(desc(products.publishedAt), asc(products.title))
+        .limit(query.limit);
+      const images = await firstImages(rows.map((r) => r.id));
+      return rows.map((row) => ({ card: toCard(row, images.get(row.id)), available: row.available }));
+    },
+
     async getProduct(slug) {
       const [row] = await db
         .select({ ...cardColumns, summaryBg: products.summaryBg, summaryEn: products.summaryEn })

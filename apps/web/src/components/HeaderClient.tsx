@@ -1,5 +1,6 @@
 "use client";
 
+import { LOCALES, type Locale } from "@kummie/i18n";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -43,17 +44,32 @@ export function SearchForm() {
   );
 }
 
+/** Each language in its own words, for screen readers. */
+const LANGUAGE_NAMES: Record<Locale, string> = { bg: "Български", en: "English" };
+
 export function HeaderTools() {
   const t = useT();
   const locale = useLocale();
   const pathname = usePathname();
   const { count: cartCount, shopHidden } = useCart();
-  const other = locale === "bg" ? "en" : "bg";
   return (
     <div className="header-tools">
-      <Link href={switchLocale(pathname, other)} hrefLang={other} lang={other} className="header-link">
-        {t("langSwitch")}
-      </Link>
+      <ul className="langs" aria-label={t("lang")}>
+        {LOCALES.map((code) => (
+          <li key={code}>
+            <Link
+              href={switchLocale(pathname, code)}
+              hrefLang={code}
+              lang={code}
+              className="header-link"
+              aria-label={LANGUAGE_NAMES[code]}
+              aria-current={code === locale ? "true" : undefined}
+            >
+              {code.toUpperCase()}
+            </Link>
+          </li>
+        ))}
+      </ul>
       <Link href={href(locale, "/account")} className="header-link">
         {t("account")}
       </Link>
@@ -73,7 +89,8 @@ export function HeaderTools() {
   );
 }
 
-const NAV = ["shop", "collect", "magazine", "teen", "club"] as const;
+/** "Концерти" joins between Magazine and Groups with its own section (D-104, task D14). */
+const NAV = ["shop", "collect", "magazine", "groups", "teen", "club"] as const;
 /** Built from products, so they leave the menu while the shop is hidden (D-103). */
 const SHOP_NAV: readonly string[] = ["shop", "collect"];
 

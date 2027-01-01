@@ -20,6 +20,12 @@ export function ReferralPanel() {
     accountApi.referral().then(setInfo, () => setInfo(null));
   }, []);
 
+  const shown = Boolean(info?.eligible && info.link && info.qrSvg);
+  // Arriving from "Доведи приятел" (#referral): the panel appears only after its data is here.
+  useEffect(() => {
+    if (shown && window.location.hash === "#referral") document.getElementById("referral")?.scrollIntoView();
+  }, [shown]);
+
   if (!info?.eligible || !info.link || !info.qrSvg) return null;
   const link = info.link;
 
@@ -33,7 +39,7 @@ export function ReferralPanel() {
   }
 
   return (
-    <section className="panel">
+    <section className="panel" id="referral">
       <h2 className="h3">{t("referral.title")}</h2>
       {info.active ? (
         <>
