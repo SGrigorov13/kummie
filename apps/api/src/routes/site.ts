@@ -24,6 +24,7 @@ export function siteRoutes(shop: ShopDeps): FastifyPluginAsyncZod {
         phone: company.contactPhone,
         eShopNumber: company.napEShopNumber ?? company.napRfNumber,
         salesMode: readiness.mode,
+        shopHidden: readiness.shopHidden,
         markets: company.markets,
         delivery: {
           fees: company.markets.map((country) => ({

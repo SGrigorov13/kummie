@@ -9,7 +9,7 @@ import { accountApi } from "@/lib/account";
 import { useDemoStore } from "@/lib/demo-store";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
-import { catalogueApi } from "@/lib/shop";
+import { catalogueApi, useShopHidden } from "@/lib/shop";
 
 /** How many groups and wished products feed the suggestions, and how many are shown. */
 const MAX_GROUPS = 4;
@@ -25,6 +25,7 @@ export function ClubView() {
   const t = useT();
   const locale = useLocale();
   const { state, hydrated, inAccount } = useDemoStore();
+  const shopHidden = useShopHidden();
   const [kummies, setKummies] = useState<KummiesAccount | null>(null);
   const [suggestions, setSuggestions] = useState<CardData[] | null>(null);
 
@@ -34,7 +35,7 @@ export function ClubView() {
   }, [inAccount]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || shopHidden) return;
     let cancelled = false;
     (async () => {
       const wishedGroups = await Promise.all(
@@ -70,7 +71,7 @@ export function ClubView() {
     return () => {
       cancelled = true;
     };
-  }, [hydrated, state.follows, state.owned, state.wishlist]);
+  }, [hydrated, shopHidden, state.follows, state.owned, state.wishlist]);
 
   if (!hydrated) return null;
 
@@ -112,8 +113,8 @@ export function ClubView() {
         <Link href={href(locale, "/club/tombola")}>{t("tombola.title")}</Link>
       </section>
 
-      <h2>{t("club.forYou")}</h2>
-      {suggestions && suggestions.length > 0 ? (
+      {shopHidden ? null : <h2>{t("club.forYou")}</h2>}
+      {shopHidden ? null : suggestions && suggestions.length > 0 ? (
         <>
           <p className="muted">{t("club.forYouLead")}</p>
           <div className="grid">

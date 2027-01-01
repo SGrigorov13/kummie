@@ -1,5 +1,9 @@
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { NotFoundView } from "@/components/NotFoundView";
+import { ShopOnly } from "@/components/ShopOnly";
+import { isShopHidden } from "@/lib/catalogue-server";
 import { localeParam } from "@/lib/paths";
 import { CheckoutView } from "./CheckoutView";
 
@@ -10,11 +14,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CheckoutPage({ params }: Props) {
+  if (await isShopHidden()) notFound();
   const locale = localeParam((await params).locale);
   return (
-    <div className="wrap section">
-      <h1>{t(locale, "shop.checkoutTitle")}</h1>
-      <CheckoutView />
-    </div>
+    <ShopOnly fallback={<NotFoundView />}>
+      <div className="wrap section">
+        <h1>{t(locale, "shop.checkoutTitle")}</h1>
+        <CheckoutView />
+      </div>
+    </ShopOnly>
   );
 }

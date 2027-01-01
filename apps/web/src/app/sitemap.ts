@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { LEGAL_PAGES } from "@/components/Footer";
-import { catalogue } from "@/lib/catalogue-server";
+import { catalogue, isShopHidden } from "@/lib/catalogue-server";
 import { href } from "@/lib/paths";
 import { SITE_URL } from "@/lib/seo";
 
@@ -28,9 +28,11 @@ const same = (path: string) => ({ bg: path, en: path });
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const out: MetadataRoute.Sitemap = [];
+  // A hidden shop (D-103) is not listed; its products are already left out by the API.
+  const shop = (await isShopHidden()) ? [] : ["/shop"];
   for (const path of [
     "",
-    "/shop",
+    ...shop,
     "/magazine",
     "/teen",
     "/groups",

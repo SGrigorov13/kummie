@@ -24,7 +24,7 @@ import { fragmentValue, shopApi, useCart } from "@/lib/shop";
 export function OrderView({ id }: { id: string }) {
   const t = useT();
   const locale = useLocale();
-  const { refresh } = useCart();
+  const { refresh, shopHidden } = useCart();
   const [order, setOrder] = useState<OrderDetail | null | undefined>(undefined);
   const [key, setKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<"paid" | "cancelled" | null>(null);
@@ -151,9 +151,11 @@ export function OrderView({ id }: { id: string }) {
       {order.status === "pending_payment" ? (
         <div className="row">
           <p className="notice">{t("status.pending_payment")}</p>
-          <button type="button" className="btn" onClick={payNow}>
-            {t("order.payNow")} · {formatMoney(order.totalCents, locale)}
-          </button>
+          {shopHidden ? null : (
+            <button type="button" className="btn" onClick={payNow}>
+              {t("order.payNow")} · {formatMoney(order.totalCents, locale)}
+            </button>
+          )}
           {error ? <p role="alert">{error}</p> : null}
         </div>
       ) : isOffTrack(order.status) ? (

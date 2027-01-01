@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { CookieBanner } from "@/components/CookieBanner";
 import { Footer } from "@/components/Footer";
 import { DemoStoreProvider } from "@/lib/demo-store";
+import { isShopHidden } from "@/lib/catalogue-server";
 import { CartProvider } from "@/lib/shop";
 import { LocaleProvider } from "@/lib/locale";
 import { localeParam, staticLocales } from "@/lib/paths";
@@ -51,6 +52,7 @@ export const viewport: Viewport = {
 
 export default async function LocaleLayout({ children, params }: Props) {
   const locale = localeParam((await params).locale);
+  const shopHidden = await isShopHidden();
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -60,7 +62,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <LocaleProvider locale={locale}>
           <DemoStoreProvider>
-            <CartProvider>
+            <CartProvider shopHidden={shopHidden}>
               <a className="skip-link" href="#main">
                 {t(locale, "skipToContent")}
               </a>

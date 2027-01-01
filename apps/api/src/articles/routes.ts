@@ -3,6 +3,7 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { StorageAdapter } from "../adapters/storage";
 import type { Database } from "../db/client";
+import { isShopHidden } from "../shop/visibility";
 import { listArticles, lookupArticle } from "./service";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
@@ -56,6 +57,9 @@ export function articleRoutes({
         );
         if (!found.article && !found.redirectSlug)
           return reply.code(404).send({ error: "not_found", message: "No such article" });
+        // A hidden shop shows no products or prices inside articles either (D-103).
+        if (found.article && (await isShopHidden(db)))
+          return { ...found, article: { ...found.article, products: {} } };
         return found;
       },
     );

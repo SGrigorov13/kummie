@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { useCart } from "@/lib/shop";
+import { useCart, useShopHidden } from "@/lib/shop";
 import { useLocale, useT } from "@/lib/locale";
 import { href, switchLocale } from "@/lib/paths";
 
@@ -12,12 +12,16 @@ export function SearchForm() {
   const locale = useLocale();
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const shopHidden = useShopHidden();
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const q = query.trim();
     router.push(href(locale, q ? `/shop?q=${encodeURIComponent(q)}` : "/shop"));
   }
+
+  // The search looks through the shop only, so it goes with it (D-103).
+  if (shopHidden) return null;
 
   return (
     <form className="search" role="search" onSubmit={onSubmit}>
@@ -43,7 +47,7 @@ export function HeaderTools() {
   const t = useT();
   const locale = useLocale();
   const pathname = usePathname();
-  const { count: cartCount } = useCart();
+  const { count: cartCount, shopHidden } = useCart();
   const other = locale === "bg" ? "en" : "bg";
   return (
     <div className="header-tools">
@@ -53,30 +57,36 @@ export function HeaderTools() {
       <Link href={href(locale, "/account")} className="header-link">
         {t("account")}
       </Link>
-      <Link
-        href={href(locale, "/cart")}
-        className="header-link cart-link"
-        aria-label={t("cartCount", { count: cartCount })}
-      >
-        {t("cart")}
-        <span className="cart-link__count" aria-hidden="true">
-          {cartCount}
-        </span>
-      </Link>
+      {shopHidden ? null : (
+        <Link
+          href={href(locale, "/cart")}
+          className="header-link cart-link"
+          aria-label={t("cartCount", { count: cartCount })}
+        >
+          {t("cart")}
+          <span className="cart-link__count" aria-hidden="true">
+            {cartCount}
+          </span>
+        </Link>
+      )}
     </div>
   );
 }
 
 const NAV = ["shop", "collect", "magazine", "teen", "club"] as const;
+/** Built from products, so they leave the menu while the shop is hidden (D-103). */
+const SHOP_NAV: readonly string[] = ["shop", "collect"];
 
 export function MainNav() {
   const t = useT();
   const locale = useLocale();
   const pathname = usePathname();
+  const shopHidden = useShopHidden();
+  const items = shopHidden ? NAV.filter((item) => !SHOP_NAV.includes(item)) : NAV;
   return (
     <nav className="main-nav" aria-label={t("mainNav")}>
       <ul>
-        {NAV.map((item) => {
+        {items.map((item) => {
           const target = href(locale, `/${item}`);
           const active = pathname === target || pathname.startsWith(`${target}/`);
           return (

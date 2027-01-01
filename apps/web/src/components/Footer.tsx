@@ -1,6 +1,7 @@
 import { t, type Locale } from "@kummie/i18n";
 import Link from "next/link";
 import { href } from "@/lib/paths";
+import { ShopOnly } from "./ShopOnly";
 
 export const LEGAL_PAGES = ["withdrawal", "returns", "guarantee", "privacy", "terms", "complaints"] as const;
 export type LegalPage = (typeof LEGAL_PAGES)[number];
@@ -41,9 +42,12 @@ export function Footer({ locale }: { locale: Locale }) {
             <li>
               <Link href={href(locale, "/calendar")}>{t(locale, "calendar")}</Link>
             </li>
-            <li>
-              <Link href={href(locale, "/ask")}>{t(locale, "chingu")}</Link>
-            </li>
+            {/* Ask KUMMIE answers with products and prices (D-103). */}
+            <ShopOnly>
+              <li>
+                <Link href={href(locale, "/ask")}>{t(locale, "chingu")}</Link>
+              </li>
+            </ShopOnly>
           </ul>
         </nav>
       </div>

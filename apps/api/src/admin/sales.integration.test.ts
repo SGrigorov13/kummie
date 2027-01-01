@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { businessDay } from "@kummie/core";
 import type { LoginResponse, SalesReadiness } from "@kummie/contracts";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, like, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { EmailAdapter } from "../adapters/email";
@@ -10,9 +10,10 @@ import { FakePaymentProvider } from "../adapters/fake-payment";
 import type { PaymentProvider } from "../adapters/payment";
 import { buildApp } from "../app";
 import { createSecretBox } from "../auth/crypto";
+import { createPgCatalogueRepository } from "../catalogue/pg-repository";
 import { timeStep, totpCode } from "../auth/totp";
 import { createDatabase, type DatabaseHandle } from "../db/client";
-import { products, settings, variants } from "../db/schema";
+import { auditLog, products, settings, variants } from "../db/schema";
 import { seed } from "../db/seed";
 import { createStaff } from "./staff-cli";
 
@@ -66,6 +67,7 @@ describe.skipIf(!safe)("go-live gate on PostgreSQL", () => {
       checkDb: async () => "ok",
       accounts,
       shop,
+      catalogue: createPgCatalogueRepository(handle.db, "http://localhost:3001/media"),
       admin: { db: handle.db, secretBox, allowedOrigins: [ADMIN], cookieSecure: false, shop },
     });
   }
@@ -160,6 +162,53 @@ describe.skipIf(!safe)("go-live gate on PostgreSQL", () => {
     expect(on.statusCode).toBe(409);
     expect((await checkout(app)).statusCode).toBe(200);
     expect((await app.inject({ method: "GET", url: "/site/trader" })).json().salesMode).toBe("test");
+    await app.close();
+  });
+
+  it("hides the whole shop from visitors and brings it back, with audit (D-103)", async () => {
+    const app = appWith(fake, "file");
+    const headers = { origin: ADMIN, cookie: await signIn(app) };
+    const get = (path: string) => app.inject({ method: "GET", url: path });
+    const setHidden = (hidden: boolean) =>
+      app.inject({ method: "PUT", url: "/admin-api/sales/visibility", payload: { hidden }, headers });
+    const slug = (await get("/catalogue/products")).json().items[0].slug as string;
+
+    const anonymous = await app.inject({
+      method: "PUT",
+      url: "/admin-api/sales/visibility",
+      payload: { hidden: true },
+      headers: { origin: ADMIN },
+    });
+    expect(anonymous.statusCode).toBe(401);
+    // An order waiting for payment when the shop is hidden.
+    const placed = (await checkout(app)).json() as { orderId: string; orderKey: string };
+    const order = { origin: WEB, "x-order-key": placed.orderKey };
+
+    expect((await setHidden(true)).json()).toMatchObject({ shopHidden: true, mode: "test" });
+    expect((await get("/site/trader")).json()).toMatchObject({ shopHidden: true });
+    expect((await get("/catalogue/products")).json()).toMatchObject({ items: [], total: 0 });
+    expect((await get(`/catalogue/products/${slug}`)).statusCode).toBe(404);
+    expect((await get("/catalogue/groups")).json().items.length).toBeGreaterThan(0);
+    for (const path of ["/cart", "/club-drops/abcdefghijkl"]) {
+      const res = await get(path);
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toMatchObject({ error: "shop_hidden" });
+    }
+    expect((await checkout(app)).json()).toMatchObject({ error: "shop_hidden" });
+    // The customer still sees and can cancel the order, but not start a payment.
+    const orderUrl = `/orders/${placed.orderId}`;
+    expect((await app.inject({ method: "GET", url: orderUrl, headers: order })).statusCode).toBe(200);
+    const pay = await app.inject({ method: "POST", url: `${orderUrl}/pay`, payload: {}, headers: order });
+    expect(pay.json()).toMatchObject({ error: "shop_hidden" });
+
+    expect((await setHidden(false)).json()).toMatchObject({ shopHidden: false });
+    expect((await get(`/catalogue/products/${slug}`)).statusCode).toBe(200);
+    expect((await checkout(app)).statusCode).toBe(200);
+    const log = await handle.db
+      .select({ action: auditLog.action })
+      .from(auditLog)
+      .where(and(eq(auditLog.entityId, "shop_visibility"), like(auditLog.action, "shop.%")));
+    expect(log.map((l) => l.action).toSorted()).toEqual(["shop.hidden", "shop.shown"]);
     await app.close();
   });
 

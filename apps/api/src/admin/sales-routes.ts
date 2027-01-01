@@ -1,4 +1,10 @@
-import { LegalApproval, NapUpdateInput, SalesReadiness, SalesSwitch } from "@kummie/contracts";
+import {
+  LegalApproval,
+  NapUpdateInput,
+  SalesReadiness,
+  SalesSwitch,
+  ShopVisibilitySwitch,
+} from "@kummie/contracts";
 import { businessDay } from "@kummie/core";
 import { randomUUID } from "node:crypto";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -11,6 +17,7 @@ import {
   writeLegalApproved,
   writeNapUpdates,
   writeSalesState,
+  writeShopVisibility,
   type RuntimeInfo,
 } from "./golive";
 
@@ -58,6 +65,26 @@ export function salesRoutes(deps: AdminDeps & { runtime: RuntimeInfo }): Fastify
           "settings",
           "sales",
         );
+        return current();
+      },
+    );
+
+    // "Магазинът е скрит" (D-103): independent of the sales switch, works both ways at any time.
+    app.put(
+      "/admin-api/sales/visibility",
+      {
+        preHandler: onlyAdmin,
+        schema: { body: ShopVisibilitySwitch, response: { 200: SalesReadiness } },
+      },
+      async (request) => {
+        const staffId = request.staff?.id ?? null;
+        const { hidden } = request.body;
+        await writeShopVisibility(
+          db,
+          { hidden, changedAt: new Date().toISOString(), changedBy: staffId },
+          staffId,
+        );
+        await audit(db, staffId, hidden ? "shop.hidden" : "shop.shown", "settings", "shop_visibility");
         return current();
       },
     );

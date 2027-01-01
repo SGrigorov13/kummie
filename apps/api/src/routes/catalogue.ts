@@ -13,8 +13,14 @@ import type { CatalogueRepository } from "../catalogue/repository";
 /** Short public caching: the catalogue changes when staff publish, not per request. */
 const CACHE = "public, max-age=60";
 
-/** Public, read-only catalogue. Only published products are visible. */
-export function catalogueRoutes(repo: CatalogueRepository): FastifyPluginAsyncZod {
+/**
+ * Public, read-only catalogue. Only published products are visible, and none while the shop is
+ * hidden (D-103); categories and groups stay, the admin and the content pages read them.
+ */
+export function catalogueRoutes(
+  repo: CatalogueRepository,
+  shopHidden: () => Promise<boolean> = async () => false,
+): FastifyPluginAsyncZod {
   return async (app) => {
     app.get("/catalogue/categories", { schema: { response: { 200: CategoryList } } }, async (_req, reply) => {
       reply.header("cache-control", CACHE);
@@ -31,7 +37,9 @@ export function catalogueRoutes(repo: CatalogueRepository): FastifyPluginAsyncZo
       { schema: { querystring: ProductListQuery, response: { 200: ProductList } } },
       async (request, reply) => {
         const filters = request.query;
-        const { items, total } = await repo.listProducts(filters);
+        const { items, total } = (await shopHidden())
+          ? { items: [], total: 0 }
+          : await repo.listProducts(filters);
         reply.header("cache-control", CACHE);
         return { items, total, page: filters.page, pageSize: filters.pageSize };
       },
@@ -41,7 +49,7 @@ export function catalogueRoutes(repo: CatalogueRepository): FastifyPluginAsyncZo
       "/catalogue/products/:slug",
       { schema: { params: ProductSlugParams, response: { 200: ProductDetail, 404: ApiError } } },
       async (request, reply) => {
-        const product = await repo.getProduct(request.params.slug);
+        const product = (await shopHidden()) ? null : await repo.getProduct(request.params.slug);
         if (!product) {
           return reply.code(404).send({ error: "not_found", message: "Product not found" });
         }

@@ -16,6 +16,8 @@ export const TraderInfo = z.object({
   eShopNumber: z.string().nullable(),
   /** What checkout does: test payments before go-live, real ones after, or nothing. */
   salesMode: z.enum(["test", "live", "closed"]),
+  /** The shop is hidden (D-103): no catalogue, prices, cart or checkout anywhere on the site. */
+  shopHidden: z.boolean(),
   /** Markets open for orders, in the fixed order (D-102). */
   markets: z.array(ShippingCountry),
   delivery: z.object({
