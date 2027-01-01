@@ -12,16 +12,28 @@ import {
   useInstallWay,
 } from "@/lib/install";
 import { useT } from "@/lib/locale";
-import { CloseIcon } from "./Icons";
+import { CloseIcon, LineIcon } from "./Icons";
 import { Sheet } from "./Sheet";
+
+const IOS_STEPS = [
+  { text: "install.ios1", icon: "share" },
+  { text: "install.ios2", icon: "plus" },
+  { text: "install.ios3", icon: "check" },
+] as const;
 
 function IosSteps() {
   const t = useT();
   return (
-    <ol className="plain">
-      <li>{t("install.ios1")}</li>
-      <li>{t("install.ios2")}</li>
-      <li>{t("install.ios3")}</li>
+    <ol className="ios-steps">
+      {IOS_STEPS.map(({ text, icon }, i) => (
+        <li key={text}>
+          <span className="ios-steps__n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span>{t(text)}</span>
+          <LineIcon name={icon} />
+        </li>
+      ))}
     </ol>
   );
 }
@@ -70,9 +82,13 @@ export function InstallInvite() {
 
   return (
     <section className="cookie invite" aria-labelledby="install-title">
-      <h2 id="install-title" className="cookie__title">
-        {t("install.title")}
-      </h2>
+      <div className="invite__head">
+        {/* oxlint-disable-next-line nextjs/no-img-element -- a 2 KB drawing, nothing to optimise */}
+        <img src="/icon.svg" alt="" width={52} height={52} />
+        <h2 id="install-title" className="cookie__title">
+          {t("install.title")}
+        </h2>
+      </div>
       {way === "safari" ? <IosSteps /> : <p>{t("install.lead")}</p>}
       <div className="row">
         {way === "prompt" ? (

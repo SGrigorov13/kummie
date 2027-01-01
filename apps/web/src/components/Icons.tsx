@@ -71,6 +71,10 @@ const LINES = {
   cart: "M3 4h2.5l2 11h10l2-8H6.3M9 20h.01M16 20h.01",
   back: "M15 5l-7 7 7 7",
   down: "M7 10l5 5 5-5",
+  share: "M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2",
+  plus: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 8v8M8 12h8",
+  offline: "M3 3l18 18M5 12.5a10 10 0 0 1 4-2.3M19 12.5a10 10 0 0 0-5-2.6M8.5 16a5 5 0 0 1 6-.8M12 19.5h.01",
+  check: "M5 12.5l4.5 4.5L19 7.5",
 } as const;
 export type LineIconName = keyof typeof LINES;
 
