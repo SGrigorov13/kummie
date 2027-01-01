@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import { isMain } from "../is-main";
 import { groups as seedGroups, products as demoProducts, TAXONOMY } from "@kummie/core";
 import { eq, sql } from "drizzle-orm";
 import { publishProduct } from "../catalogue/publish";
@@ -111,7 +111,7 @@ export async function seed(db: Database): Promise<SeedResult> {
   return { ...(counts ?? { groups: 0, categories: 0, products: 0 }), created };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const config = loadConfig();
   if (!config.DATABASE_URL) {
     console.error("DATABASE_URL is not set. Copy apps/api/.env.example to apps/api/.env.");
