@@ -4,14 +4,19 @@ import {
   type AdminHome,
   type HomeSettingsInput,
 } from "@kummie/contracts";
-import { businessDay, HOME_PRODUCTS, REFERRAL_FIRST_KUMMIES } from "@kummie/core";
+import { businessDay, HOME_PRODUCTS, REFERRAL_FIRST_KUMMIES, type Localized } from "@kummie/core";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, useAdmin } from "./context";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
 const PHOTO_ERRORS = ["image_too_small", "image_unsupported", "image_too_large"] as const;
 type Product = Awaited<ReturnType<typeof api.listProducts>>["items"][number];
-const BLANK = { bg: "", en: "" };
+const ALT_LABELS = {
+  bg: "admin.photos.altBg",
+  en: "admin.photos.altEn",
+  ro: "admin.photos.altRo",
+} as const;
+const BLANK: Localized = { bg: "", en: "" };
 
 /** A list of published products; empty = chosen by the rule. */
 function ProductSelect({
@@ -78,8 +83,7 @@ export function HomeSettings() {
   if (!home || !form) return <p>{t("admin.loading")}</p>;
   const set = (patch: Partial<HomeSettingsInput>) => setForm({ ...form, ...patch });
   const text = form.referralText ?? BLANK;
-  const setText = (next: { bg: string; en: string }) =>
-    set({ referralText: next.bg || next.en ? next : null });
+  const setText = (next: Localized) => set({ referralText: next.bg || next.en || next.ro ? next : null });
 
   /** Only the photo changes here: unsaved fields of the form stay as they are. */
   async function photo(work: () => Promise<AdminHome>) {
@@ -183,8 +187,8 @@ export function HomeSettings() {
         <div className="panel stack">
           <h2>{t("referral.title")}</h2>
           <p className="note">{t("admin.home.referRule", { n: REFERRAL_FIRST_KUMMIES })}</p>
-          <div className="grid-2">
-            {(["bg", "en"] as const).map((lang) => (
+          <div className="grid-3">
+            {(["bg", "en", "ro"] as const).map((lang) => (
               <div className="field" key={lang}>
                 <label htmlFor={`home-text-${lang}`}>
                   {t("admin.home.text", { lang: lang.toUpperCase() })}
@@ -192,21 +196,19 @@ export function HomeSettings() {
                 <input
                   id={`home-text-${lang}`}
                   maxLength={200}
-                  value={text[lang]}
+                  value={text[lang] ?? ""}
                   placeholder={t("admin.home.textStandard")}
                   onChange={(e) => setText({ ...text, [lang]: e.target.value })}
                 />
               </div>
             ))}
-            {(["bg", "en"] as const).map((lang) => (
+            {(["bg", "en", "ro"] as const).map((lang) => (
               <div className="field" key={`alt-${lang}`}>
-                <label htmlFor={`home-alt-${lang}`}>
-                  {t(lang === "bg" ? "admin.photos.altBg" : "admin.photos.altEn")}
-                </label>
+                <label htmlFor={`home-alt-${lang}`}>{t(ALT_LABELS[lang])}</label>
                 <input
                   id={`home-alt-${lang}`}
                   maxLength={200}
-                  value={form.referralAlt[lang]}
+                  value={form.referralAlt[lang] ?? ""}
                   onChange={(e) => set({ referralAlt: { ...form.referralAlt, [lang]: e.target.value } })}
                 />
               </div>

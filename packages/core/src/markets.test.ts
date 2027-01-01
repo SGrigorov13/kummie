@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MARKETS, isMarketOpen, normaliseMarkets } from "./cart";
+import { DEFAULT_MARKETS, homeCountry, isMarketOpen, normaliseMarkets } from "./cart";
 
 describe("markets (D-102)", () => {
   it("opens Bulgaria and Romania at launch", () => {
@@ -12,5 +12,11 @@ describe("markets (D-102)", () => {
 
   it("keeps markets in the fixed order without duplicates or unknown codes", () => {
     expect(normaliseMarkets(["GR", "BG", "BG", "XX", "PL"])).toEqual(["BG", "GR"]);
+  });
+});
+
+describe("homeCountry (D-120)", () => {
+  it("is Romania on the Romanian site and Bulgaria elsewhere", () => {
+    expect([homeCountry("bg"), homeCountry("en"), homeCountry("ro")]).toEqual(["BG", "BG", "RO"]);
   });
 });

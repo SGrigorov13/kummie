@@ -1,6 +1,6 @@
 import { customerSeesChange, customerStep, formatMoney, isOffTrack, staffNextStatuses } from "@kummie/core";
 import type { OrderStatus } from "@kummie/contracts";
-import { t, type MessageKey } from "@kummie/i18n";
+import { t, type MessageKey, type Locale } from "@kummie/i18n";
 import { and, eq, inArray } from "drizzle-orm";
 import { kummiesLedger, orders, payments, refunds } from "../db/schema";
 import { issueRefundDocuments } from "../documents/issue";
@@ -20,7 +20,7 @@ export class StatusChangeError extends Error {
 }
 
 /** Plain-words line for the customer about a status (step label or off-track explanation). */
-function statusLine(locale: "bg" | "en", status: OrderStatus): string {
+function statusLine(locale: Locale, status: OrderStatus): string {
   const step = customerStep(status);
   if (step) return t(locale, `step.${step}` as MessageKey);
   if (isOffTrack(status)) return t(locale, `status.${status}` as MessageKey);

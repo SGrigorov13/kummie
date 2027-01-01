@@ -13,12 +13,69 @@ const fontsCss = readFileSync(new URL("../fonts.css", import.meta.url), "utf8");
 
 /** WOFF2 known-table tags, in the order of the spec (index = flag bits 0–5). */
 const KNOWN_TAGS = [
-  "cmap", "head", "hhea", "hmtx", "maxp", "name", "OS/2", "post", "cvt ", "fpgm", "glyf", "loca",
-  "prep", "CFF ", "VORG", "EBDT", "EBLC", "gasp", "hdmx", "kern", "LTSH", "PCLT", "VDMX", "vhea",
-  "vmtx", "BASE", "GDEF", "GPOS", "GSUB", "EBSC", "JSTF", "MATH", "CBDT", "CBLC", "COLR", "CPAL",
-  "SVG ", "sbix", "acnt", "avar", "bdat", "bloc", "bsln", "cvar", "fdsc", "feat", "fmtx", "fvar",
-  "gvar", "hsty", "just", "lcar", "mort", "morx", "opbd", "prop", "trak", "Zapf", "Silf", "Glat",
-  "Gloc", "Feat", "Sill",
+  "cmap",
+  "head",
+  "hhea",
+  "hmtx",
+  "maxp",
+  "name",
+  "OS/2",
+  "post",
+  "cvt ",
+  "fpgm",
+  "glyf",
+  "loca",
+  "prep",
+  "CFF ",
+  "VORG",
+  "EBDT",
+  "EBLC",
+  "gasp",
+  "hdmx",
+  "kern",
+  "LTSH",
+  "PCLT",
+  "VDMX",
+  "vhea",
+  "vmtx",
+  "BASE",
+  "GDEF",
+  "GPOS",
+  "GSUB",
+  "EBSC",
+  "JSTF",
+  "MATH",
+  "CBDT",
+  "CBLC",
+  "COLR",
+  "CPAL",
+  "SVG ",
+  "sbix",
+  "acnt",
+  "avar",
+  "bdat",
+  "bloc",
+  "bsln",
+  "cvar",
+  "fdsc",
+  "feat",
+  "fmtx",
+  "fvar",
+  "gvar",
+  "hsty",
+  "just",
+  "lcar",
+  "mort",
+  "morx",
+  "opbd",
+  "prop",
+  "trak",
+  "Zapf",
+  "Silf",
+  "Glat",
+  "Gloc",
+  "Feat",
+  "Sill",
 ];
 
 /** Returns one uncompressed table of a WOFF2 font (only for tables WOFF2 does not transform). */
@@ -121,6 +178,59 @@ describe("Cyrillic companions (D-109)", () => {
         const gsub = woff2Table(readFileSync(new URL(`../${file}`, import.meta.url)), "GSUB");
         expect(gsub, file).not.toBeNull();
         expect(gsubFeatures(gsub as Buffer, "cyrl", "BGR "), file).toContain("locl");
+      }
+    }
+  });
+});
+
+/** Whether a font has a glyph for the character (cmap format 4: every letter here is in the BMP). */
+function hasGlyph(cmap: Buffer, char: string): boolean {
+  const code = char.codePointAt(0) as number;
+  for (let i = 0; i < cmap.readUInt16BE(2); i += 1) {
+    const table = cmap.readUInt32BE(4 + i * 8 + 4);
+    if (cmap.readUInt16BE(table) !== 4) continue;
+    const size = cmap.readUInt16BE(table + 6);
+    for (let s = 0; s < size; s += 2) {
+      if (cmap.readUInt16BE(table + 14 + s) < code) continue;
+      if (cmap.readUInt16BE(table + 16 + size + s) > code) break;
+      const delta = cmap.readUInt16BE(table + 16 + size * 2 + s);
+      const at = table + 16 + size * 3 + s;
+      const range = cmap.readUInt16BE(at);
+      if (range === 0) return ((code + delta) & 0xffff) !== 0;
+      return cmap.readUInt16BE(at + range + (code - cmap.readUInt16BE(table + 16 + size + s)) * 2) !== 0;
+    }
+  }
+  return false;
+}
+
+/** Whether a CSS unicode-range covers the character. */
+function inRange(range: string, char: string): boolean {
+  const code = char.codePointAt(0) as number;
+  return range.split(",").some((part) => {
+    const [from = "", to = from] = part.trim().replace(/^U\+/i, "").split("-");
+    return code >= Number.parseInt(from, 16) && code <= Number.parseInt(to, 16);
+  });
+}
+
+describe("Romanian letters (D-115)", () => {
+  it("come from the brand fonts in every weight, not from a system font", () => {
+    const faces = new Map<string, { file: string; range: string }[]>();
+    for (const block of fontsCss.matchAll(/@font-face\s*\{([\s\S]*?)\}/g)) {
+      const body = block[1] as string;
+      const family = /font-family: "([^"]+)"/.exec(body)?.[1] ?? "";
+      if (family.startsWith("KUMMIE Cyrillic")) continue;
+      const key = `${family} ${/font-weight: (\d+)/.exec(body)?.[1]}`;
+      const file = /url\("\.\/([^"]+)"\)/.exec(body)?.[1] ?? "";
+      const range = /unicode-range:([^;]+);/.exec(body)?.[1] ?? "";
+      faces.set(key, [...(faces.get(key) ?? []), { file, range }]);
+    }
+    expect(faces.size).toBe(6);
+    for (const [face, files] of faces) {
+      for (const char of "ăâîșțĂÂÎȘȚ„”") {
+        const file = files.find((f) => inRange(f.range, char))?.file;
+        expect(file, `${face} ${char}`).toBeTruthy();
+        const cmap = woff2Table(readFileSync(new URL(`../${file}`, import.meta.url)), "cmap");
+        expect(hasGlyph(cmap as Buffer, char), `${face} ${char}`).toBe(true);
       }
     }
   });

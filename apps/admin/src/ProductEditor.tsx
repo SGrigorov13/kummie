@@ -8,6 +8,7 @@ import {
 import {
   badgeSpec,
   missingComplianceFields,
+  missingRomanian,
   parseEuroToCents,
   type ComplianceField,
   type Country,
@@ -194,6 +195,12 @@ export function ProductEditor({
   const shown = [...new Set([...missing, ...serverMissing])];
   const flag = (f: ComplianceField) => (shown.includes(f) ? "field field--missing" : "field");
 
+  const setSafety = (patch: Partial<Localized>) => {
+    const next = { bg: "", en: "", ...form.compliance.safetyInfo, ...patch };
+    setC("safetyInfo", next.bg || next.en || next.ro ? next : null);
+  };
+  const noRomanian = missingRomanian({ ...form.compliance, summary: form.summary });
+
   const localizedList = (
     label: string,
     list: Localized[],
@@ -203,16 +210,24 @@ export function ProductEditor({
     <fieldset className="fieldset">
       <legend>{label}</legend>
       {list.map((item, i) => (
-        <div className="grid-2 list-item" key={i}>
+        <div className="grid-3 list-item" key={i}>
           <textarea
             aria-label={t("admin.editor.textBg")}
+            placeholder={t("admin.editor.textBg")}
             value={item.bg}
             onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, bg: e.target.value } : x)))}
           />
           <textarea
             aria-label={t("admin.editor.textEn")}
+            placeholder={t("admin.editor.textEn")}
             value={item.en}
             onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, en: e.target.value } : x)))}
+          />
+          <textarea
+            aria-label={t("admin.editor.textRo")}
+            placeholder={t("admin.editor.textRo")}
+            value={item.ro ?? ""}
+            onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, ro: e.target.value } : x)))}
           />
           <button
             type="button"
@@ -255,7 +270,7 @@ export function ProductEditor({
               onChange={(e) => set("slug", e.target.value.toLowerCase())}
             />
           </div>
-          <div className="grid-2">
+          <div className="grid-3">
             <div className="field">
               <label htmlFor="p-sum-bg">{t("admin.editor.summaryBg")}</label>
               <textarea
@@ -270,6 +285,14 @@ export function ProductEditor({
                 id="p-sum-en"
                 value={form.summary.en}
                 onChange={(e) => set("summary", { ...form.summary, en: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="p-sum-ro">{t("admin.editor.summaryRo")}</label>
+              <textarea
+                id="p-sum-ro"
+                value={form.summary.ro ?? ""}
+                onChange={(e) => set("summary", { ...form.summary, ro: e.target.value })}
               />
             </div>
           </div>
@@ -454,7 +477,7 @@ export function ProductEditor({
 
         <section className="panel stack">
           <h2>{t("admin.editor.compliance")}</h2>
-          <div className={`grid-2 ${flag("dispatchEstimate")}`}>
+          <div className={`grid-3 ${flag("dispatchEstimate")}`}>
             <div>
               <label htmlFor="p-dis-bg">{t("admin.editor.dispatchBg")}</label>
               <input
@@ -472,6 +495,16 @@ export function ProductEditor({
                 value={form.compliance.dispatchEstimate.en}
                 onChange={(e) =>
                   setC("dispatchEstimate", { ...form.compliance.dispatchEstimate, en: e.target.value })
+                }
+              />
+            </div>
+            <div>
+              <label htmlFor="p-dis-ro">{t("admin.editor.dispatchRo")}</label>
+              <input
+                id="p-dis-ro"
+                value={form.compliance.dispatchEstimate.ro ?? ""}
+                onChange={(e) =>
+                  setC("dispatchEstimate", { ...form.compliance.dispatchEstimate, ro: e.target.value })
                 }
               />
             </div>
@@ -517,16 +550,13 @@ export function ProductEditor({
             </div>
           </div>
           <div className={shown.includes("safety") ? "stack panel--missing" : "stack"}>
-            <div className="grid-2">
+            <div className="grid-3">
               <div className="field">
                 <label htmlFor="p-saf-bg">{t("admin.editor.safetyBg")}</label>
                 <textarea
                   id="p-saf-bg"
                   value={form.compliance.safetyInfo?.bg ?? ""}
-                  onChange={(e) => {
-                    const next = { bg: e.target.value, en: form.compliance.safetyInfo?.en ?? "" };
-                    setC("safetyInfo", next.bg || next.en ? next : null);
-                  }}
+                  onChange={(e) => setSafety({ bg: e.target.value })}
                 />
               </div>
               <div className="field">
@@ -534,10 +564,15 @@ export function ProductEditor({
                 <textarea
                   id="p-saf-en"
                   value={form.compliance.safetyInfo?.en ?? ""}
-                  onChange={(e) => {
-                    const next = { bg: form.compliance.safetyInfo?.bg ?? "", en: e.target.value };
-                    setC("safetyInfo", next.bg || next.en ? next : null);
-                  }}
+                  onChange={(e) => setSafety({ en: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="p-saf-ro">{t("admin.editor.safetyRo")}</label>
+                <textarea
+                  id="p-saf-ro"
+                  value={form.compliance.safetyInfo?.ro ?? ""}
+                  onChange={(e) => setSafety({ ro: e.target.value })}
                 />
               </div>
             </div>
@@ -589,6 +624,13 @@ export function ProductEditor({
             ))}
           </ul>
         )}
+        {noRomanian.length > 0 ? (
+          <p className="note">
+            {t("admin.editor.noRomanian", {
+              fields: noRomanian.map((f) => t(`admin.editor.ro.${f}`)).join(", "),
+            })}
+          </p>
+        ) : null}
         {message ? (
           <p className={message.kind === "ok" ? "ok" : "error"} role="status">
             {message.text}

@@ -1,3 +1,4 @@
+import { contentLocale } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import { ComebackList } from "@/components/ComebackList";
@@ -22,8 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CalendarPage({ params }: Props) {
   const locale = localeParam((await params).locale);
   const [upcoming, past] = await Promise.all([
-    tryCatalogue(() => catalogue.listComebacks(locale)),
-    tryCatalogue(() => catalogue.listComebacks(locale, true)),
+    tryCatalogue(() => catalogue.listComebacks(contentLocale(locale))),
+    tryCatalogue(() => catalogue.listComebacks(contentLocale(locale), true)),
   ]);
   return (
     <div className="wrap section">

@@ -27,13 +27,30 @@ function readRepoJson(path: string): unknown {
 describe("badges", () => {
   it("match the closed enum in docs/brand/badges.json", () => {
     const brand = readRepoJson("docs/brand/badges.json") as {
-      sourcing: { id: string; en: string; bg: string; fill: string; text: string; border?: string }[];
-      state: { id: string; en: string; bg: string; fill: string; text: string; border?: string }[];
+      sourcing: {
+        id: string;
+        en: string;
+        bg: string;
+        ro: string;
+        fill: string;
+        text: string;
+        border?: string;
+      }[];
+      state: {
+        id: string;
+        en: string;
+        bg: string;
+        ro: string;
+        fill: string;
+        text: string;
+        border?: string;
+      }[];
     };
-    const pick = ({ id, en, bg, fill, text, border }: (typeof brand.sourcing)[number]) => ({
+    const pick = ({ id, en, bg, ro, fill, text, border }: (typeof brand.sourcing)[number]) => ({
       id,
       en,
       bg,
+      ro,
       fill,
       text,
       ...(border ? { border } : {}),

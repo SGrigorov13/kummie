@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Localized } from "./catalogue";
+import { Localized, SiteLocale } from "./catalogue";
 
 export const TombolaPhase = z.enum(["upcoming", "open", "closed", "drawn"]);
 
@@ -29,6 +29,8 @@ export const TombolaCurrent = z.object({
   drawAt: z.string(),
   phase: TombolaPhase,
   rules: z.string(),
+  /** The language the rules are shown in: English when there is no Romanian text (D-115). */
+  rulesLang: SiteLocale,
   rulesVersion: z.string(),
   /** Entries so far (transparent odds). */
   entries: z.number().int(),
@@ -69,6 +71,7 @@ export const ParentView = z.object({
   prizes: z.array(z.string()),
   drawAt: z.string(),
   rules: z.string(),
+  rulesLang: SiteLocale,
   rulesVersion: z.string(),
   consent: z.enum(["pending", "confirmed", "withdrawn", "expired", "closed"]),
   /** Set when the minor won: the prize the parent confirms. */

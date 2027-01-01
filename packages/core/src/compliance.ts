@@ -78,6 +78,28 @@ export function missingComplianceFields(draft: ComplianceDraft): ComplianceField
   return missing;
 }
 
+const noRomanian = (value: Partial<Localized> | null | undefined) =>
+  !!value && filled(value.en) && !filled(value.ro);
+
+/**
+ * Texts of a product sold in Romania that have no Romanian version yet. A warning for staff, not a
+ * publishing gate (D-120): until it is filled the Romanian page shows the English text with a label.
+ */
+export function missingRomanian(
+  draft: Pick<
+    ComplianceDraft,
+    "dispatchEstimate" | "deliveryRegions" | "safetyInfo" | "warnings" | "returnExceptions"
+  > & { summary?: Partial<Localized> | null },
+): ("summary" | "dispatchEstimate" | "safety" | "returnExceptions")[] {
+  if (!draft.deliveryRegions.includes("RO")) return [];
+  const missing: ReturnType<typeof missingRomanian> = [];
+  if (noRomanian(draft.summary)) missing.push("summary");
+  if (noRomanian(draft.dispatchEstimate)) missing.push("dispatchEstimate");
+  if (noRomanian(draft.safetyInfo) || draft.warnings.some(noRomanian)) missing.push("safety");
+  if (draft.returnExceptions.some(noRomanian)) missing.push("returnExceptions");
+  return missing;
+}
+
 /** Badge rules that hold for every saved product, published or not. */
 export function badgeProblems(draft: Pick<ComplianceDraft, "state" | "isLimited">): string[] {
   const problems: string[] = [];

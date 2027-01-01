@@ -1,5 +1,5 @@
 import type { Comeback } from "@kummie/contracts";
-import type { Locale } from "@kummie/core";
+import { contentLocale, type Locale } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import Link from "next/link";
 import { href } from "@/lib/paths";
@@ -39,7 +39,8 @@ export function ComebackList({
               <time dateTime={c.date} className="label">
                 {day(c.date)}
               </time>
-              {c.time ? ` · ${t(locale, "comeback.time", { time: c.time })}` : ""} · {c.title}
+              {c.time ? ` · ${t(locale, "comeback.time", { time: c.time })}` : ""} ·{" "}
+              <span lang={contentLocale(locale)}>{c.title}</span>
             </span>
             <span className="muted">
               {t(locale, `comeback.kind.${c.kind}`)} ·{" "}

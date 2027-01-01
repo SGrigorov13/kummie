@@ -69,6 +69,17 @@ describe("productsFromCsv", () => {
     });
   });
 
+  it("takes optional Romanian texts, but not half a list", () => {
+    const withRo = { ...base, summary_bg: "Албум", summary_en: "Album", summary_ro: "Album RO" };
+    const ok = productsFromCsv([header, row({ ...withRo, returns_ro: "Albume desigilate" })].join("\n"), ctx);
+    expect(ok.issues).toEqual([]);
+    expect(ok.products[0]?.input.summary).toEqual({ bg: "Албум", en: "Album", ro: "Album RO" });
+    expect(ok.products[0]?.input.compliance.returnExceptions[0]?.ro).toBe("Albume desigilate");
+    expect(ok.products[0]?.input.compliance.dispatchEstimate).not.toHaveProperty("ro");
+    const half = productsFromCsv([header, row({ ...base, returns_ro: "a | b" })].join("\n"), ctx);
+    expect(half.issues.map((i) => [i.column, i.code])).toEqual([["returns_ro", "missing_translation"]]);
+  });
+
   it("skips comment rows and reports every problem with its line and column", () => {
     const csv = [
       header,

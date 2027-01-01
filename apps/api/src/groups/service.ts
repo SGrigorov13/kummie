@@ -9,7 +9,14 @@ import type {
   GroupInput,
   GroupPage,
 } from "@kummie/contracts";
-import { businessDay, comebackMoved, comebackProblems, nextSendTime } from "@kummie/core";
+import {
+  businessDay,
+  comebackMoved,
+  comebackProblems,
+  nextSendTime,
+  contentLocale,
+  type ContentLocale,
+} from "@kummie/core";
 import { t, type Locale } from "@kummie/i18n";
 import { and, asc, desc, eq, gte, isNull, lt } from "drizzle-orm";
 import { articlesForGroup } from "../articles/service";
@@ -32,8 +39,6 @@ export class GroupError extends Error {
 type ComebackRow = typeof comebacks.$inferSelect;
 type Db = Database | Tx;
 
-const asLocale = (value: string): Locale => (value === "en" ? "en" : "bg");
-
 // ---------------------------------------------------------------------------------------------
 // Readers
 // ---------------------------------------------------------------------------------------------
@@ -41,7 +46,7 @@ const asLocale = (value: string): Locale => (value === "en" ? "en" : "bg");
 function toComeback(
   row: ComebackRow,
   group: { name: string; editorialCheck: boolean },
-  locale: Locale,
+  locale: ContentLocale,
 ): Comeback {
   return {
     id: row.id,
@@ -60,7 +65,7 @@ function toComeback(
 /** Published comebacks: upcoming from today (Bulgarian day), or the archive of past ones. */
 export async function listComebacks(
   db: Database,
-  query: { locale: Locale; past: boolean; groupId?: string },
+  query: { locale: ContentLocale; past: boolean; groupId?: string },
   now = new Date(),
 ): Promise<ComebackList> {
   const today = businessDay(now);
@@ -85,7 +90,7 @@ export async function groupPage(
   db: Database,
   mediaBaseUrl: string,
   id: string,
-  locale: Locale,
+  locale: ContentLocale,
   now = new Date(),
 ): Promise<GroupPage | null> {
   const [group] = await db.select().from(groups).where(eq(groups.id, id));
@@ -160,13 +165,13 @@ async function queueComebackEmails(
 ) {
   const runAt = nextSendTime(now);
   for (const member of await followers(tx, row.groupId)) {
-    const locale = asLocale(member.locale);
+    const locale = member.locale;
     const site = `${webUrl.replace(/\/$/, "")}/${locale}`;
     const link = groupPublic ? `${site}/groups/${row.groupId}` : `${site}/calendar`;
     const values = {
       name: member.name,
       group: groupName,
-      title: row.title[locale],
+      title: row.title[contentLocale(locale)],
       when: whenText(row, locale),
       kind: t(locale, `comeback.kind.${row.kind}`),
       source: row.sourceName,

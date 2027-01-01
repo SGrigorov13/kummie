@@ -38,15 +38,18 @@ export async function seed(db: Database): Promise<SeedResult> {
     for (const [ci, c] of TAXONOMY.entries()) {
       await tx
         .insert(categories)
-        .values({ id: c.id, nameBg: c.bg, nameEn: c.en, position: ci })
-        .onConflictDoUpdate({ target: categories.id, set: { nameBg: c.bg, nameEn: c.en, position: ci } });
+        .values({ id: c.id, nameBg: c.bg, nameEn: c.en, nameRo: c.ro, position: ci })
+        .onConflictDoUpdate({
+          target: categories.id,
+          set: { nameBg: c.bg, nameEn: c.en, nameRo: c.ro, position: ci },
+        });
       for (const [si, s] of c.subcategories.entries()) {
         await tx
           .insert(subcategories)
-          .values({ id: s.id, categoryId: c.id, nameBg: s.bg, nameEn: s.en, position: si })
+          .values({ id: s.id, categoryId: c.id, nameBg: s.bg, nameEn: s.en, nameRo: s.ro, position: si })
           .onConflictDoUpdate({
             target: subcategories.id,
-            set: { categoryId: c.id, nameBg: s.bg, nameEn: s.en, position: si },
+            set: { categoryId: c.id, nameBg: s.bg, nameEn: s.en, nameRo: s.ro, position: si },
           });
       }
     }

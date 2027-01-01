@@ -1,4 +1,12 @@
-import { badgeSpec, formatMoney, groupById, productById, stateBadgeOf, subcategoryById } from "@kummie/core";
+import {
+  localized,
+  badgeSpec,
+  formatMoney,
+  groupById,
+  productById,
+  stateBadgeOf,
+  subcategoryById,
+} from "@kummie/core";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { Badge } from "@/components/Badge";
@@ -24,13 +32,13 @@ export default function ProductScreen() {
   const group = groupById(product.groupId);
   const { compliance } = product;
   const safety = [
-    ...(compliance.safetyInfo ? [compliance.safetyInfo[locale]] : []),
-    ...(compliance.warnings ?? []).map((w) => w[locale]),
+    ...(compliance.safetyInfo ? [localized(compliance.safetyInfo, locale).text] : []),
+    ...(compliance.warnings ?? []).map((w) => localized(w, locale).text),
   ];
   const facts: [string, string][] = [
     [t("version"), product.version],
     [t("sourcing"), `${badgeSpec(product.sourcing)[locale]} — ${t(`sourcing.${product.sourcing}`)}`],
-    [t("dispatch"), product.dispatchEstimate[locale]],
+    [t("dispatch"), localized(product.dispatchEstimate, locale).text],
     [t("regions"), product.deliveryRegions.map((country) => t(`country.${country}`)).join(", ")],
     [t("maker"), compliance.manufacturer],
     [t("responsible"), compliance.responsiblePerson],
@@ -38,7 +46,7 @@ export default function ProductScreen() {
     [
       t("returnsNote"),
       product.returnExceptions?.length
-        ? product.returnExceptions.map((r) => r[locale]).join("\n")
+        ? product.returnExceptions.map((r) => localized(r, locale).text).join("\n")
         : t("noReturnExceptions"),
     ],
   ];
@@ -68,7 +76,7 @@ export default function ProductScreen() {
         <Text style={[type.small, { color: c.muted }]}>
           {t("priceNote")} {t("deliveryFrom")}
         </Text>
-        <Text style={[type.body, { color: c.text }]}>{product.summary[locale]}</Text>
+        <Text style={[type.body, { color: c.text }]}>{localized(product.summary, locale).text}</Text>
         <Text style={[type.small, { color: c.muted }]}>{t("mobile.buyOnWeb")}</Text>
 
         <Text style={[type.h3, { color: c.text, marginTop: sp(4) }]}>{t("facts")}</Text>

@@ -45,7 +45,7 @@ async function listImages(db: Database, storage: StorageAdapter, productId: stri
         thumbUrl: storage.publicUrl(variantKey(row.path, widths[0] ?? row.width, "webp")),
         width: row.width,
         height: row.height,
-        alt: { bg: row.altBg, en: row.altEn },
+        alt: { bg: row.altBg, en: row.altEn, ro: row.altRo },
         position: row.position,
       };
     }),
@@ -175,7 +175,7 @@ export function imagesRoutes(deps: AdminDeps & MediaDeps): FastifyPluginAsyncZod
         const { id, imageId } = request.params;
         const updated = await db
           .update(productImages)
-          .set({ altBg: request.body.alt.bg, altEn: request.body.alt.en })
+          .set({ altBg: request.body.alt.bg, altEn: request.body.alt.en, altRo: request.body.alt.ro ?? "" })
           .where(and(eq(productImages.id, imageId), eq(productImages.productId, id)))
           .returning({ id: productImages.id });
         if (updated.length === 0)

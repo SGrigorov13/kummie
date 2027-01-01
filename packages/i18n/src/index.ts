@@ -1,14 +1,17 @@
 import { bg } from "./bg";
 import { en } from "./en";
+import { ro } from "./ro";
 import type { Locale, MessageKey, Messages } from "./types";
 
-export type { Locale, MessageKey, Messages } from "./types";
+export type { Locale, MessageKey, Messages, RoFallbackKey, RoMessages } from "./types";
+export { ro };
 
-/** Bulgarian is the default locale; English is second. */
+/** Bulgarian is the default locale; English is second, Romanian third (D-115). */
 export const DEFAULT_LOCALE: Locale = "bg";
-export const LOCALES: readonly Locale[] = ["bg", "en"];
+export const LOCALES: readonly Locale[] = ["bg", "en", "ro"];
 
-export const messages: Readonly<Record<Locale, Messages>> = { bg, en };
+/** Romanian takes the keys outside its launch scope (`RoFallbackKey`) from English. */
+export const messages: Readonly<Record<Locale, Messages>> = { bg, en, ro: { ...en, ...ro } };
 
 /** Fills `{name}` placeholders. Unknown placeholders are left as they are. */
 export function format(template: string, values: Readonly<Record<string, string | number>> = {}): string {

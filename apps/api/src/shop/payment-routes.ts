@@ -3,6 +3,28 @@ import type { FastifyPluginAsync } from "fastify";
 import { WebhookSignatureError } from "../adapters/fake-payment";
 import { processPaymentEvent, type ShopDeps } from "./orders";
 
+/** The test page that stands in for the bank; never shown with a real provider. */
+const TEST_PAYMENT_COPY = {
+  bg: {
+    title: "Тестово плащане",
+    note: "Това не е истинска банка. Нищо не се плаща.",
+    pay: "Плати",
+    decline: "Откажи плащането",
+  },
+  en: {
+    title: "Test payment",
+    note: "This is not a real bank. Nothing is charged.",
+    pay: "Pay",
+    decline: "Decline",
+  },
+  ro: {
+    title: "Plată de test",
+    note: "Aceasta nu este o bancă reală. Nu se încasează nimic.",
+    pay: "Plătește",
+    decline: "Refuză plata",
+  },
+} as const;
+
 const escape = (value: string) =>
   value.replace(
     /[&<>"']/g,
@@ -45,20 +67,20 @@ export function paymentRoutes(deps: ShopDeps): FastifyPluginAsync {
         .header("x-robots-tag", "noindex")
         .type("text/html; charset=utf-8");
       if (!session) return "<!doctype html><title>Expired</title><p>This test payment has expired.</p>";
-      const bg = session.locale === "bg";
+      const copy = TEST_PAYMENT_COPY[session.locale];
       const amount = escape(formatMoney(session.amountCents, session.locale));
       const action = (kind: string) => `/fake-pay/${encodeURIComponent(request.params.sessionId)}/${kind}`;
       return `<!doctype html>
 <html lang="${session.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${bg ? "Тестово плащане" : "Test payment"}</title>
+<title>${copy.title}</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:420px;margin:40px auto;padding:0 16px;color:#1d1530}
 .box{border:2px dashed #5b2bd6;border-radius:12px;padding:24px}button{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid #1d1530;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
 .pay{background:#c6ff3d}.fail{background:#fff}</style></head>
-<body><div class="box"><h1>${bg ? "Тестово плащане" : "Test payment"}</h1>
-<p>${bg ? "Това не е истинска банка. Нищо не се плаща." : "This is not a real bank. Nothing is charged."}</p>
+<body><div class="box"><h1>${copy.title}</h1>
+<p>${copy.note}</p>
 <p><strong>${amount}</strong></p>
-<form method="post" enctype="text/plain" action="${action("pay")}" style="display:inline"><button class="pay" name="x" value="1">${bg ? "Плати" : "Pay"}</button></form>
-<form method="post" enctype="text/plain" action="${action("fail")}" style="display:inline"><button class="fail" name="x" value="1">${bg ? "Откажи плащането" : "Decline"}</button></form>
+<form method="post" enctype="text/plain" action="${action("pay")}" style="display:inline"><button class="pay" name="x" value="1">${copy.pay}</button></form>
+<form method="post" enctype="text/plain" action="${action("fail")}" style="display:inline"><button class="fail" name="x" value="1">${copy.decline}</button></form>
 </div></body></html>`;
     });
 

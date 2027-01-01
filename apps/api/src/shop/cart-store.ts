@@ -1,4 +1,4 @@
-import type { Cart, CartLine } from "@kummie/contracts";
+import type { Cart, CartLine, ShippingCountry } from "@kummie/contracts";
 import {
   businessDay,
   exchangeKummies,
@@ -13,6 +13,7 @@ import {
   vatCountryFor,
   type Country,
 } from "@kummie/core";
+import { staffText } from "../catalogue/text";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { deliveryWindows } from "../catalogue/delivery";
 import { openDropFor } from "../club-drops/service";
@@ -50,13 +51,21 @@ export async function resolveCart(
   db: Database,
   request: FastifyRequest,
   reply: FastifyReply,
-  { create, cookieSecure }: { create: boolean; cookieSecure: boolean },
+  {
+    create,
+    cookieSecure,
+    country = "BG",
+  }: { create: boolean; cookieSecure: boolean; country?: ShippingCountry },
 ): Promise<{ cart: CartRow | null; customerId: string | null }> {
   const customer = await customerFromRequest(db, request);
   if (customer) {
     let [cart] = await db.select().from(carts).where(eq(carts.customerId, customer.id));
     if (!cart && create) {
-      [cart] = await db.insert(carts).values({ customerId: customer.id }).onConflictDoNothing().returning();
+      [cart] = await db
+        .insert(carts)
+        .values({ customerId: customer.id, country })
+        .onConflictDoNothing()
+        .returning();
       cart ??= (await db.select().from(carts).where(eq(carts.customerId, customer.id)))[0];
     }
     return { cart: cart ?? null, customerId: customer.id };
@@ -73,7 +82,7 @@ export async function resolveCart(
   const fresh = randomToken();
   const [cart] = await db
     .insert(carts)
-    .values({ guestTokenHash: sha256(fresh) })
+    .values({ guestTokenHash: sha256(fresh), country })
     .returning();
   setCartCookie(reply, fresh, cookieSecure);
   return { cart: cart ?? null, customerId: null };
@@ -145,6 +154,7 @@ export async function pricedLines(
       exchangeOnly: products.exchangeOnly,
       dispatchBg: productCompliance.dispatchEstimateBg,
       dispatchEn: productCompliance.dispatchEstimateEn,
+      dispatchRo: productCompliance.dispatchEstimateRo,
       regions: productCompliance.deliveryRegions,
     })
     .from(cartLines)
@@ -171,7 +181,7 @@ export async function pricedLines(
       priceCents,
       qty: r.qty,
       lineTotalCents: priceCents * r.qty,
-      dispatchEstimate: { bg: r.dispatchBg ?? "", en: r.dispatchEn ?? "" },
+      dispatchEstimate: staffText(r.dispatchBg, r.dispatchEn, r.dispatchRo),
       // Poland is not delivered to yet (no courier days): no window there.
       deliveryWindow: country === "PL" ? null : (windows.get(r.variantId)?.[country] ?? null),
       exchangeKummies: drop
@@ -284,8 +294,9 @@ export async function cartView(
   signedIn: boolean,
   customerId: string | null = null,
   wantedBlocks = 0,
+  homeCountry: ShippingCountry = "BG",
 ): Promise<Cart> {
-  const country = cart?.country ?? "BG";
+  const country = cart?.country ?? homeCountry;
   const { markets } = await loadCompanySettings(db);
   // A Club Drop opened from its link counts only for members and while it is open (D-080).
   const drop = customerId ? await openDropFor(db, cart?.clubDropId ?? null) : null;

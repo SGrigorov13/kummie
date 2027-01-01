@@ -12,7 +12,7 @@ import { buildApp } from "../app";
 import { createSecretBox } from "../auth/crypto";
 import { timeStep, totpCode } from "../auth/totp";
 import { createDatabase, type DatabaseHandle } from "../db/client";
-import { auditLog, kummiesLedger, products, refunds, variants } from "../db/schema";
+import { auditLog, kummiesLedger, productCompliance, products, refunds, variants } from "../db/schema";
 import { seed } from "../db/seed";
 import { processDueJobs } from "../jobs/outbox";
 
@@ -163,13 +163,13 @@ describe.skipIf(!safe)("cancellation, refunds and admin orders on PostgreSQL", (
     });
   }
   /** Places and (optionally) pays an order for the signed-in customer. */
-  async function order(paid: boolean) {
+  async function order(paid: boolean, locale = "bg") {
     await call("PUT", "/cart/lines", { variantId, qty, add: true }, { cookie: customerCookie });
     const checkout = (
       await call(
         "POST",
         "/checkout",
-        { locale: "bg", address: ADDRESS, invoice: null, acceptTerms: true },
+        { locale, address: ADDRESS, invoice: null, acceptTerms: true },
         { cookie: customerCookie },
       )
     ).json();
@@ -224,6 +224,23 @@ describe.skipIf(!safe)("cancellation, refunds and admin orders on PostgreSQL", (
 
     const again = await call("POST", `/orders/${id}/cancel`, {}, { cookie: customerCookie });
     expect(again.statusCode).toBe(409);
+  });
+
+  it("writes to a customer who ordered in Romanian in Romanian (D-115)", async () => {
+    await handle.db.update(productCompliance).set({ dispatchEstimateRo: "3–5 zile lucrătoare" });
+    const id = await order(true, "ro");
+    const [mail] = await deliver();
+    const { number, lines } = (
+      await call("GET", `/orders/${id}`, undefined, { cookie: customerCookie })
+    ).json();
+    expect(mail?.subject).toBe(`Comanda ${number} este plătită`);
+    expect(mail?.text).toContain("/ro/orders/");
+    // Only the customer's own name is in Cyrillic.
+    expect(mail?.text?.replaceAll(ADDRESS.name, "")).not.toMatch(/\p{Script=Cyrillic}/u);
+    expect(mail?.text).toContain("3–5 zile lucrătoare");
+    expect(lines[0].dispatchEstimate.ro).toBe("3–5 zile lucrătoare");
+    await call("POST", `/orders/${id}/cancel`, {}, { cookie: customerCookie });
+    await deliver();
   });
 
   it("lets staff move an order along, e-mails only new customer steps, and blocks customer cancel once batched", async () => {

@@ -1,4 +1,4 @@
-import { ArticleList, ArticleLookup, ArticleSection } from "@kummie/contracts";
+import { ArticleList, ArticleLookup, ArticleSection, ContentLocale } from "@kummie/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { StorageAdapter } from "../adapters/storage";
@@ -7,7 +7,7 @@ import { isShopHidden } from "../shop/visibility";
 import { listArticles, lookupArticle } from "./service";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
-const Locale = z.enum(["bg", "en"]).default("bg");
+const Locale = ContentLocale.default("bg");
 
 /** The base address of stored photos (the same server that serves product photos). */
 export const mediaBaseOf = (storage: StorageAdapter) => storage.publicUrl("").replace(/\/$/, "");

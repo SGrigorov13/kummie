@@ -1,3 +1,4 @@
+import type { Locale } from "@kummie/core";
 /**
  * Payment provider adapter (D-009). The provider is NOT chosen yet: business logic talks only to this
  * interface; `FakePaymentProvider` stands in until then.
@@ -16,7 +17,7 @@ export type CreateSessionInput = {
   /** Allowed methods for this checkout. Never "cash_on_delivery". */
   methods: readonly PaymentMethod[];
   customerEmail?: string;
-  locale: "bg" | "en";
+  locale: Locale;
   returnUrl: string;
   cancelUrl: string;
   /** Lets the provider de-duplicate retries. */

@@ -1,4 +1,4 @@
-import { HomePage } from "@kummie/contracts";
+import { HomePage, SiteLocale } from "@kummie/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { homePage, type HomeDeps } from "./service";
@@ -10,7 +10,7 @@ export function homeRoutes(deps: HomeDeps): FastifyPluginAsyncZod {
       "/home",
       {
         schema: {
-          querystring: z.object({ locale: z.enum(["bg", "en"]).default("bg") }),
+          querystring: z.object({ locale: SiteLocale.default("bg") }),
           response: { 200: HomePage },
         },
       },

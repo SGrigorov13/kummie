@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { Localized } from "./catalogue";
 import {
   AdminImageList,
   AdminProduct,
@@ -245,7 +246,7 @@ export function createAdminClient({
     /** Uploads one photo (JPEG, PNG, WebP or AVIF); the server makes the sizes and strips EXIF. */
     uploadImage: (productId: string, file: Blob) =>
       call("POST", `/admin-api/products/${productId}/images`, AdminImageList, file),
-    saveImageAlt: (productId: string, imageId: string, alt: { bg: string; en: string }) =>
+    saveImageAlt: (productId: string, imageId: string, alt: Localized) =>
       call("PUT", `/admin-api/products/${productId}/images/${imageId}`, AdminImageList, { alt }),
     orderImages: (productId: string, ids: string[]) =>
       call("PUT", `/admin-api/products/${productId}/images-order`, AdminImageList, { ids }),

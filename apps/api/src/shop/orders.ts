@@ -7,6 +7,7 @@ import {
   invoiceRequestUntil,
   kummiesValidUntil,
   splitCents,
+  localized,
 } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import { and, asc, eq, inArray } from "drizzle-orm";
@@ -176,9 +177,9 @@ async function afterPayment(deps: ShopDeps, tx: Tx, locked: OrderRow, documentId
       lines.map((l) => l.variantId).filter((id): id is string => !!id),
     );
   }
-  const dispatch = [...new Set(lines.map((l) => l.dispatchEstimate[locked.locale]).filter(Boolean))].join(
-    "; ",
-  );
+  const dispatch = [
+    ...new Set(lines.map((l) => localized(l.dispatchEstimate, locked.locale).text).filter(Boolean)),
+  ].join("; ");
   const key = `order-paid:${locked.id}`;
   await enqueue(
     tx,

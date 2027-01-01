@@ -6,6 +6,7 @@
 import { MAX_MINIMUM_WAIT_DAYS, nextBatchCloseAt, type BatchSchedule } from "./batches";
 import { addDays, businessDay } from "./kummies";
 import { addWorkingDays } from "./shortages";
+import { INTL_LOCALE, type Locale } from "./types";
 
 export type DayRange = { min: number; max: number };
 /** First and last day (Sofia, ISO dates) the parcel is expected at the customer's. */
@@ -44,9 +45,9 @@ export function latestWindow(windows: readonly (DeliveryWindow | null)[]): Deliv
   };
 }
 
-const parts = (iso: string, locale: "bg" | "en") => {
+const parts = (iso: string, locale: Locale) => {
   const date = new Date(`${iso}T12:00:00Z`);
-  const month = new Intl.DateTimeFormat(locale === "bg" ? "bg-BG" : "en-GB", {
+  const month = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     month: "long",
     timeZone: "UTC",
   }).format(date);
@@ -54,7 +55,7 @@ const parts = (iso: string, locale: "bg" | "en") => {
 };
 
 /** "3–7 декември", "28 ноември – 3 декември" (en: "3–7 December"). */
-export function formatDeliveryWindow(window: DeliveryWindow, locale: "bg" | "en"): string {
+export function formatDeliveryWindow(window: DeliveryWindow, locale: Locale): string {
   const a = parts(window.from, locale);
   const b = parts(window.to, locale);
   if (window.from === window.to) return `${a.day} ${a.month}`;

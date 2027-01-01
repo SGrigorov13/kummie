@@ -4,7 +4,7 @@
  * an article must pass before it is published — both languages, image descriptions, and for
  * Chingu Desk no pressure words and nothing that identifies or contacts the young contributor.
  */
-import type { Locale } from "./types";
+import type { ContentLocale } from "./types";
 
 export type ArticleSection = "magazine" | "teen";
 type Localized = { bg: string; en: string };
@@ -316,7 +316,7 @@ export type ArticleProblem = {
     | "teen_contact"
     | "teen_interactive"
     | "unknown_poll";
-  locale?: Locale;
+  locale?: ContentLocale;
   /** The word, SKU or image the problem is about. */
   detail?: string;
 };

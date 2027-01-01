@@ -2,6 +2,7 @@
 
 import type { Cart } from "@kummie/contracts";
 import {
+  INTL_LOCALE,
   formatDeliveryWindow,
   formatMoney,
   formatMoneyShort,
@@ -11,6 +12,7 @@ import {
   type ShippingCountry,
 } from "@kummie/core";
 import Link from "next/link";
+import { StaffText } from "@/components/StaffText";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
 import { shopApi, useCart } from "@/lib/shop";
@@ -64,7 +66,7 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
         <p className="notice">
           {t("clubDrop.cart", {
             name: cart.clubDrop.name,
-            until: new Date(cart.clubDrop.endsAt).toLocaleString(locale === "bg" ? "bg-BG" : "en-GB", {
+            until: new Date(cart.clubDrop.endsAt).toLocaleString(INTL_LOCALE[locale], {
               timeZone: "Europe/Sofia",
               dateStyle: "medium",
               timeStyle: "short",
@@ -147,9 +149,11 @@ export function CartView() {
               </Link>
               <p className="muted">
                 {line.version} ·{" "}
-                {line.deliveryWindow
-                  ? `${t("delivery.expected")}: ${formatDeliveryWindow(line.deliveryWindow, locale)}`
-                  : line.dispatchEstimate[locale]}
+                {line.deliveryWindow ? (
+                  `${t("delivery.expected")}: ${formatDeliveryWindow(line.deliveryWindow, locale)}`
+                ) : (
+                  <StaffText value={line.dispatchEstimate} locale={locale} />
+                )}
               </p>
               {line.available && line.exchangeKummies > 0 ? (
                 <p>{t("exchange.price", { kummies: line.exchangeKummies })}</p>

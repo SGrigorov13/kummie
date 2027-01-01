@@ -3,6 +3,7 @@ import { ApiRequestError, type FetchLike } from "./client";
 import { ClubDropView } from "./club";
 import { ParentView, TombolaPage } from "./tombola";
 import { PollList, PollView } from "./interactive";
+import type { ShippingCountry } from "./account";
 import type { ComplaintRequest } from "./complaints";
 import type { RatingRequest } from "./ratings";
 import type { ReturnRequest } from "./returns";
@@ -24,8 +25,11 @@ import {
 export function createShopClient({
   baseUrl,
   fetch: fetchImpl = fetch,
+  homeCountry = () => "BG",
 }: {
   baseUrl: string;
+  /** Delivery country of a cart that does not exist yet; the customer's own choice always wins. */
+  homeCountry?: () => ShippingCountry;
   fetch?: FetchLike;
 }) {
   const base = baseUrl.replace(/\/$/, "");
@@ -59,13 +63,18 @@ export function createShopClient({
     return schema.parse(json);
   }
 
+  const home = (query: Record<string, string> = {}) => {
+    const country = homeCountry();
+    const params = new URLSearchParams({ ...query, ...(country === "BG" ? {} : { country }) });
+    return params.size > 0 ? `?${params}` : "";
+  };
   const keyHeader = (key?: string | null): Record<string, string> => (key ? { "x-order-key": key } : {});
 
   return {
     /** `kummiesBlocks`: preview the totals with that many blocks of 100 Kummies (D-075). */
     cart: (kummiesBlocks = 0) =>
-      call("GET", kummiesBlocks > 0 ? `/cart?kummies=${kummiesBlocks}` : "/cart", Cart),
-    setLine: (update: CartLineUpdate) => call("PUT", "/cart/lines", Cart, update),
+      call("GET", `/cart${home(kummiesBlocks > 0 ? { kummies: String(kummiesBlocks) } : {})}`, Cart),
+    setLine: (update: CartLineUpdate) => call("PUT", `/cart/lines${home()}`, Cart, update),
     setCountry: (country: "BG" | "RO" | "GR") => call("PUT", "/cart/country", Cart, { country }),
     applyPromo: (code: string) => call("PUT", "/cart/promo", Cart, { code }),
     removePromo: () => call("POST", "/cart/promo/remove", Cart, {}),
@@ -78,7 +87,7 @@ export function createShopClient({
     /** The page behind a Club Drop link, and opening it for this cart (members, D-080). */
     clubDrop: (token: string) => call("GET", `/club-drops/${encodeURIComponent(token)}`, ClubDropView),
     enterClubDrop: (token: string) =>
-      call("POST", `/club-drops/${encodeURIComponent(token)}/enter`, Cart, {}),
+      call("POST", `/club-drops/${encodeURIComponent(token)}/enter${home()}`, Cart, {}),
     /** Magazine polls (with the member's own vote state); voting is for members (D-088). */
     polls: (locale: string) => call("GET", `/polls?locale=${encodeURIComponent(locale)}`, PollList),
     poll: (id: string, locale: string) =>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SiteLocale } from "./catalogue";
 import {
   Account,
   Address,
@@ -60,11 +61,11 @@ export function createAccountClient({
   return {
     signUp: (input: SignUpRequest) => call("POST", "/auth/signup", SignUpResponse, input),
     verifyEmail: (token: string) => call("POST", "/auth/verify", Account, { token }),
-    resendVerification: (email: string, locale?: "bg" | "en") =>
+    resendVerification: (email: string, locale?: SiteLocale) =>
       call("POST", "/auth/resend", OkResponse, { email, ...(locale ? { locale } : {}) }),
     signIn: (email: string, password: string) => call("POST", "/auth/signin", Account, { email, password }),
     signOut: () => call("POST", "/auth/signout", OkResponse, {}),
-    forgotPassword: (email: string, locale?: "bg" | "en") =>
+    forgotPassword: (email: string, locale?: SiteLocale) =>
       call("POST", "/auth/forgot", OkResponse, { email, ...(locale ? { locale } : {}) }),
     resetPassword: (token: string, password: string) =>
       call("POST", "/auth/reset", Account, { token, password }),

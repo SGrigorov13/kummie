@@ -1,10 +1,12 @@
 "use client";
 
+import { contentLocale, INTL_LOCALE } from "@kummie/core";
 import type { PollView } from "@kummie/contracts";
+import { t as message, translator } from "@kummie/i18n";
 import Link from "next/link";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { codeOf } from "@/lib/account";
-import { useLocale, useT } from "@/lib/locale";
+import { useLocale } from "@/lib/locale";
 import { href } from "@/lib/paths";
 import { shopApi } from "@/lib/shop";
 
@@ -22,19 +24,21 @@ export function PollCard({
   /** `initial` came from a shared page (a guest's view): ask again for this member's own vote. */
   refresh?: boolean;
 }) {
-  const t = useT();
   const locale = useLocale();
+  // Polls are in Bulgarian and English only; on /ro/ the whole card is in English (D-115).
+  const content = contentLocale(locale);
+  const t = useMemo(() => translator(content), [content]);
   const [poll, setPoll] = useState<PollView | null>(initial ?? null);
   const [choice, setChoice] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!initial || refresh) shopApi.poll(id, locale).then(setPoll, () => undefined);
-  }, [id, initial, refresh, locale]);
+    if (!initial || refresh) shopApi.poll(id, content).then(setPoll, () => undefined);
+  }, [id, initial, refresh, content]);
 
   if (!poll) return null;
-  const until = new Date(poll.closesAt).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB", {
+  const until = new Date(poll.closesAt).toLocaleDateString(INTL_LOCALE[content], {
     timeZone: "Europe/Sofia",
     dateStyle: "long",
   });
@@ -46,7 +50,7 @@ export function PollCard({
     setBusy(true);
     setError(null);
     try {
-      setPoll(await shopApi.votePoll(id, locale, choice));
+      setPoll(await shopApi.votePoll(id, content, choice));
     } catch (e) {
       setError(codeOf(e) === "poll_already_voted" ? t("poll.already") : t("poll.error"));
     } finally {
@@ -55,7 +59,7 @@ export function PollCard({
   }
 
   return (
-    <section className="panel poll" aria-labelledby={`poll-${id}`}>
+    <section className="panel poll" lang={content} aria-labelledby={`poll-${id}`}>
       <p className="label">{t("poll.title")}</p>
       <h3 id={`poll-${id}`} className="h4">
         {poll.question}
@@ -123,19 +127,19 @@ export function PollCard({
 
 /** The current polls (with the member's own vote state), newest open first. */
 export function PollsSection({ limit = 6, title = true }: { limit?: number; title?: boolean }) {
-  const t = useT();
   const locale = useLocale();
+  const content = contentLocale(locale);
   const [items, setItems] = useState<PollView[]>([]);
   useEffect(() => {
-    shopApi.polls(locale).then(
+    shopApi.polls(content).then(
       (list) => setItems(list.items.slice(0, limit)),
       () => undefined,
     );
-  }, [limit, locale]);
+  }, [limit, content]);
   if (items.length === 0) return null;
   return (
-    <div className="stack">
-      {title ? <h2>{t("poll.list")}</h2> : null}
+    <div className="stack" lang={content}>
+      {title ? <h2>{message(content, "poll.list")}</h2> : null}
       {items.map((poll) => (
         <PollCard key={poll.id} id={poll.id} initial={poll} />
       ))}

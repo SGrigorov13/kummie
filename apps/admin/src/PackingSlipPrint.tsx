@@ -1,4 +1,5 @@
 import type { PackingSlip } from "@kummie/contracts";
+import { INTL_LOCALE } from "@kummie/core";
 import { translator, type MessageKey } from "@kummie/i18n";
 import { createPortal } from "react-dom";
 
@@ -9,7 +10,7 @@ import { createPortal } from "react-dom";
  */
 export function PackingSlipPrint({ slip }: { slip: PackingSlip }) {
   const t = translator(slip.locale);
-  const date = new Date(slip.orderedAt).toLocaleDateString(slip.locale === "bg" ? "bg-BG" : "en-GB", {
+  const date = new Date(slip.orderedAt).toLocaleDateString(INTL_LOCALE[slip.locale], {
     timeZone: "Europe/Sofia",
   });
   const a = slip.returnAddress;

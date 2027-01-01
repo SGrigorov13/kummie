@@ -1,6 +1,6 @@
 import { Star } from "@kummie/brand/react";
 import type { ProductCard, ProductImage } from "@kummie/contracts";
-import type { Locale } from "@kummie/core";
+import { localized, type Locale } from "@kummie/core";
 
 type ShotSource = Pick<ProductCard, "categoryId" | "sourcing" | "image">;
 
@@ -39,7 +39,7 @@ export function ProductPhoto({
         src={image.url}
         width={image.width}
         height={image.height}
-        alt={image.alt[locale]}
+        alt={localized(image.alt, locale).text}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
       />

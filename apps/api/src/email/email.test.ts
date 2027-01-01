@@ -15,6 +15,22 @@ const company = {
 };
 
 describe("renderEmailHtml", () => {
+  it("is in Romanian for a Romanian customer, with the company number under its Bulgarian name", () => {
+    const html = renderEmailHtml({ locale: "ro", subject: "S", text: "Bună!", company });
+    expect(html).toContain('<html lang="ro">');
+    expect(html).toContain("Cod firmă (EIK) 123456789");
+    const mail = accountEmail("verify", {
+      to: "a@kummie.test",
+      name: "Ana",
+      locale: "ro",
+      webUrl: "https://kummie.eu",
+      token: "x",
+      key: "k",
+    });
+    expect(mail.text).toContain("https://kummie.eu/ro/verify#t=x");
+    expect(mail.subject).toBe("Confirmă-ți adresa de e-mail pentru KUMMIE");
+  });
+
   it("wraps the plain text in the brand layout with a button and the trader footer", () => {
     const html = renderEmailHtml({
       locale: "bg",

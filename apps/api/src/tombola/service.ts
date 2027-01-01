@@ -12,6 +12,9 @@ import {
   publicWinnerName,
   sofiaDateTime,
   tombolaPhase,
+  isLocale,
+  localized,
+  type Localized,
 } from "@kummie/core";
 import { t, type Locale } from "@kummie/i18n";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
@@ -43,16 +46,17 @@ type Tombola = typeof tombolas.$inferSelect;
 type Customer = typeof customers.$inferSelect;
 type Entry = typeof tombolaEntries.$inferSelect;
 type Consent = typeof tombolaParentConsents.$inferSelect;
-type Localized = { bg: string; en: string };
 type Db = Database | Tx;
 
-/** A short fingerprint of exactly the rules text people accept (both languages). */
+/** A short fingerprint of exactly the rules text people accept (every language it is written in). */
 export function rulesVersionOf(rules: Localized): string {
-  return sha256(`${rules.bg}\n---\n${rules.en}`).slice(0, 12);
+  const ro = rules.ro?.trim() ? `\n---\n${rules.ro}` : "";
+  return sha256(`${rules.bg}\n---\n${rules.en}${ro}`).slice(0, 12);
 }
 
-const asLocale = (value: string): Locale => (value === "en" ? "en" : "bg");
-const pick = (value: Localized, locale: string) => value[asLocale(locale)] || value.bg;
+const asLocale = (value: string): Locale => (isLocale(value) ? value : "bg");
+const pick = (value: Localized, locale: string) => localized(value, asLocale(locale)).text || value.bg;
+const langOf = (value: Localized, locale: string) => localized(value, asLocale(locale)).lang;
 const day = (moment: Date) => sofiaDateTime(moment).date;
 const web = (webUrl: string) => webUrl.replace(/\/$/, "");
 
@@ -189,6 +193,7 @@ export async function tombolaPage(
       drawAt: current.drawAt.toISOString(),
       phase: tombolaPhase(current, now),
       rules: pick(current.rules, locale),
+      rulesLang: langOf(current.rules, locale),
       rulesVersion: current.rulesVersion,
       entries: count?.n ?? 0,
       me,
@@ -357,6 +362,7 @@ export async function parentView(db: Database, token: string, now = new Date()):
     prizes: found.tombola.prizes.map((p) => pick(p, locale)),
     drawAt: found.tombola.drawAt.toISOString(),
     rules: pick(found.tombola.rules, locale),
+    rulesLang: langOf(found.tombola.rules, locale),
     rulesVersion: found.tombola.rulesVersion,
     consent,
     prize:

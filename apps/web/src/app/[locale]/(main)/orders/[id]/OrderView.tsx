@@ -1,7 +1,14 @@
 "use client";
 
 import type { OrderDetail, OrderStatus } from "@kummie/contracts";
-import { CUSTOMER_STEPS, customerStep, customerStepNumber, formatMoney, isOffTrack } from "@kummie/core";
+import {
+  INTL_LOCALE,
+  CUSTOMER_STEPS,
+  customerStep,
+  customerStepNumber,
+  formatMoney,
+  isOffTrack,
+} from "@kummie/core";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   EMPTY_INVOICE,
@@ -14,6 +21,7 @@ import { codeOf, commonErrorKey } from "@/lib/account";
 import { ComplaintForm } from "./ComplaintForm";
 import { RatingForm } from "./RatingForm";
 import { ReturnForm } from "./ReturnForm";
+import { StaffText } from "@/components/StaffText";
 import { useLocale, useT } from "@/lib/locale";
 import { fragmentValue, shopApi, useCart } from "@/lib/shop";
 
@@ -77,7 +85,7 @@ export function OrderView({ id }: { id: string }) {
     if (step) return t(`step.${step}`);
     return isOffTrack(status) ? t(`status.${status}`) : t("status.pending_payment");
   };
-  const date = (iso: string) => new Date(iso).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB");
+  const date = (iso: string) => new Date(iso).toLocaleDateString(INTL_LOCALE[locale]);
 
   async function cancelOrder() {
     setCancelError(null);
@@ -221,7 +229,7 @@ export function OrderView({ id }: { id: string }) {
                 {line.qty} × {line.title}
               </strong>
               <p className="muted">
-                {line.version} · {line.dispatchEstimate[locale]}
+                {line.version} · <StaffText value={line.dispatchEstimate} locale={locale} />
               </p>
               {line.refundedQty > 0 ? (
                 <p className="notice">{t("order.lineRefunded", { qty: line.refundedQty })}</p>

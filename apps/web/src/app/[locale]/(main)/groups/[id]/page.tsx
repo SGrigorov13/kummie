@@ -1,8 +1,10 @@
+import { contentLocale } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleList } from "@/components/ArticleView";
 import { ComebackList } from "@/components/ComebackList";
+import { ContentLangNote, LangTag } from "@/components/StaffText";
 import { ProductCard } from "@/components/ProductCard";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { JsonLd } from "@/components/JsonLd";
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale: raw, id } = await params;
   const locale = localeParam(raw);
   if (!ID.test(id)) return {};
-  const group = await tryCatalogue(() => catalogue.getGroupPage(id, locale));
+  const group = await tryCatalogue(() => catalogue.getGroupPage(id, contentLocale(locale)));
   if (!group) return {};
   return {
     title: group.name,
@@ -46,7 +48,7 @@ export default async function GroupPage({ params }: Props) {
   const locale = localeParam(raw);
   if (!ID.test(id)) notFound();
   const [group, products] = await Promise.all([
-    tryCatalogue(() => catalogue.getGroupPage(id, locale)),
+    tryCatalogue(() => catalogue.getGroupPage(id, contentLocale(locale))),
     tryCatalogue(() => catalogue.listProducts({ group: id, pageSize: 8 })),
   ]);
   if (!group) return <p className="wrap section notice">{t(locale, "shop.offline")}</p>;
@@ -72,7 +74,17 @@ export default async function GroupPage({ params }: Props) {
       <h1>{group.name}</h1>
       {group.aka ? <p className="muted">{group.aka}</p> : null}
       <FollowButton groupId={group.id} />
-      {group.description ? <p className="lede">{group.description}</p> : null}
+      {group.description ? (
+        <p className="lede">
+          <span lang={contentLocale(locale)}>{group.description}</span>
+          {contentLocale(locale) === locale ? null : (
+            <>
+              {" "}
+              <LangTag locale={locale} />
+            </>
+          )}
+        </p>
+      ) : null}
       <dl className="facts">
         {facts
           .filter(([, value]) => value)
@@ -122,6 +134,7 @@ export default async function GroupPage({ params }: Props) {
       {group.articles.length > 0 ? (
         <>
           <h2>{t(locale, "group.articles")}</h2>
+          <ContentLangNote locale={locale} />
           <ArticleList items={group.articles} locale={locale} />
         </>
       ) : null}

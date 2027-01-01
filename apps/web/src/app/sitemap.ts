@@ -1,3 +1,4 @@
+import type { Locale } from "@kummie/core";
 import type { MetadataRoute } from "next";
 import { LEGAL_PAGES } from "@/components/Footer";
 import { catalogue, isShopHidden } from "@/lib/catalogue-server";
@@ -9,20 +10,25 @@ export const revalidate = 3600;
 
 type Entry = MetadataRoute.Sitemap[number];
 
-/** One address with its other-language twin (hreflang inside the sitemap). */
-function entry(paths: { bg: string; en: string }, lastModified?: string | null): Entry[] {
-  const languages = { bg: `${SITE_URL}${href("bg", paths.bg)}`, en: `${SITE_URL}${href("en", paths.en)}` };
-  return (["bg", "en"] as const).map((locale) => ({
-    url: languages[locale],
+/** One address with its twins in the other languages (hreflang inside the sitemap). */
+function entry(paths: Partial<Record<Locale, string>>, lastModified?: string | null): Entry[] {
+  const languages = Object.fromEntries(
+    Object.entries(paths).map(([locale, path]) => [locale, `${SITE_URL}${href(locale as Locale, path)}`]),
+  );
+  return Object.values(languages).map((url) => ({
+    url,
     ...(lastModified ? { lastModified } : {}),
     alternates: { languages },
   }));
 }
 
-const same = (path: string) => ({ bg: path, en: path });
+/** Pages in all three languages. */
+const same = (path: string) => ({ bg: path, en: path, ro: path });
+/** Magazine and Chingu Desk: no Romanian text yet, so their /ro/ pages are not listed (D-115). */
+const bgEn = (path: string) => ({ bg: path, en: path });
 
 /**
- * sitemap.xml (M4 part 3): public pages only — shop, products, articles in both languages, checked
+ * sitemap.xml (M4 part 3): public pages only — shop, products, articles in Bulgarian and English, checked
  * group pages, the calendar, the Club and the legal texts. Account, cart and checkout pages are not
  * listed (and robots.txt keeps crawlers out of them).
  */
@@ -33,8 +39,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const path of [
     "",
     ...shop,
-    "/magazine",
-    "/teen",
     "/groups",
     "/calendar",
     "/club",
@@ -44,6 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/about",
   ])
     out.push(...entry(same(path)));
+  for (const path of ["/magazine", "/teen"]) out.push(...entry(bgEn(path)));
   for (const page of LEGAL_PAGES) out.push(...entry(same(`/legal/${page}`)));
 
   try {

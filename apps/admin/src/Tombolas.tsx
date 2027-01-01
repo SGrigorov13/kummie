@@ -19,10 +19,20 @@ type Form = {
   drawAt: string;
   rulesBg: string;
   rulesEn: string;
+  rulesRo: string;
 };
-const EMPTY: Form = { name: "", prizes: "", opensAt: "", closesAt: "", drawAt: "", rulesBg: "", rulesEn: "" };
+const EMPTY: Form = {
+  name: "",
+  prizes: "",
+  opensAt: "",
+  closesAt: "",
+  drawAt: "",
+  rulesBg: "",
+  rulesEn: "",
+  rulesRo: "",
+};
 
-/** "Албум на винил | Vinyl album" per line → bilingual prizes (English falls back to Bulgarian). */
+/** "Албум на винил | Vinyl album | Album pe vinil" per line; English falls back to Bulgarian. */
 function toInput(form: Form): TombolaInput {
   return {
     name: form.name.trim(),
@@ -31,13 +41,17 @@ function toInput(form: Form): TombolaInput {
       .map((line) => line.trim())
       .filter(Boolean)
       .map((line) => {
-        const [bg = "", en = ""] = line.split("|").map((part) => part.trim());
-        return { bg, en: en || bg };
+        const [bg = "", en = "", ro = ""] = line.split("|").map((part) => part.trim());
+        return { bg, en: en || bg, ...(ro ? { ro } : {}) };
       }),
     opensAt: toIso(form.opensAt),
     closesAt: toIso(form.closesAt),
     drawAt: toIso(form.drawAt),
-    rules: { bg: form.rulesBg.trim(), en: form.rulesEn.trim() || form.rulesBg.trim() },
+    rules: {
+      bg: form.rulesBg.trim(),
+      en: form.rulesEn.trim() || form.rulesBg.trim(),
+      ...(form.rulesRo.trim() ? { ro: form.rulesRo.trim() } : {}),
+    },
   };
 }
 
@@ -152,6 +166,15 @@ export function Tombolas() {
             onChange={(e) => set({ rulesEn: e.target.value })}
           />
         </div>
+        <div className="field">
+          <label htmlFor="tombola-rules-ro">{t("admin.tombola.rulesRo")}</label>
+          <textarea
+            id="tombola-rules-ro"
+            rows={8}
+            value={form.rulesRo}
+            onChange={(e) => set({ rulesRo: e.target.value })}
+          />
+        </div>
         <div className="row">
           <button type="submit" className="btn">
             {editing ? t("admin.tombola.save") : t("admin.tombola.create")}
@@ -170,9 +193,7 @@ export function Tombolas() {
           </p>
           <ul className="checklist">
             {item.prizes.map((prize, i) => (
-              <li key={i}>
-                {prize.bg} / {prize.en}
-              </li>
+              <li key={i}>{[prize.bg, prize.en, prize.ro].filter(Boolean).join(" / ")}</li>
             ))}
           </ul>
           <p className="note">
@@ -188,12 +209,13 @@ export function Tombolas() {
                   setEditing(item.id);
                   setForm({
                     name: item.name,
-                    prizes: item.prizes.map((p) => `${p.bg} | ${p.en}`).join("\n"),
+                    prizes: item.prizes.map((p) => [p.bg, p.en, p.ro].filter(Boolean).join(" | ")).join("\n"),
                     opensAt: toLocal(item.opensAt),
                     closesAt: toLocal(item.closesAt),
                     drawAt: toLocal(item.drawAt),
                     rulesBg: item.rules.bg,
                     rulesEn: item.rules.en,
+                    rulesRo: item.rules.ro ?? "",
                   });
                   window.scrollTo({ top: 0 });
                 }}

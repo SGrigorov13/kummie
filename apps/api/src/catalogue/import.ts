@@ -1,5 +1,6 @@
 import type { ImportIssue, ImportIssueCode, ProductInput } from "@kummie/contracts";
 import { parseEuroToCents, type Country } from "@kummie/core";
+import { staffText } from "./text";
 
 /**
  * Product import from a CSV file (Admin → Каталог → Импорт). One row = one version (variant) of a
@@ -24,6 +25,11 @@ export const IMPORT_COLUMNS: readonly ImportColumn[] = [
   { key: "title", required: true, help: "Заглавие, както се вижда в магазина." },
   { key: "summary_bg", required: false, help: "Кратко описание на български." },
   { key: "summary_en", required: false, help: "Кратко описание на английски." },
+  {
+    key: "summary_ro",
+    required: false,
+    help: "Кратко описание на румънски (празно = показва се английското).",
+  },
   {
     key: "subcategory",
     required: true,
@@ -50,13 +56,20 @@ export const IMPORT_COLUMNS: readonly ImportColumn[] = [
   { key: "price_eur", required: true, help: "Цена в евро с ДДС, напр. 29,90." },
   { key: "dispatch_bg", required: true, help: "Срок за изпращане на български (напр. 3–5 работни дни)." },
   { key: "dispatch_en", required: true, help: "Срок за изпращане на английски." },
+  { key: "dispatch_ro", required: false, help: "Срок за изпращане на румънски." },
   { key: "regions", required: false, help: "Държави за доставка: BG,RO,GR (празно = BG,RO,GR)." },
   { key: "manufacturer", required: true, help: "Производител (име и адрес) — GPSR." },
   { key: "eu_responsible", required: false, help: "Отговорно лице в ЕС — празно = това от Админ → Фирма." },
   { key: "safety_bg", required: false, help: "Информация за безопасност на български." },
   { key: "safety_en", required: false, help: "Информация за безопасност на английски." },
+  { key: "safety_ro", required: false, help: "Информация за безопасност на румънски." },
   { key: "warnings_bg", required: false, help: "Предупреждения на български, разделени с |" },
   { key: "warnings_en", required: false, help: "Предупреждения на английски, разделени с | (същия брой)." },
+  {
+    key: "warnings_ro",
+    required: false,
+    help: "Предупреждения на румънски, разделени с | (същия брой или празно).",
+  },
   {
     key: "safety_none",
     required: false,
@@ -67,6 +80,11 @@ export const IMPORT_COLUMNS: readonly ImportColumn[] = [
     key: "returns_en",
     required: false,
     help: "Изключения при връщане на английски, разделени с | (същия брой).",
+  },
+  {
+    key: "returns_ro",
+    required: false,
+    help: "Изключения при връщане на румънски, разделени с | (същия брой или празно).",
   },
   { key: "returns_none", required: false, help: "1/да, ако няма изключения извън законовите." },
   {
@@ -80,6 +98,7 @@ const PRODUCT_KEYS = [
   "title",
   "summary_bg",
   "summary_en",
+  "summary_ro",
   "subcategory",
   "group",
   "sourcing",
@@ -87,16 +106,20 @@ const PRODUCT_KEYS = [
   "limited",
   "dispatch_bg",
   "dispatch_en",
+  "dispatch_ro",
   "regions",
   "manufacturer",
   "eu_responsible",
   "safety_bg",
   "safety_en",
+  "safety_ro",
   "warnings_bg",
   "warnings_en",
+  "warnings_ro",
   "safety_none",
   "returns_bg",
   "returns_en",
+  "returns_ro",
   "returns_none",
   "publish",
 ] as const;
@@ -253,14 +276,22 @@ export function productsFromCsv(
         .split("|")
         .map((s) => s.trim())
         .filter(Boolean);
-    const pairs = (bgKey: (typeof PRODUCT_KEYS)[number], enKey: (typeof PRODUCT_KEYS)[number]) => {
+    const texts = (kind: "warnings" | "returns") => {
+      const bgKey = `${kind}_bg` as const;
+      const enKey = `${kind}_en` as const;
       const bg = list(bgKey);
       const en = list(enKey);
+      const ro = list(`${kind}_ro`);
       if (bg.length !== en.length) {
         issue(line, bg.length > en.length ? enKey : bgKey, "missing_translation");
         return [];
       }
-      return bg.map((entry, i) => ({ bg: entry, en: en[i] ?? "" }));
+      // Romanian may be left out, but a partial list would put texts next to the wrong item.
+      if (ro.length > 0 && ro.length !== bg.length) {
+        issue(line, `${kind}_ro`, "missing_translation");
+        return [];
+      }
+      return bg.map((entry, i) => staffText(entry, en[i] ?? "", ro[i]));
     };
 
     const title = value("title");
@@ -294,6 +325,8 @@ export function productsFromCsv(
     const safetyEn = value("safety_en");
     if (Boolean(safetyBg) !== Boolean(safetyEn))
       issue(line, safetyBg ? "safety_en" : "safety_bg", "missing_translation");
+    const safetyRo = value("safety_ro");
+    if (safetyRo && !safetyBg) issue(line, "safety_bg", "missing_translation");
 
     const variants: ProductInput["variants"] = [];
     for (const r of rows) {
@@ -316,7 +349,7 @@ export function productsFromCsv(
       input: {
         slug,
         title,
-        summary: { bg: value("summary_bg"), en: value("summary_en") },
+        summary: staffText(value("summary_bg"), value("summary_en"), value("summary_ro")),
         subcategoryId: subcategory,
         groupId: group || null,
         sourcing: (SOURCING as readonly string[]).includes(sourcing)
@@ -329,14 +362,14 @@ export function productsFromCsv(
         exchangeOnly: false,
         variants,
         compliance: {
-          dispatchEstimate: { bg: value("dispatch_bg"), en: value("dispatch_en") },
+          dispatchEstimate: staffText(value("dispatch_bg"), value("dispatch_en"), value("dispatch_ro")),
           deliveryRegions: regions,
           manufacturer: value("manufacturer"),
           euResponsiblePerson: value("eu_responsible") || ctx.defaultEuResponsible || "",
-          safetyInfo: safetyBg && safetyEn ? { bg: safetyBg, en: safetyEn } : null,
-          warnings: pairs("warnings_bg", "warnings_en"),
+          safetyInfo: safetyBg && safetyEn ? staffText(safetyBg, safetyEn, safetyRo) : null,
+          warnings: texts("warnings"),
           safetyNone: flag("safety_none"),
-          returnExceptions: pairs("returns_bg", "returns_en"),
+          returnExceptions: texts("returns"),
           returnExceptionsNone: flag("returns_none"),
         },
       },
@@ -361,6 +394,7 @@ export function importTemplateCsv(
     title: "KUMMIE Example Pouch",
     summary_bg: "Несесер с KUMMIE звезда.",
     summary_en: "Pouch with the KUMMIE star.",
+    summary_ro: "Portfard cu steaua KUMMIE.",
     subcategory: "pouches",
     group: "",
     sourcing: "KUMMIE_ORIGINAL",
@@ -371,6 +405,7 @@ export function importTemplateCsv(
     price_eur: "12,90",
     dispatch_bg: "3–5 работни дни",
     dispatch_en: "3–5 working days",
+    dispatch_ro: "3–5 zile lucrătoare",
     regions: "BG,RO,GR",
     manufacturer: "Пример ООД, ул. Примерна 1, София",
     eu_responsible: "",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { format, messages, t } from "./index";
+import { format, messages, ro, t, type MessageKey } from "./index";
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).toSorted();
 
@@ -12,6 +12,21 @@ describe("i18n", () => {
         expect(value.trim(), `${locale}.${key}`).not.toBe("");
       }
     }
+  });
+
+  it("has every customer text in Romanian; only the D-115 exceptions fall back to English", () => {
+    const fallback = (key: string) =>
+      (/^(admin|dev|mobile|article|poll|quiz)\./.test(key) && key !== "article.related") ||
+      ["magazineLead", "teenNote", "langSwitch"].includes(key);
+    const expected = Object.keys(messages.bg).filter((key) => !fallback(key));
+    expect(Object.keys(ro).toSorted()).toEqual(expected.toSorted());
+    for (const [key, value] of Object.entries(ro)) {
+      expect(value.trim(), key).not.toBe("");
+      // Comma-below letters (ș, ț), never the old cedilla ones; no Cyrillic left behind.
+      expect(value, key).not.toMatch(/[şţŞŢ]|\p{Script=Cyrillic}/u);
+      expect(placeholders(value), key).toEqual(placeholders(messages.bg[key as MessageKey]));
+    }
+    expect(messages.ro["admin.save"]).toBe(messages.en["admin.save"]);
   });
 
   it("uses the same placeholders in both languages", () => {
@@ -27,7 +42,7 @@ describe("i18n", () => {
   });
 
   it("keeps the promo bar in line with the delivery and Kummies rules (D-112, D-093, D-027)", () => {
-    for (const locale of ["bg", "en"] as const) {
+    for (const locale of ["bg", "en", "ro"] as const) {
       const m = messages[locale];
       expect(m["promo.bar.chingu"]).toBe("YOUR K-POP CHINGU");
       // The free-delivery amount is never typed in: it is the threshold of the customer's country.
@@ -36,18 +51,28 @@ describe("i18n", () => {
       expect(m["promo.bar.delivery"]).toMatch(/\{amount\}/);
       expect(m["promo.bar.kummies"]).toMatch(/30/);
       // The brand star separates the segments, never a typed "*".
-      for (const key of ["promo.bar.chingu", "promo.bar.delivery", "promo.bar.kummies", "promo.bar.clubFree", "promo.bar.allInOne"] as const) {
+      for (const key of [
+        "promo.bar.chingu",
+        "promo.bar.delivery",
+        "promo.bar.kummies",
+        "promo.bar.clubFree",
+        "promo.bar.allInOne",
+      ] as const) {
         expect(m[key], `${locale}.${key}`).not.toMatch(/[*★]/);
       }
     }
-    expect(t("bg", "promo.bar.delivery", { country: "РУМЪНИЯ", amount: "60 €" })).toBe("БЕЗПЛАТНА ДОСТАВКА ДО РУМЪНИЯ ОТ 60 €");
-    expect(t("en", "promo.bar.delivery", { country: "GREECE", amount: "€80" })).toBe("FREE DELIVERY TO GREECE FROM €80");
+    expect(t("bg", "promo.bar.delivery", { country: "РУМЪНИЯ", amount: "60 €" })).toBe(
+      "БЕЗПЛАТНА ДОСТАВКА ДО РУМЪНИЯ ОТ 60 €",
+    );
+    expect(t("en", "promo.bar.delivery", { country: "GREECE", amount: "€80" })).toBe(
+      "FREE DELIVERY TO GREECE FROM €80",
+    );
   });
 });
 
 describe("Kummies expiry reminders (D-031)", () => {
   it("keep push copy under 60 characters with a 4-digit count", () => {
-    for (const locale of ["bg", "en"] as const) {
+    for (const locale of ["bg", "en", "ro"] as const) {
       for (const key of ["kummies.reminder14", "kummies.reminder3", "kummies.reminder1"] as const) {
         expect(t(locale, key, { count: 1000 }).length, `${locale}.${key}`).toBeLessThanOrEqual(60);
       }

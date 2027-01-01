@@ -45,7 +45,7 @@ export function SearchForm() {
 }
 
 /** Each language in its own words, for screen readers. */
-const LANGUAGE_NAMES: Record<Locale, string> = { bg: "Български", en: "English" };
+const LANGUAGE_NAMES: Record<Locale, string> = { bg: "Български", en: "English", ro: "Română" };
 
 export function HeaderTools() {
   const t = useT();

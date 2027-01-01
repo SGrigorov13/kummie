@@ -6,7 +6,7 @@ import type {
   StaffComplaintInput,
 } from "@kummie/contracts";
 import { addDays, businessDay, complaintDueOn, complaintNumber, complaintReminderDue } from "@kummie/core";
-import { t, type MessageKey } from "@kummie/i18n";
+import { t, type MessageKey, type Locale } from "@kummie/i18n";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { loadCompanySettings } from "../admin/settings-routes";
 import type { Database } from "../db/client";
@@ -83,7 +83,7 @@ export async function orderComplaints(db: Database, orderId: string): Promise<Or
   }));
 }
 
-const demandLabel = (locale: "bg" | "en", demand: Row["demand"]) =>
+const demandLabel = (locale: Locale, demand: Row["demand"]) =>
   t(locale, `complaint.demand.${demand}` as MessageKey);
 
 /** The customer's copy with the register number (ЗЗП: a document with the entry number). */

@@ -1,3 +1,4 @@
+import type { Locale } from "@kummie/core";
 /**
  * Email adapter (SMTP provider; Mailpit locally via docker-compose, optional).
  * Order-status mail is transactional and is never bundled with marketing.
@@ -16,7 +17,7 @@ export type EmailMessage = {
   documentIds?: string[];
   /** Files to attach, filled in by the sender right before sending. */
   attachments?: { filename: string; content: Uint8Array; contentType: string }[];
-  locale: "bg" | "en";
+  locale: Locale;
   category: EmailCategory;
   /** De-duplicates retries from the tick worker. */
   idempotencyKey: string;

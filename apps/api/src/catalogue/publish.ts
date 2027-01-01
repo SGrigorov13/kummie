@@ -2,6 +2,7 @@ import { badgeProblems, missingComplianceFields, type ComplianceField, type Coun
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { productCompliance, products, supplierOffers, variants } from "../db/schema";
+import { staffText } from "./text";
 
 export class PublishBlockedError extends Error {
   constructor(readonly missing: ComplianceField[]) {
@@ -43,7 +44,7 @@ export async function loadComplianceDraft(db: Database, productId: string, requi
     isLimited: product.isLimited,
     versions: active.map((v) => v.version),
     pricesCents: active.map((v) => v.priceCents),
-    dispatchEstimate: c ? { bg: c.dispatchEstimateBg ?? "", en: c.dispatchEstimateEn ?? "" } : null,
+    dispatchEstimate: c ? staffText(c.dispatchEstimateBg, c.dispatchEstimateEn, c.dispatchEstimateRo) : null,
     deliveryRegions: (c?.deliveryRegions ?? []) as Country[],
     manufacturer: c?.manufacturer ?? null,
     euResponsiblePerson: c?.euResponsiblePerson ?? null,

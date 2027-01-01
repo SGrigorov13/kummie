@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { Star } from "@kummie/brand/react";
-import { promoBarSegments } from "@kummie/core";
+import { INTL_LOCALE, promoBarSegments } from "@kummie/core";
 import { PROMO_DISMISSED_KEY } from "@/lib/promo";
 import { useFreeShipping } from "@/lib/free-shipping";
 import { useLocale, useT } from "@/lib/locale";
@@ -29,7 +29,7 @@ export function PromoBar() {
   const locale = useLocale();
   // The free-delivery threshold of the cart's country (D-093): true for the customer reading it.
   const { countryName, amount } = useFreeShipping();
-  const country = countryName.toLocaleUpperCase(locale === "bg" ? "bg-BG" : "en-GB");
+  const country = countryName.toLocaleUpperCase(INTL_LOCALE[locale]);
   const segments = promoBarSegments({ teen: false, shopHidden: useShopHidden() });
   return (
     <section className="promo" aria-label={t("promoRegion")}>

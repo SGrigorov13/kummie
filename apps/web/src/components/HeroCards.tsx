@@ -1,6 +1,7 @@
 import { Star } from "@kummie/brand/react";
 import type { ArticleSummary, Comeback, HeroCard, ProductCard } from "@kummie/contracts";
 import {
+  contentLocale,
   formatMoneyShort,
   REFERRAL_FIRST_KUMMIES,
   REFERRAL_ORDER_FROM_CENTS,
@@ -15,6 +16,7 @@ import { Price } from "./Price";
 import { ProductPhoto } from "./ProductShot";
 import { ReferLink } from "./ReferLink";
 import { ShopOnly } from "./ShopOnly";
+import { LangTag } from "./StaffText";
 
 /** Card width: about a third of the collage, most of the screen on a phone. */
 const HERO_SIZES = "(min-width: 768px) 260px, 72vw";
@@ -108,7 +110,7 @@ function EventCard({ event, locale }: { event: Comeback; locale: Locale }) {
       </time>
       <span className="hero-card__body">
         <strong className="hero-card__title">{event.groupName}</strong>
-        <span>{event.title}</span>
+        <span lang={contentLocale(locale)}>{event.title}</span>
         <span className="hero-card__note">
           {t(locale, `comeback.kind.${event.kind}`)} ·{" "}
           {t(locale, "comeback.source", { source: event.sourceName })}
@@ -135,7 +137,10 @@ function ArticleCard({ article, locale }: { article: ArticleSummary; locale: Loc
       </span>
       <span className="hero-card__body">
         <span className="label">{t(locale, "magazine")}</span>
-        <strong className="hero-card__title">{article.title}</strong>
+        <strong className="hero-card__title" lang={contentLocale(locale)}>
+          {article.title}
+        </strong>
+        {contentLocale(locale) === locale ? null : <LangTag locale={locale} />}
       </span>
     </Link>
   );

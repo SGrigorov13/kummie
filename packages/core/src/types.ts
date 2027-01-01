@@ -1,7 +1,8 @@
 import type { SubcategoryId } from "./taxonomy";
 
-export type Locale = "bg" | "en";
-export const LOCALES = ["bg", "en"] as const satisfies readonly Locale[];
+/** Languages of the site: routes /bg, /en, /ro (D-115). */
+export type Locale = "bg" | "en" | "ro";
+export const LOCALES = ["bg", "en", "ro"] as const satisfies readonly Locale[];
 export const DEFAULT_LOCALE: Locale = "bg";
 
 export function isLocale(value: string): value is Locale {
@@ -11,7 +12,32 @@ export function isLocale(value: string): value is Locale {
 /** Countries with a VAT rate in the table. Poland follows about a month after launch. */
 export type Country = "BG" | "RO" | "GR" | "PL";
 
-export type Localized = { bg: string; en: string };
+/** Text written by staff. Romanian is optional: see `localized`. */
+export type Localized = { bg: string; en: string; ro?: string | undefined };
+
+/**
+ * Languages the editorial content is written in: Magazine, Chingu Desk, polls, quizzes, comebacks
+ * and group descriptions stay in Bulgarian and English until February 2027 (D-115).
+ */
+export type ContentLocale = "bg" | "en";
+
+/** The language editorial content is shown in: Romanian pages show it in English. */
+export function contentLocale(locale: Locale): ContentLocale {
+  return locale === "bg" ? "bg" : "en";
+}
+
+/**
+ * Staff text in the visitor's language. A missing Romanian text falls back to English and `lang`
+ * says so, so the page can mark it (D-115: no empty places, no machine translation).
+ */
+export function localized(value: Localized, locale: Locale): { text: string; lang: Locale } {
+  if (locale !== "ro") return { text: value[locale], lang: locale };
+  const own = value.ro?.trim();
+  return own ? { text: own, lang: "ro" } : { text: value.en, lang: "en" };
+}
+
+/** BCP 47 tags for `Intl` dates and numbers. */
+export const INTL_LOCALE: Record<Locale, string> = { bg: "bg-BG", en: "en-GB", ro: "ro-RO" };
 
 export type Sourcing = "OFFICIAL" | "KUMMIE_ORIGINAL" | "LICENSED" | "SUPPLIER_DIRECT";
 export type ProductState = "LIMITED" | "NEW_DROP" | "IN_STOCK_EU" | "PRE_ORDER";

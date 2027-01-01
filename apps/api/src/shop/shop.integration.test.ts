@@ -127,6 +127,18 @@ describe.skipIf(!safe)("cart, checkout and payment on PostgreSQL", () => {
     expect(cart.quote.freeShippingFromCents).toBe(6000);
   });
 
+  it("starts a cart from the Romanian site with delivery to Romania; the customer's choice wins (D-120)", async () => {
+    expect((await call("GET", "/cart?country=RO")).json().country).toBe("RO");
+    expect((await call("GET", "/cart")).json().country).toBe("BG");
+    // Greece is not open yet: no promise of delivery there (D-102).
+    expect((await call("GET", "/cart?country=GR")).json().country).toBe("BG");
+    const add = await call("PUT", "/cart/lines?country=RO", { variantId: cheap.id, qty: 1, add: true });
+    expect(add.json().country).toBe("RO");
+    const cookie = cookieOf(add, "kummie_cart");
+    await call("PUT", "/cart/country", { country: "BG" }, { cookie });
+    expect((await call("GET", "/cart?country=RO", undefined, { cookie })).json().country).toBe("BG");
+  });
+
   it("uses Bulgarian VAT before the OSS date and the admin's delivery fee per country", async () => {
     const add = await call("PUT", "/cart/lines", { variantId: cheap.id, qty: 1, add: true });
     const cookie = cookieOf(add, "kummie_cart");

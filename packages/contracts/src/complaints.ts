@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SiteLocale } from "./catalogue";
 
 /** What the customer asks for (repair, replacement, price reduction or money back). */
 export const ComplaintDemand = z.enum(["repair", "replacement", "price_reduction", "refund"]);
@@ -26,7 +27,7 @@ export const StaffComplaintInput = z.object({
   channel: z.enum(["email", "phone", "in_person"]),
   /** The day it was received (Sofia), when entered later. */
   receivedOn: z.iso.date(),
-  locale: z.enum(["bg", "en"]),
+  locale: SiteLocale,
 });
 export type StaffComplaintInput = z.infer<typeof StaffComplaintInput>;
 

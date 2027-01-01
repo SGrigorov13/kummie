@@ -57,9 +57,10 @@ export async function isShopHidden(): Promise<boolean> {
 
 /** Subcategory id → its category and names (for labels and links). */
 export function subcategoryIndex(categories: readonly Category[]) {
-  const index = new Map<string, { category: Category; bg: string; en: string }>();
+  const index = new Map<string, { category: Category; bg: string; en: string; ro: string }>();
   for (const category of categories) {
-    for (const sub of category.subcategories) index.set(sub.id, { category, bg: sub.bg, en: sub.en });
+    for (const sub of category.subcategories)
+      index.set(sub.id, { category, bg: sub.bg, en: sub.en, ro: sub.ro });
   }
   return index;
 }
