@@ -52,6 +52,7 @@ export const en: Messages = {
   complaints: "Complaints",
 
   // ---- Cookie banner ----
+  cookieMore: "More about cookies",
   cookieTitle: "Cookies",
   cookie: "We only use the cookies the site needs to work. There is no analytics and no advertising.",
   cookieOk: "Essential only",
@@ -77,6 +78,7 @@ export const en: Messages = {
   "install.ios3": "Tap “Add”.",
   "install.other": "Open the browser menu and choose “Install” or “Add to Home screen”.",
   "offline.title": "No internet connection",
+  "offline.lead": "Check your Wi-Fi or mobile data and try again.",
   "offline.retry": "Try again",
   "offline.recent": "Recently opened pages",
   "offline.cart": "Your cart is saved. You need a connection to order and pay.",
