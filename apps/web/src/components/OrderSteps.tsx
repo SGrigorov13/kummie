@@ -10,11 +10,11 @@ export function OrderSteps({ current, locale }: { current: 1 | 2; locale: Locale
       {STEPS.map((key, i) => (
         <li
           key={key}
-          className={i < current ? "steps__item steps__item--done" : "steps__item"}
+          className={i + 1 < current ? "steps__item steps__item--done" : "steps__item"}
           aria-current={i + 1 === current ? "step" : undefined}
         >
           <span className="steps__n" aria-hidden="true">
-            {i + 1}
+            {i + 1 < current ? "✓" : i + 1}
           </span>
           <span>{t(locale, key)}</span>
         </li>

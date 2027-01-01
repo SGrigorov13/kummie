@@ -8,7 +8,6 @@ import { Badge } from "@/components/Badge";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FreeShippingNote } from "@/components/FreeShippingNote";
 import { PreOrderNote } from "@/components/PreOrderNote";
-import { Price } from "@/components/Price";
 import { ArticleList } from "@/components/ArticleView";
 import { ContentLangNote, StaffText } from "@/components/StaffText";
 import { ProductPhoto, ProductShot } from "@/components/ProductShot";
@@ -17,6 +16,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { href, localeParam } from "@/lib/paths";
 import { absolute, alternates, breadcrumbs, shareCard } from "@/lib/seo";
 import { ProductActions } from "./ProductActions";
+import { ChosenPrice, VersionChoice } from "./VersionChoice";
 
 /** The photo column is 5/12 of the page from 768 px (max ~1200 px wide), the full width below. */
 const PRODUCT_SIZES = "(min-width: 768px) min(42vw, 500px), 100vw";
@@ -142,162 +142,164 @@ export default async function ProductPage({ params }: Props) {
   };
 
   return (
-    <div className="wrap section">
-      <JsonLd data={structured} />
-      <Breadcrumbs items={crumbs} locale={locale} />
-      <div className="product">
-        <div className="product__media">
-          <ProductShot product={product} locale={locale} sizes={PRODUCT_SIZES} eager />
-          {product.images.length > 1 ? (
-            <div className="product__more">
-              {product.images.slice(1).map((image) => (
-                <ProductPhoto key={image.url} image={image} locale={locale} sizes={THUMB_SIZES} />
-              ))}
-            </div>
-          ) : null}
-        </div>
-        <div className="product__info">
-          <p className="label">
-            {sub ? (
-              <Link href={href(locale, `/shop?cat=${sub.category.id}&sub=${product.subcategoryId}`)}>
-                {sub[locale]}
-              </Link>
+    <VersionChoice variants={product.variants}>
+      <div className="wrap section">
+        <JsonLd data={structured} />
+        <Breadcrumbs items={crumbs} locale={locale} />
+        <div className="product">
+          <div className="product__media">
+            <ProductShot product={product} locale={locale} sizes={PRODUCT_SIZES} eager />
+            {product.images.length > 1 ? (
+              <div className="product__more">
+                {product.images.slice(1).map((image) => (
+                  <ProductPhoto key={image.url} image={image} locale={locale} sizes={THUMB_SIZES} />
+                ))}
+              </div>
             ) : null}
-            {product.groupName ? ` · ${product.groupName}` : ""}
-          </p>
-          <h1 className="product__title">{product.title}</h1>
-          <div className="badges">
-            <Badge id={product.sourcing} locale={locale} />
-            {product.stateBadge ? <Badge id={product.stateBadge} locale={locale} /> : null}
           </div>
-          {product.isDemo ? <p className="demo-line">{t(locale, "demo")}</p> : null}
-          <Price cents={product.priceCents} locale={locale} large kummiesOnly={product.exchangeOnly} />
-          {product.exchangeOnly ? <p className="muted">{t(locale, "exchange.rules")}</p> : null}
-          <p className="muted price-note">
-            {t(locale, "priceNote", { countries: countryNames(locale, markets) })} {t(locale, "deliveryFrom")}{" "}
-            <FreeShippingNote />
-          </p>
-          <p>
-            <StaffText value={product.summary} locale={locale} />
-          </p>
-          {product.preOrder ? (
-            <PreOrderNote
-              releaseDate={product.releaseDate}
-              windows={product.deliveryWindows}
-              estimate={compliance.dispatchEstimate}
+          <div className="product__info">
+            <p className="label">
+              {sub ? (
+                <Link href={href(locale, `/shop?cat=${sub.category.id}&sub=${product.subcategoryId}`)}>
+                  {sub[locale]}
+                </Link>
+              ) : null}
+              {product.groupName ? ` · ${product.groupName}` : ""}
+            </p>
+            <h1 className="product__title">{product.title}</h1>
+            <div className="badges">
+              <Badge id={product.sourcing} locale={locale} />
+              {product.stateBadge ? <Badge id={product.stateBadge} locale={locale} /> : null}
+            </div>
+            {product.isDemo ? <p className="demo-line">{t(locale, "demo")}</p> : null}
+            <ChosenPrice exchangeOnly={product.exchangeOnly} />
+            {product.exchangeOnly ? <p className="muted">{t(locale, "exchange.rules")}</p> : null}
+            <p className="muted price-note">
+              {t(locale, "priceNote", { countries: countryNames(locale, markets) })}{" "}
+              {t(locale, "deliveryFrom")} <FreeShippingNote />
+            </p>
+            <p>
+              <StaffText value={product.summary} locale={locale} />
+            </p>
+            {product.preOrder ? (
+              <PreOrderNote
+                releaseDate={product.releaseDate}
+                windows={product.deliveryWindows}
+                estimate={compliance.dispatchEstimate}
+              />
+            ) : null}
+            <ProductActions
+              slug={product.slug}
+              exchangeOnly={product.exchangeOnly}
+              preOrder={product.preOrder}
             />
-          ) : null}
-          <ProductActions
-            slug={product.slug}
-            variants={product.variants}
-            exchangeOnly={product.exchangeOnly}
-          />
-          <ul className="calm">
-            <li>{t(locale, "trust.withdrawal")}</li>
-            <li>{t(locale, "guarantee")}</li>
-            <li>{t(locale, "trust.noCustoms")}</li>
-          </ul>
+            <ul className="calm">
+              <li>{t(locale, "trust.withdrawal")}</li>
+              <li>{t(locale, "guarantee")}</li>
+              <li>{t(locale, "trust.noCustoms")}</li>
+            </ul>
 
-          <h2 className="h3">{t(locale, "facts")}</h2>
-          <dl className="facts">
-            <div>
-              <dt>{t(locale, "version")}</dt>
-              <dd>{versions}</dd>
-            </div>
-            <div>
-              <dt>{t(locale, "sourcing")}</dt>
-              <dd>
-                {badgeSpec(product.sourcing)[locale]} — {t(locale, `sourcing.${product.sourcing}`)}
-              </dd>
-            </div>
-            <div>
-              <dt>{t(locale, "dispatch")}</dt>
-              <dd>
-                {product.deliveryWindows.BG ? (
-                  <>
-                    {markets
-                      .filter((c) => product.deliveryWindows[c] && compliance.deliveryRegions.includes(c))
-                      .map((c) => (
-                        <span key={c} style={{ display: "block" }}>
-                          {t(locale, "delivery.expectedTo", {
-                            country: t(locale, `country.${c}`),
-                            window: formatDeliveryWindow(
-                              product.deliveryWindows[c] as DeliveryWindow,
-                              locale,
-                            ),
-                          })}
-                        </span>
+            <h2 className="h3">{t(locale, "facts")}</h2>
+            <dl className="facts">
+              <div>
+                <dt>{t(locale, "version")}</dt>
+                <dd>{versions}</dd>
+              </div>
+              <div>
+                <dt>{t(locale, "sourcing")}</dt>
+                <dd>
+                  {badgeSpec(product.sourcing)[locale]} — {t(locale, `sourcing.${product.sourcing}`)}
+                </dd>
+              </div>
+              <div>
+                <dt>{t(locale, "dispatch")}</dt>
+                <dd>
+                  {product.deliveryWindows.BG ? (
+                    <>
+                      {markets
+                        .filter((c) => product.deliveryWindows[c] && compliance.deliveryRegions.includes(c))
+                        .map((c) => (
+                          <span key={c} style={{ display: "block" }}>
+                            {t(locale, "delivery.expectedTo", {
+                              country: t(locale, `country.${c}`),
+                              window: formatDeliveryWindow(
+                                product.deliveryWindows[c] as DeliveryWindow,
+                                locale,
+                              ),
+                            })}
+                          </span>
+                        ))}
+                      <span className="muted" style={{ display: "block" }}>
+                        {t(locale, "delivery.note")}
+                      </span>
+                    </>
+                  ) : (
+                    <StaffText value={compliance.dispatchEstimate} locale={locale} />
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>{t(locale, "regions")}</dt>
+                <dd>
+                  {compliance.deliveryRegions.map((country) => t(locale, `country.${country}`)).join(", ")}
+                </dd>
+              </div>
+              <div>
+                <dt>{t(locale, "maker")}</dt>
+                <dd>{compliance.manufacturer}</dd>
+              </div>
+              <div>
+                <dt>{t(locale, "responsible")}</dt>
+                <dd>{compliance.euResponsiblePerson}</dd>
+              </div>
+              <div>
+                <dt>{t(locale, "safety")}</dt>
+                <dd>
+                  {hasSafety ? (
+                    <ul className="plain">
+                      {compliance.safetyInfo ? (
+                        <li>
+                          <StaffText value={compliance.safetyInfo} locale={locale} />
+                        </li>
+                      ) : null}
+                      {compliance.warnings.map((warning) => (
+                        <li key={warning.en}>
+                          <StaffText value={warning} locale={locale} />
+                        </li>
                       ))}
-                    <span className="muted" style={{ display: "block" }}>
-                      {t(locale, "delivery.note")}
-                    </span>
-                  </>
-                ) : (
-                  <StaffText value={compliance.dispatchEstimate} locale={locale} />
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>{t(locale, "regions")}</dt>
-              <dd>
-                {compliance.deliveryRegions.map((country) => t(locale, `country.${country}`)).join(", ")}
-              </dd>
-            </div>
-            <div>
-              <dt>{t(locale, "maker")}</dt>
-              <dd>{compliance.manufacturer}</dd>
-            </div>
-            <div>
-              <dt>{t(locale, "responsible")}</dt>
-              <dd>{compliance.euResponsiblePerson}</dd>
-            </div>
-            <div>
-              <dt>{t(locale, "safety")}</dt>
-              <dd>
-                {hasSafety ? (
-                  <ul className="plain">
-                    {compliance.safetyInfo ? (
-                      <li>
-                        <StaffText value={compliance.safetyInfo} locale={locale} />
-                      </li>
-                    ) : null}
-                    {compliance.warnings.map((warning) => (
-                      <li key={warning.en}>
-                        <StaffText value={warning} locale={locale} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  t(locale, "noWarnings")
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>{t(locale, "returnsNote")}</dt>
-              <dd>
-                {compliance.returnExceptions.length > 0 ? (
-                  <ul className="plain">
-                    {compliance.returnExceptions.map((note) => (
-                      <li key={note.en}>
-                        <StaffText value={note} locale={locale} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  t(locale, "noReturnExceptions")
-                )}
-              </dd>
-            </div>
-          </dl>
-          {related.length > 0 ? (
-            <section>
-              <h2 className="h3">{t(locale, "article.related")}</h2>
-              <ContentLangNote locale={locale} />
-              <ArticleList items={related} locale={locale} />
-            </section>
-          ) : null}
+                    </ul>
+                  ) : (
+                    t(locale, "noWarnings")
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>{t(locale, "returnsNote")}</dt>
+                <dd>
+                  {compliance.returnExceptions.length > 0 ? (
+                    <ul className="plain">
+                      {compliance.returnExceptions.map((note) => (
+                        <li key={note.en}>
+                          <StaffText value={note} locale={locale} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    t(locale, "noReturnExceptions")
+                  )}
+                </dd>
+              </div>
+            </dl>
+            {related.length > 0 ? (
+              <section>
+                <h2 className="h3">{t(locale, "article.related")}</h2>
+                <ContentLangNote locale={locale} />
+                <ArticleList items={related} locale={locale} />
+              </section>
+            ) : null}
+          </div>
         </div>
       </div>
-    </div>
+    </VersionChoice>
   );
 }

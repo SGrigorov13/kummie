@@ -28,7 +28,15 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
   const minPrice = db
     .select({
       productId: variants.productId,
-      priceCents: sql<number>`min(${variants.priceCents})`.as("price_cents"),
+      // Versions nobody can buy now do not set the price, unless none can be bought.
+      priceCents:
+        sql<number>`coalesce(min(${variants.priceCents}) filter (where ${supplierAvailable()}), min(${variants.priceCents}))`.as(
+          "price_cents",
+        ),
+      priceVaries:
+        sql<boolean>`case when bool_or(${supplierAvailable()}) then count(distinct ${variants.priceCents}) filter (where ${supplierAvailable()}) > 1 else count(distinct ${variants.priceCents}) > 1 end`.as(
+          "price_varies",
+        ),
     })
     .from(variants)
     .where(eq(variants.active, true))
@@ -94,6 +102,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     exchangeOnly: products.exchangeOnly,
     isDemo: products.isDemo,
     priceCents: minPrice.priceCents,
+    priceVaries: minPrice.priceVaries,
   };
 
   type CardRow = {
@@ -110,6 +119,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     exchangeOnly: boolean;
     isDemo: boolean;
     priceCents: number;
+    priceVaries: boolean;
   };
 
   function toCard(row: CardRow, img: typeof productImages.$inferSelect | undefined): ProductCard {
@@ -125,6 +135,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
       isLimited: row.isLimited,
       exchangeOnly: row.exchangeOnly,
       priceCents: Number(row.priceCents),
+      priceVaries: row.priceVaries,
       currency: "EUR",
       image: img ? image(img, row.title) : null,
       isDemo: row.isDemo,

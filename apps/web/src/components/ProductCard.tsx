@@ -22,7 +22,12 @@ export function ProductCard({ product, locale }: { product: CardData; locale: Lo
         <div className="badges">
           <Badge id={product.sourcing} locale={locale} />
         </div>
-        <Price cents={product.priceCents} locale={locale} kummiesOnly={product.exchangeOnly} />
+        <Price
+          cents={product.priceCents}
+          locale={locale}
+          kummiesOnly={product.exchangeOnly}
+          from={product.priceVaries}
+        />
         {product.stateBadge ? (
           <div className="badges">
             <Badge id={product.stateBadge} locale={locale} />

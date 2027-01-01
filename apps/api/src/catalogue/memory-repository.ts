@@ -31,6 +31,7 @@ export function createMemoryCatalogueRepository(
       isLimited: p.isLimited,
       exchangeOnly: false,
       priceCents: p.priceCents,
+      priceVaries: false,
       currency: "EUR",
       image: null,
       isDemo: p.demo,

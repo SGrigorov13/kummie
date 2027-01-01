@@ -334,6 +334,10 @@ export const en: Messages = {
   "shop.invoice": "I need an invoice",
   // Shop, product, cart and checkout (D20)
   "shop.lead": "Prices are final, VAT included.",
+  "price.from": "from {price}",
+  "checkout.haveAccount": "Have an account?",
+  "checkout.change": "Change",
+  "trust.label": "Why KUMMIE",
   "trust.price": "One price with VAT for {countries}",
   "trust.withdrawal": "14 days to change your mind after delivery",
   "trust.sourcing": "Every product says where it comes from",
