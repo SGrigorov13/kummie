@@ -68,6 +68,8 @@ const EnvSchema = z.object({
   PO_OUTBOX_DIR: z.string().min(1).default("po-outbox"),
   /** Folder with Drizzle SQL migrations, relative to the app root. */
   MIGRATIONS_DIR: z.string().min(1).default("drizzle"),
+  /** Folder with prepared articles and group facts (D11), relative to the app root. */
+  CONTENT_DIR: z.string().min(1).default("content"),
 });
 
 export type Config = z.infer<typeof EnvSchema>;
