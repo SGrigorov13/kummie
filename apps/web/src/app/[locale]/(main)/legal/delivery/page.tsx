@@ -1,5 +1,5 @@
 import { DEFAULT_MARKETS, formatMoney, freeShippingFromCents } from "@kummie/core";
-import { t } from "@kummie/i18n";
+import { countryNames, t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
@@ -70,7 +70,11 @@ export default async function DeliveryPage({ params }: Props) {
       <p>{t(locale, "delivery.whenText")}</p>
 
       <h2 className="h3">{t(locale, "delivery.pricesTitle")}</h2>
-      <p>{t(locale, "delivery.pricesText")}</p>
+      <p>
+        {t(locale, "delivery.pricesText", {
+          countries: countryNames(locale, info?.markets ?? DEFAULT_MARKETS),
+        })}
+      </p>
 
       <p>
         <Link href={href(locale, "/legal/withdrawal")}>{t(locale, "withdrawal")}</Link> ·{" "}

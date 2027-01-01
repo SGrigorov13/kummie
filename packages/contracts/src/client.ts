@@ -65,7 +65,8 @@ export function createApiClient({ baseUrl, fetch: fetchImpl = fetch, headers = {
   return {
     health: () => get("/health", Health),
     listCategories: () => get("/catalogue/categories", CategoryList),
-    listGroups: () => get("/catalogue/groups", GroupList),
+    listGroups: (withProducts = false) =>
+      get(`/catalogue/groups${withProducts ? "?withProducts=1" : ""}`, GroupList),
     listProducts: (query: ProductListQuery = {}) => get(`/catalogue/products${toSearch(query)}`, ProductList),
     getProduct: (slug: string) => get(`/catalogue/products/${encodeURIComponent(slug)}`, ProductDetail),
     /** Every block of the home page (D17). */

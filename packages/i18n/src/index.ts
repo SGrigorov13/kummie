@@ -36,3 +36,10 @@ export function translator(locale: Locale) {
 }
 
 export type Translate = ReturnType<typeof translator>;
+
+/** "България и Румъния": the countries' names as one phrase, for copy that follows the open markets. */
+export function countryNames(locale: Locale, countries: readonly ("BG" | "RO" | "GR" | "PL")[]): string {
+  const names = countries.map((c) => t(locale, `country.${c}`));
+  const last = names.pop() ?? "";
+  return names.length > 0 ? `${names.join(", ")} ${t(locale, "and")} ${last}` : last;
+}

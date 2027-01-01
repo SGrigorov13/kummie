@@ -135,7 +135,7 @@ describe.skipIf(!safe)("Withdrawal and returns (D-070) on PostgreSQL", () => {
       },
     ]);
     const accounts = { db: handle.db, email, webUrl: WEB, allowedOrigins: [WEB], cookieSecure: false };
-    const shop = { ...accounts, payments: fake, fakePayments: fake };
+    const shop = { ...accounts, payments: fake, fakePayments: fake, mediaBaseUrl: "http://localhost/media" };
     app = buildApp({
       logger: false,
       checkDb: async () => "ok",

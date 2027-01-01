@@ -13,6 +13,7 @@ import {
   RatingRequest,
   ReturnRequest,
   MAX_LINE_QTY,
+  savedInvoiceKey,
   OrderDetail,
   OrderList,
   PayResponse,
@@ -28,6 +29,7 @@ import {
   addresses,
   cartLines,
   carts,
+  customers,
   orderEvents,
   orderLines,
   orders,
@@ -119,7 +121,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
       async (request, reply) => {
         const { cart, customerId } = await resolveCart(db, request, reply, { create: false, cookieSecure });
         const home = cart ? undefined : await openHome(request.query.country);
-        return cartView(db, cart, !!customerId, customerId ?? null, request.query.kummies ?? 0, home);
+        return cartView(deps, cart, !!customerId, customerId ?? null, request.query.kummies ?? 0, home);
       },
     );
 
@@ -191,7 +193,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           await db.insert(cartLines).values({ cartId: cart.id, variantId, qty: next });
         }
         await db.update(carts).set({ updatedAt: new Date() }).where(eq(carts.id, cart.id));
-        return cartView(db, cart, !!customerId, customerId ?? null);
+        return cartView(deps, cart, !!customerId, customerId ?? null);
       },
     );
 
@@ -210,7 +212,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           .set({ country: request.body.country, updatedAt: new Date() })
           .where(eq(carts.id, cart.id))
           .returning();
-        return cartView(db, updated ?? cart, !!customerId, customerId ?? null);
+        return cartView(deps, updated ?? cart, !!customerId, customerId ?? null);
       },
     );
 
@@ -239,7 +241,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
             .send({ error: `promo_${error.code}`, message: error.message });
         }
         const [updated] = await db.select().from(carts).where(eq(carts.id, cart.id));
-        return cartView(db, updated ?? cart, true, customerId);
+        return cartView(deps, updated ?? cart, true, customerId);
       },
     );
 
@@ -250,7 +252,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         const { cart, customerId } = await resolveCart(db, request, reply, { create: false, cookieSecure });
         if (cart) await removePromo(db, cart.id);
         const [updated] = cart ? await db.select().from(carts).where(eq(carts.id, cart.id)) : [];
-        return cartView(db, updated ?? null, !!customerId, customerId ?? null);
+        return cartView(deps, updated ?? null, !!customerId, customerId ?? null);
       },
     );
 
@@ -446,6 +448,13 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
                   .insert(addresses)
                   .values({ ...input.address, customerId: customer.id, isDefault: count === 0 });
               }
+            }
+            if (customer && input.saveInvoice && input.invoice) {
+              const saved = { [savedInvoiceKey(input.invoice)]: input.invoice };
+              await tx
+                .update(customers)
+                .set({ savedInvoices: sql`${customers.savedInvoices} || ${JSON.stringify(saved)}::jsonb` })
+                .where(eq(customers.id, customer.id));
             }
             return created;
           })
@@ -658,7 +667,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
           throw error;
         }
         const [updated] = await db.select().from(carts).where(eq(carts.id, cart.id));
-        return cartView(db, updated ?? cart, true, customer.id);
+        return cartView(deps, updated ?? cart, true, customer.id);
       },
     );
 

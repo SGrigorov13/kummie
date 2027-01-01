@@ -1,24 +1,12 @@
 "use client";
 
-import type {
-  Account,
-  Address,
-  Cart,
-  DeliveryAddress,
-  InvoiceRequest,
-  ShippingCountry,
-} from "@kummie/contracts";
+import type { Account, Address, Cart, DeliveryAddress, ShippingCountry } from "@kummie/contracts";
 import { formatMoney, KUMMIES_REDEEM_CENTS, KUMMIES_REDEEM_COST } from "@kummie/core";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Field } from "@/components/Field";
-import {
-  EMPTY_INVOICE,
-  InvoiceFields,
-  toInvoiceRequest,
-  type InvoiceDraft,
-  type InvoiceKind,
-} from "@/components/InvoiceFields";
+import { CartThumb } from "@/components/CartThumb";
+import { InvoiceFields, useInvoice, type InvoiceKind } from "@/components/InvoiceFields";
 import { accountApi, codeOf, commonErrorKey, statusOf } from "@/lib/account";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
@@ -57,7 +45,8 @@ export function CheckoutView() {
   const address = countryPicked ? draft : { ...draft, country: cart?.country ?? draft.country };
   const [saveAddress, setSaveAddress] = useState(true);
   const [invoiceKind, setInvoiceKind] = useState<InvoiceChoice>("none");
-  const [invoice, setInvoice] = useState<InvoiceDraft>(EMPTY_INVOICE);
+  const invoice = useInvoice(invoiceKind === "person" ? "person" : "company", address.country, !!account);
+  const [saveInvoice, setSaveInvoice] = useState(true);
   const [accept, setAccept] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,13 +125,13 @@ export function CheckoutView() {
     }
   }
 
-  function invoiceRequest(): InvoiceRequest | null {
-    return invoiceKind === "none" ? null : toInvoiceRequest(invoiceKind, invoice);
-  }
-
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!accept) return;
+    if (invoiceKind !== "none" && invoice.problem) {
+      setError(t(invoice.problem));
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -150,9 +139,10 @@ export function CheckoutView() {
         ...(account ? {} : { email }),
         locale,
         address,
-        invoice: invoiceRequest(),
+        invoice: invoiceKind === "none" ? null : invoice.request(),
         acceptTerms: true,
         saveAddress: !!account && choice === "new" && saveAddress,
+        saveInvoice: !!account && invoiceKind !== "none" && saveInvoice,
         kummiesBlocks: account ? blocks : 0,
       });
       window.location.assign(result.redirectUrl);
@@ -182,32 +172,67 @@ export function CheckoutView() {
     }
   }
 
+  const lines = (
+    <ul className="mini-lines">
+      {cart.lines.map((l) => (
+        <li key={l.variantId}>
+          <CartThumb line={l} locale={locale} />
+          <span>
+            {l.qty} × {l.title} ({l.version})
+          </span>
+          <strong>{formatMoney(l.lineTotalCents, locale)}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <form className="checkout" onSubmit={submit}>
+      {/* On a phone the order comes first, folded; the full summary with the button is below the form. */}
+      <details className="peek">
+        <summary>
+          <span>{t("checkout.yourOrder", { count: cart.count })}</span>
+          <strong>{formatMoney(shown.quote.totalCents, locale)}</strong>
+        </summary>
+        {lines}
+      </details>
       <div>
-        {account ? (
-          <p className="muted">
-            {account.email} · {account.name}
-          </p>
-        ) : (
-          <>
-            <Field
-              id="co-email"
-              label={t("shop.contact")}
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+        <section className="panel" aria-labelledby="co-1">
+          <h2 className="h3 numbered" id="co-1">
+            <span className="steps__n" aria-hidden="true">
+              1
+            </span>
+            {t("checkout.contact")}
+          </h2>
+          {account ? (
             <p className="muted">
-              {t("shop.contactNote")} <Link href={href(locale, "/signin")}>{t("auth.signIn")}</Link>
+              {account.email} · {account.name}
             </p>
-          </>
-        )}
+          ) : (
+            <>
+              <Field
+                id="co-email"
+                label={t("shop.contact")}
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <p className="muted">
+                {t("shop.contactNote")} <Link href={href(locale, "/signin")}>{t("auth.signIn")}</Link>
+              </p>
+            </>
+          )}
+        </section>
 
-        <fieldset className="fieldset">
-          <legend className="h3">{t("shop.deliverTo")}</legend>
+        <section className="panel" aria-labelledby="co-2">
+          <h2 className="h3 numbered" id="co-2">
+            <span className="steps__n" aria-hidden="true">
+              2
+            </span>
+            {t("shop.deliverTo")}
+          </h2>
           {saved.length > 0 ? (
             <div className="field">
               <label htmlFor="co-saved">{t("shop.savedAddress")}</label>
@@ -244,51 +269,55 @@ export function CheckoutView() {
             value={address.line2 ?? ""}
             onChange={(e) => set("line2", e.target.value)}
           />
-          <Field
-            id="co-city"
-            label={t("city")}
-            autoComplete="address-level2"
-            required
-            value={address.city}
-            onChange={(e) => set("city", e.target.value)}
-          />
-          <Field
-            id="co-postcode"
-            label={t("acct.postcode")}
-            autoComplete="postal-code"
-            inputMode="numeric"
-            required
-            minLength={3}
-            maxLength={12}
-            value={address.postcode}
-            onChange={(e) => set("postcode", e.target.value)}
-          />
-          <div className="field">
-            <label htmlFor="co-country">{t("country")}</label>
-            <select
-              id="co-country"
-              value={address.country}
-              onChange={(e) => {
-                setCountryPicked(true);
-                setAddress({ ...address, country: e.target.value as ShippingCountry });
-              }}
-            >
-              {cart.markets.map((c) => (
-                <option key={c} value={c}>
-                  {t(`country.${c}`)}
-                </option>
-              ))}
-            </select>
+          <div className="field-pair">
+            <Field
+              id="co-city"
+              label={t("city")}
+              autoComplete="address-level2"
+              required
+              value={address.city}
+              onChange={(e) => set("city", e.target.value)}
+            />
+            <Field
+              id="co-postcode"
+              label={t("acct.postcode")}
+              autoComplete="postal-code"
+              inputMode="numeric"
+              required
+              minLength={3}
+              maxLength={12}
+              value={address.postcode}
+              onChange={(e) => set("postcode", e.target.value)}
+            />
           </div>
-          <Field
-            id="co-phone"
-            label={t("acct.phone")}
-            type="tel"
-            autoComplete="tel"
-            required
-            value={address.phone}
-            onChange={(e) => set("phone", e.target.value)}
-          />
+          <div className="field-pair">
+            <div className="field">
+              <label htmlFor="co-country">{t("country")}</label>
+              <select
+                id="co-country"
+                value={address.country}
+                onChange={(e) => {
+                  setCountryPicked(true);
+                  setAddress({ ...address, country: e.target.value as ShippingCountry });
+                }}
+              >
+                {cart.markets.map((c) => (
+                  <option key={c} value={c}>
+                    {t(`country.${c}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Field
+              id="co-phone"
+              label={t("acct.phone")}
+              type="tel"
+              autoComplete="tel"
+              required
+              value={address.phone}
+              onChange={(e) => set("phone", e.target.value)}
+            />
+          </div>
           {account && choice === "new" ? (
             <label className="check">
               <input
@@ -299,10 +328,25 @@ export function CheckoutView() {
               {t("shop.saveAddress")}
             </label>
           ) : null}
-        </fieldset>
+          {/* One method at launch; office and locker come with the courier (D7). */}
+          <p className="method">
+            <strong>{t("checkout.method")}</strong>
+            <span>
+              {t("checkout.courier")} ·{" "}
+              {shown.quote.shippingCents === 0
+                ? t("shippingFree")
+                : formatMoney(shown.quote.shippingCents, locale)}
+            </span>
+          </p>
+        </section>
 
-        <fieldset className="fieldset">
-          <legend className="h3">{t("shop.invoice")}</legend>
+        <section className="panel" role="group" aria-labelledby="co-3">
+          <h2 className="h3 numbered" id="co-3">
+            <span className="steps__n" aria-hidden="true">
+              3
+            </span>
+            {t("shop.invoice")}
+          </h2>
           {(["none", "person", "company"] as const).map((kind) => (
             <label key={kind} className="check">
               <input
@@ -320,21 +364,23 @@ export function CheckoutView() {
               )}
             </label>
           ))}
-          {invoiceKind !== "none" ? (
-            <InvoiceFields kind={invoiceKind} draft={invoice} onChange={setInvoice} />
+          {invoiceKind !== "none" ? <InvoiceFields invoice={invoice} /> : null}
+          {account && invoiceKind !== "none" ? (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={saveInvoice}
+                onChange={(e) => setSaveInvoice(e.target.checked)}
+              />
+              {t("checkout.saveInvoice")}
+            </label>
           ) : null}
-        </fieldset>
+        </section>
       </div>
 
       <div className="summary">
-        <h2 className="h3">{t("shop.checkoutTitle")}</h2>
-        <ul className="plain">
-          {cart.lines.map((l) => (
-            <li key={l.variantId}>
-              {l.qty} × {l.title} ({l.version}) — {formatMoney(l.lineTotalCents, locale)}
-            </li>
-          ))}
-        </ul>
+        <h2 className="h3">{t("checkout.yourOrder", { count: cart.count })}</h2>
+        {lines}
         {account && cart.kummies && cart.kummies.maxBlocks > 0 ? (
           <label className="field">
             <span>{t("checkout.kummies")}</span>

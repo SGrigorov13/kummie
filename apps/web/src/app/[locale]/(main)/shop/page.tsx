@@ -1,13 +1,17 @@
-import { GENERATIONS } from "@kummie/core";
-import { t } from "@kummie/i18n";
+import { ProductSort } from "@kummie/contracts";
+import { DEFAULT_MARKETS, GENERATIONS } from "@kummie/core";
+import { countryNames, t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { FreeShippingNote } from "@/components/FreeShippingNote";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { catalogue, isShopHidden, tryCatalogue } from "@/lib/catalogue-server";
 import { href, localeParam } from "@/lib/paths";
 import { ShopFilters } from "./ShopView";
-import { alternates } from "@/lib/seo";
+import { alternates, breadcrumbs } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -23,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The shop: published products from the API, filtered by category → subcategory, generation,
- * limited and search — all in the URL, so a filtered list can be shared and the back button works.
+ * The shop: published products from the API, filtered by category → subcategory, group, generation,
+ * in stock, limited and search, in the chosen order — all in the URL, so a filtered list can be shared and the back button works.
  */
 export default async function ShopPage({ params, searchParams }: Props) {
   const locale = localeParam((await params).locale);
@@ -36,17 +40,26 @@ export default async function ShopPage({ params, searchParams }: Props) {
   const genNumber = Number(one(query.gen));
   const gen = (GENERATIONS as readonly number[]).includes(genNumber) ? genNumber : undefined;
   const limited = one(query.limited) === "1";
+  const group = one(query.group) || undefined;
+  const inStock = one(query.inStock) === "1";
+  const sort = ProductSort.safeParse(one(query.sort)).data;
   const q = one(query.q).trim().slice(0, 100) || undefined;
   const page = Math.max(1, Number(one(query.page)) || 1);
 
-  const [categories, list] = await Promise.all([
+  const [categories, groups, trader, limitedList, list] = await Promise.all([
     tryCatalogue(() => catalogue.listCategories()),
+    tryCatalogue(() => catalogue.listGroups(true)),
+    tryCatalogue(() => catalogue.traderInfo()),
+    tryCatalogue(() => catalogue.listProducts({ limited: true, pageSize: 1 })),
     tryCatalogue(() =>
       catalogue.listProducts({
         ...(cat ? { cat } : {}),
         ...(sub ? { sub } : {}),
         ...(gen ? { gen } : {}),
+        ...(group ? { group } : {}),
         ...(limited ? { limited: true } : {}),
+        ...(inStock ? { inStock: true } : {}),
+        ...(sort ? { sort } : {}),
         ...(q ? { q } : {}),
         page,
         pageSize: PAGE_SIZE,
@@ -64,10 +77,34 @@ export default async function ShopPage({ params, searchParams }: Props) {
     return href(locale, `/shop${search ? `?${search}` : ""}`);
   };
 
+  const category = categories?.items.find((c) => c.id === cat);
+  const path = [
+    { name: "KUMMIE", path: href(locale) },
+    { name: t(locale, "shop"), path: href(locale, "/shop") },
+    ...(category ? [{ name: category[locale], path: href(locale, `/shop?cat=${category.id}`) }] : []),
+  ];
+
   return (
     <div className="wrap section">
+      <JsonLd data={breadcrumbs(path)} />
+      <Breadcrumbs items={path} locale={locale} />
       <h1>{t(locale, "shop")}</h1>
-      <ShopFilters categories={categories?.items ?? []} />
+      <p className="lede">{t(locale, "shop.lead")}</p>
+      <ul className="trust">
+        <li>
+          {t(locale, "trust.price", { countries: countryNames(locale, trader?.markets ?? DEFAULT_MARKETS) })}
+        </li>
+        <li>
+          <FreeShippingNote />
+        </li>
+        <li>{t(locale, "trust.withdrawal")}</li>
+        <li>{t(locale, "trust.sourcing")}</li>
+      </ul>
+      <ShopFilters
+        categories={categories?.items ?? []}
+        groups={(groups?.items ?? []).toSorted((a, b) => a.name.localeCompare(b.name))}
+        hasLimited={(limitedList?.total ?? 0) > 0}
+      />
       {list === null ? (
         <p className="notice">{t(locale, "shop.offline")}</p>
       ) : (

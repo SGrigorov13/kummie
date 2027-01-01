@@ -99,6 +99,8 @@ export async function renderDocumentPdf(doc: DocumentRow): Promise<Buffer> {
     const buyer = [
       s.buyer.name,
       s.buyer.eik ? `ЕИК: ${s.buyer.eik}` : null,
+      s.buyer.cui ? `CUI: ${s.buyer.cui}` : null,
+      s.buyer.regCom ? `Nr. Reg. Com.: ${s.buyer.regCom}` : null,
       s.buyer.vatNumber ? `ДДС №: ${s.buyer.vatNumber}` : null,
       `Адрес: ${s.buyer.address}`,
     ].filter(Boolean);

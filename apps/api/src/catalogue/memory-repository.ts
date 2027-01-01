@@ -47,8 +47,9 @@ export function createMemoryCatalogueRepository(
         subcategories: [...c.subcategories],
       }));
     },
-    async listGroups() {
-      return groups.map((g) => ({ ...g, aka: g.aka ?? null }));
+    async listGroups({ withProducts } = {}) {
+      const used = new Set(list.map((p) => p.groupId));
+      return groups.filter((g) => !withProducts || used.has(g.id)).map((g) => ({ ...g, aka: g.aka ?? null }));
     },
     async listProducts(f) {
       const q = f.q?.toLowerCase();
@@ -67,6 +68,11 @@ export function createMemoryCatalogueRepository(
         }
         return true;
       });
+      // Every demo product can be bought, so `inStock` changes nothing here.
+      if (f.sort && f.sort !== "new") {
+        const direction = f.sort === "price_asc" ? 1 : -1;
+        matches.sort((a, b) => direction * (a.priceCents - b.priceCents) || a.title.localeCompare(b.title));
+      }
       const start = (f.page - 1) * f.pageSize;
       return { items: matches.slice(start, start + f.pageSize).map(card), total: matches.length };
     },
@@ -107,6 +113,8 @@ export function createMemoryCatalogueRepository(
           returnExceptions: p.returnExceptions ?? [],
         },
         images: [],
+        preOrder: p.state === "PRE_ORDER",
+        releaseDate: null,
         deliveryWindows: { BG: null, RO: null, GR: null },
       };
       return detail;

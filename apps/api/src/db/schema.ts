@@ -113,6 +113,8 @@ export const products = pgTable(
     state: productStateEnum("state"),
     /** The ONLY thing that turns the UI pink. */
     isLimited: boolean("is_limited").notNull().default(false),
+    /** Pre-orders: the day the product comes out (shown in the "Предзаказ" block). */
+    releaseDate: date("release_date", { mode: "string" }),
     /** Exclusive Exchange: bought only with Kummies, by members, never with money (D-080). */
     exchangeOnly: boolean("exchange_only").notNull().default(false),
     status: productStatusEnum("status").notNull().default("draft"),
@@ -301,6 +303,8 @@ export const customers = pgTable(
     locale: accountLocaleEnum("locale").notNull().default("bg"),
     /** Age gate (A2). Under 18 is derived from it every time, so it changes on the birthday. */
     birthDate: date("birth_date", { mode: "string" }),
+    /** Invoice data the customer asked us to keep, per kind (MSG-010). */
+    savedInvoices: jsonb("saved_invoices").$type<SavedInvoicesJson>().notNull().default({}),
     emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -309,6 +313,28 @@ export const customers = pgTable(
   },
   (t) => [uniqueIndex("customers_email_unique").on(sql`lower(${t.email})`)],
 );
+
+type InvoicePersonJson = { kind: "person"; name: string; address: string };
+/** Invoices before MSG-010 have no country: they are Bulgarian. */
+type InvoiceBgJson = {
+  kind: "company";
+  country?: "BG";
+  name: string;
+  eik: string;
+  vatNumber: string | null;
+  address: string;
+};
+type InvoiceRoJson = {
+  kind: "company";
+  country: "RO";
+  name: string;
+  cui: string;
+  regCom: string | null;
+  vatNumber: string | null;
+  address: string;
+};
+export type InvoiceJson = InvoicePersonJson | InvoiceBgJson | InvoiceRoJson;
+type SavedInvoicesJson = { person?: InvoiceJson; BG?: InvoiceJson; RO?: InvoiceJson };
 
 /** Server-side customer sessions; only the SHA-256 of the cookie token is stored. */
 export const customerSessions = pgTable(
@@ -479,9 +505,6 @@ type DeliveryAddressJson = {
   country: "BG" | "RO" | "GR";
   phone: string;
 };
-type InvoiceJson =
-  | { kind: "person"; name: string; address: string }
-  | { kind: "company"; name: string; eik: string; vatNumber: string | null; address: string };
 
 /**
  * An order. Prices, the VAT rate and VAT amount are copied in when it is created and never
@@ -742,6 +765,9 @@ export type DocumentSnapshot = {
     name: string;
     address: string;
     eik?: string;
+    /** Romanian companies (MSG-010). */
+    cui?: string;
+    regCom?: string | null;
     vatNumber?: string | null;
   } | null;
   lines: { name: string; qty: number; unitPriceCents: number; totalCents: number; vatCents: number }[];

@@ -165,6 +165,7 @@ describe.skipIf(!safe)("staff API on PostgreSQL", () => {
       state: null,
       isLimited: false,
       exchangeOnly: false,
+      releaseDate: null,
       variants: [{ version: "One size", sku: "KUM-TEST-POUCH", priceCents: 1200, active: true }],
       compliance: {
         dispatchEstimate: { bg: "", en: "" },

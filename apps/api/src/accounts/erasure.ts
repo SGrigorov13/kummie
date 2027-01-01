@@ -60,6 +60,7 @@ export async function eraseCustomer(db: Database, customerId: string, now = new 
         name: "",
         passwordHash: "",
         birthDate: null,
+        savedInvoices: {},
         erasedAt: now,
         updatedAt: now,
       })

@@ -2,6 +2,7 @@ import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NotFoundView } from "@/components/NotFoundView";
+import { OrderSteps } from "@/components/OrderSteps";
 import { ShopOnly } from "@/components/ShopOnly";
 import { isShopHidden } from "@/lib/catalogue-server";
 import { localeParam } from "@/lib/paths";
@@ -19,6 +20,7 @@ export default async function CartPage({ params }: Props) {
   return (
     <ShopOnly fallback={<NotFoundView />}>
       <div className="wrap section">
+        <OrderSteps current={1} locale={locale} />
         <h1>{t(locale, "cart")}</h1>
         <CartView />
       </div>

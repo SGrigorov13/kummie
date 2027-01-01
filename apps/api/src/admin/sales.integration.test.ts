@@ -61,7 +61,7 @@ describe.skipIf(!safe)("go-live gate on PostgreSQL", () => {
       allowedOrigins: [WEB],
       cookieSecure: false,
     };
-    const shop = { ...accounts, payments, fakePayments: fake };
+    const shop = { ...accounts, payments, fakePayments: fake, mediaBaseUrl: "http://localhost/media" };
     return buildApp({
       logger: false,
       checkDb: async () => "ok",
@@ -238,6 +238,7 @@ describe.skipIf(!safe)("go-live gate on PostgreSQL", () => {
         key: "company",
         value: {
           legalName: "СГ Корпорейшън ЕООД",
+          country: "BG",
           eik: "123456789",
           vatNumber: "BG123456789",
           registeredAddress: "София",

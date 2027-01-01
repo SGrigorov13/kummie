@@ -12,8 +12,10 @@ import {
   KummiesAccount,
   ListKindParam,
   ReferralInfo,
+  SavedInvoiceKey,
+  SavedInvoices,
 } from "@kummie/contracts";
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { verifyPassword } from "../auth/crypto";
@@ -70,6 +72,14 @@ const toAddress = (row: typeof addresses.$inferSelect): Address => ({
   isDefault: row.isDefault,
 });
 
+/** Missing kinds are null; the stored ones passed the schema when they were saved. */
+const toSavedInvoices = (row: CustomerRow): SavedInvoices => ({
+  person: null,
+  BG: null,
+  RO: null,
+  ...(row.savedInvoices as Partial<SavedInvoices>),
+});
+
 export function accountRoutes(deps: AccountDeps): FastifyPluginAsyncZod {
   const { db } = deps;
   const me = (request: { customer: CustomerRow | null }) => request.customer as CustomerRow;
@@ -91,6 +101,28 @@ export function accountRoutes(deps: AccountDeps): FastifyPluginAsyncZod {
           .where(eq(customers.id, me(request).id))
           .returning();
         return toAccount(row as CustomerRow);
+      },
+    );
+
+    // ---- Invoice data kept for the next order (MSG-010); saved at checkout ----
+
+    app.get("/account/invoices", { schema: { response: { 200: SavedInvoices } } }, async (request) =>
+      toSavedInvoices(me(request)),
+    );
+
+    app.delete(
+      "/account/invoices/:key",
+      { schema: { params: z.object({ key: SavedInvoiceKey }), response: { 200: SavedInvoices } } },
+      async (request) => {
+        const [row] = await db
+          .update(customers)
+          .set({
+            savedInvoices: sql`${customers.savedInvoices} - ${request.params.key}::text`,
+            updatedAt: new Date(),
+          })
+          .where(eq(customers.id, me(request).id))
+          .returning();
+        return toSavedInvoices(row as CustomerRow);
       },
     );
 
@@ -308,6 +340,7 @@ export function accountRoutes(deps: AccountDeps): FastifyPluginAsyncZod {
           lastLoginAt: customer.lastLoginAt?.toISOString() ?? null,
         },
         addresses: addressRows,
+        invoices: toSavedInvoices(customer),
         consents: consentRows,
         sessions: sessionRows,
         orders: [],

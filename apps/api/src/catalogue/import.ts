@@ -1,5 +1,6 @@
 import type { ImportIssue, ImportIssueCode, ProductInput } from "@kummie/contracts";
 import { parseEuroToCents, type Country } from "@kummie/core";
+import { z } from "zod";
 import { staffText } from "./text";
 
 /**
@@ -46,6 +47,11 @@ export const IMPORT_COLUMNS: readonly ImportColumn[] = [
     help: "Произход: OFFICIAL, KUMMIE_ORIGINAL, LICENSED или SUPPLIER_DIRECT.",
   },
   { key: "state", required: false, help: "Състояние: NEW_DROP, IN_STOCK_EU, PRE_ORDER или празно." },
+  {
+    key: "release_date",
+    required: false,
+    help: "При предзаказ: дата на излизане, напр. 2027-02-14 или 14.02.2027. Празно, ако не е обявена.",
+  },
   { key: "limited", required: false, help: "Лимитиран (розовият бадж): 1/да или 0/не. Само ако е вярно." },
   {
     key: "version",
@@ -103,6 +109,7 @@ const PRODUCT_KEYS = [
   "group",
   "sourcing",
   "state",
+  "release_date",
   "limited",
   "dispatch_bg",
   "dispatch_en",
@@ -123,6 +130,13 @@ const PRODUCT_KEYS = [
   "returns_none",
   "publish",
 ] as const;
+
+/** "2027-02-14" or "14.02.2027" (how Excel shows it) → "2027-02-14"; null when it is not a real day. */
+function isoDate(text: string): string | null {
+  const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})\D*$/.exec(text);
+  const iso = m ? `${m[3]}-${m[2]?.padStart(2, "0")}-${m[1]?.padStart(2, "0")}` : text;
+  return z.iso.date().safeParse(iso).success ? iso : null;
+}
 
 export const MAX_IMPORT_ROWS = 2000;
 const SOURCING = ["OFFICIAL", "KUMMIE_ORIGINAL", "LICENSED", "SUPPLIER_DIRECT"] as const;
@@ -308,6 +322,9 @@ export function productsFromCsv(
       issue(line, "sourcing", "invalid_value", sourcing);
     const state = value("state").toUpperCase();
     if (state && !(STATES as readonly string[]).includes(state)) issue(line, "state", "invalid_value", state);
+    const releaseText = value("release_date");
+    const releaseDate = isoDate(releaseText);
+    if (releaseText && !releaseDate) issue(line, "release_date", "invalid_value", releaseText);
     const regionsText = value("regions");
     const regions = (
       regionsText
@@ -360,6 +377,7 @@ export function productsFromCsv(
           : null,
         isLimited: flag("limited"),
         exchangeOnly: false,
+        releaseDate,
         variants,
         compliance: {
           dispatchEstimate: staffText(value("dispatch_bg"), value("dispatch_en"), value("dispatch_ro")),

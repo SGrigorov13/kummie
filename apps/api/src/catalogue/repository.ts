@@ -14,7 +14,8 @@ export type CardQuery = {
 /** Read side of the catalogue. Only published products are ever returned. */
 export interface CatalogueRepository {
   listCategories(): Promise<Category[]>;
-  listGroups(): Promise<Group[]>;
+  /** Every group, or only those with a published product. */
+  listGroups(options?: { withProducts?: boolean | undefined }): Promise<Group[]>;
   listProducts(filters: ProductListFilters): Promise<{ items: ProductCard[]; total: number }>;
   /** Cards for blocks such as the home page, newest first. */
   listCards(query: CardQuery): Promise<CatalogueCard[]>;

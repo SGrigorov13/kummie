@@ -1,3 +1,4 @@
+import { isValidBgVatNumber, isValidCui, isValidEik, isValidRoVatNumber, normalizeCui } from "@kummie/core";
 import { z } from "zod";
 import { CartPromo } from "./promo";
 import { OrderComplaint } from "./complaints";
@@ -5,7 +6,7 @@ import { OrderRating } from "./ratings";
 import { OrderReturn, WithdrawalInfo } from "./returns";
 import { ParcelTracking } from "./operations";
 import { AddressInput, ShippingCountry } from "./account";
-import { DeliveryWindow, Localized, SiteLocale } from "./catalogue";
+import { DeliveryWindow, Localized, ProductImage, SiteLocale, Sourcing } from "./catalogue";
 
 // ---------- Cart (M1 Task 6) ----------
 
@@ -25,6 +26,13 @@ export const CartLine = z.object({
   deliveryWindow: DeliveryWindow.nullable(),
   /** Exclusive Exchange: the Kummies this line costs (0 for goods bought with money, D-080). */
   exchangeKummies: z.number().int(),
+  /** For the small photo in the cart and at checkout (or its placeholder). */
+  categoryId: z.string(),
+  sourcing: Sourcing,
+  image: ProductImage.nullable(),
+  groupName: z.string().nullable(),
+  /** The whole order waits for a pre-order (one parcel). */
+  preOrder: z.boolean(),
   /** False when the product was unpublished, the version switched off or it does not ship there. */
   available: z.boolean(),
 });
@@ -99,25 +107,50 @@ export const CartCountryUpdate = z.object({ country: ShippingCountry });
 
 // ---------- Checkout ----------
 
-/** "Искам фактура" (A14): an individual (no ЕГН collected) or a Bulgarian company. */
+export const InvoicePerson = z.object({
+  kind: z.literal("person"),
+  name: z.string().trim().min(1).max(120),
+  address: z.string().trim().min(3).max(300),
+});
+const company = {
+  kind: z.literal("company"),
+  name: z.string().trim().min(1).max(200),
+  address: z.string().trim().min(3).max(300),
+};
+export const InvoiceCompanyBg = z.object({
+  ...company,
+  country: z.literal("BG"),
+  eik: z.string().refine(isValidEik),
+  vatNumber: z.string().refine(isValidBgVatNumber).nullable(),
+});
+export const InvoiceCompanyRo = z.object({
+  ...company,
+  country: z.literal("RO"),
+  /** Accepted with or without "RO", kept without it. */
+  cui: z.string().max(20).overwrite(normalizeCui).refine(isValidCui),
+  /** "Nr. Reg. Com.", as the company writes it. */
+  regCom: z.string().trim().min(3).max(40).nullable(),
+  vatNumber: z.string().refine(isValidRoVatNumber).nullable(),
+});
+
+/** "Искам фактура" (A14, MSG-010): an individual (no ЕГН collected), or a company from BG or RO. */
 export const InvoiceRequest = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("person"),
-    name: z.string().trim().min(1).max(120),
-    address: z.string().trim().min(3).max(300),
-  }),
-  z.object({
-    kind: z.literal("company"),
-    name: z.string().trim().min(1).max(200),
-    eik: z.string().regex(/^(\d{9}|\d{13})$/),
-    vatNumber: z
-      .string()
-      .regex(/^BG\d{9,10}$/)
-      .nullable(),
-    address: z.string().trim().min(3).max(300),
-  }),
+  InvoicePerson,
+  z.discriminatedUnion("country", [InvoiceCompanyBg, InvoiceCompanyRo]),
 ]);
 export type InvoiceRequest = z.infer<typeof InvoiceRequest>;
+
+/** Invoice data kept in the profile: one per kind, so both countries stay (MSG-010). */
+export const SavedInvoices = z.object({
+  person: InvoicePerson.nullable(),
+  BG: InvoiceCompanyBg.nullable(),
+  RO: InvoiceCompanyRo.nullable(),
+});
+export type SavedInvoices = z.infer<typeof SavedInvoices>;
+export const SavedInvoiceKey = z.enum(["person", "BG", "RO"]);
+export type SavedInvoiceKey = z.infer<typeof SavedInvoiceKey>;
+export const savedInvoiceKey = (invoice: InvoiceRequest): SavedInvoiceKey =>
+  invoice.kind === "person" ? "person" : invoice.country;
 
 export const DeliveryAddress = AddressInput.omit({ isDefault: true });
 export type DeliveryAddress = z.infer<typeof DeliveryAddress>;
@@ -132,6 +165,8 @@ export const CheckoutRequest = z.object({
   acceptTerms: z.literal(true),
   /** Signed-in customers: keep this address in the account. */
   saveAddress: z.boolean().default(false),
+  /** Signed-in customers: keep the invoice data in the account. */
+  saveInvoice: z.boolean().default(false),
   /** Signed-in customers: blocks of 100 Kummies to use (each €5 off the goods, D-075). */
   kummiesBlocks: z.number().int().min(0).max(10_000).default(0),
 });
