@@ -17,6 +17,10 @@ done
 # The API reads .env from its app root; migrations run from there too.
 cd "$APPS/api"
 MIGRATIONS_DIR="releases/$RELEASE/drizzle" "$NODE_BIN" "releases/$RELEASE/dist/migrate.js"
+# Prepared articles and groups arrive in the admin as drafts (D11). Never publishes, never touches what
+# staff edited; a failure here must not stop the deploy.
+CONTENT_DIR="releases/$RELEASE/content" "$NODE_BIN" "releases/$RELEASE/dist/content.js" ||
+  echo "WARNING: prepared content was not loaded" >&2
 
 for app in api web; do
   cd "$APPS/$app"

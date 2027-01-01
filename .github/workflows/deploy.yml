@@ -66,7 +66,7 @@ jobs:
           if [ -d apps/web/public ]; then cp -a apps/web/public out/web/apps/web/public; fi
           # API: bundle + production node_modules for Linux (sharp, argon2 prebuilt).
           pnpm --filter api deploy --prod deploy-api
-          cp -a deploy-api/dist deploy-api/drizzle deploy-api/node_modules deploy-api/package.json out/api/
+          cp -a deploy-api/dist deploy-api/drizzle deploy-api/content deploy-api/node_modules deploy-api/package.json out/api/
           echo "$GITHUB_SHA" > out/web/REVISION
           echo "$GITHUB_SHA" > out/api/REVISION
 
