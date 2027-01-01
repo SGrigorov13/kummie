@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Header } from "@/components/Header";
+import { TabBar } from "@/components/Phone";
 import { localeParam } from "@/lib/paths";
 
 /**
@@ -17,10 +18,11 @@ export default async function TeenLayout({
   const locale = localeParam((await params).locale);
   return (
     <>
-      <Header locale={locale} />
+      <Header locale={locale} teen />
       <main id="main" tabIndex={-1} className="teen">
         {children}
       </main>
+      <TabBar teen />
     </>
   );
 }

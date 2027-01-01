@@ -4,6 +4,7 @@ import type { ReferralInfo } from "@kummie/contracts";
 import { formatMoney } from "@kummie/core";
 import { useEffect, useState } from "react";
 import { accountApi } from "@/lib/account";
+import { ShareLink } from "@/components/ShareLink";
 import { useLocale, useT } from "@/lib/locale";
 
 /**
@@ -14,7 +15,6 @@ export function ReferralPanel() {
   const t = useT();
   const locale = useLocale();
   const [info, setInfo] = useState<ReferralInfo | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     accountApi.referral().then(setInfo, () => setInfo(null));
@@ -28,15 +28,6 @@ export function ReferralPanel() {
 
   if (!info?.eligible || !info.link || !info.qrSvg) return null;
   const link = info.link;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  }
 
   return (
     <section className="panel" id="referral">
@@ -53,9 +44,7 @@ export function ReferralPanel() {
           </p>
           <div className="row">
             <input aria-label={t("referral.link")} readOnly value={link} onFocus={(e) => e.target.select()} />
-            <button type="button" className="btn btn--secondary btn--small" onClick={copy}>
-              {copied ? t("referral.copied") : t("referral.copy")}
-            </button>
+            <ShareLink url={link} title="KUMMIE" />
           </div>
           <img
             src={`data:image/svg+xml;utf8,${encodeURIComponent(info.qrSvg)}`}

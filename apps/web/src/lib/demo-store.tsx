@@ -11,6 +11,7 @@
 import { businessDay } from "@kummie/core";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { accountApi } from "./account";
+import { STORAGE_KEY } from "./cookie-boot";
 
 export type DemoState = {
   cookies: "unknown" | "essential";
@@ -27,9 +28,6 @@ export const initialDemoState: DemoState = {
   owned: [],
   follows: [],
 };
-
-/** Same key as before: old fields (cart, orders, the Kummies preview) are dropped on save. */
-const STORAGE_KEY = "kummie-local-v3";
 
 function load(): DemoState {
   try {

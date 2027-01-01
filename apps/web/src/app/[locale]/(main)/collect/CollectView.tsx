@@ -38,7 +38,7 @@ export function CollectView() {
           ))}
         </div>
       )}
-      <h2>{t("wishlist")}</h2>
+      <h2 id="wishlist">{t("wishlist")}</h2>
       {wished.length === 0 ? (
         <p>{t("emptyCollect")}</p>
       ) : (

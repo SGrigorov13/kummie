@@ -11,6 +11,9 @@ const ROWS: { name: string; purpose: MessageKey; keeps: MessageKey }[] = [
   { name: "kummie_cart", purpose: "cookies.cart", keeps: "cookies.days60" },
   { name: "kummie-local-v3", purpose: "cookies.lists", keeps: "cookies.untilCleared" },
   { name: "kummie-promo-dismissed", purpose: "cookies.promo", keeps: "cookies.untilCleared" },
+  { name: "kummie-install", purpose: "cookies.install", keeps: "cookies.untilCleared" },
+  { name: "kummie-searches", purpose: "cookies.searches", keeps: "cookies.untilCleared" },
+  { name: "kummie-pages, kummie-assets", purpose: "cookies.offline", keeps: "cookies.untilCleared" },
 ];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
