@@ -2,8 +2,9 @@ import { GENERATIONS } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
-import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
+import { catalogue, isShopHidden, tryCatalogue } from "@/lib/catalogue-server";
 import { href, localeParam } from "@/lib/paths";
 import { ShopFilters } from "./ShopView";
 import { alternates } from "@/lib/seo";
@@ -28,6 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ShopPage({ params, searchParams }: Props) {
   const locale = localeParam((await params).locale);
   const query = await searchParams;
+  // After the query is read, so the page is never built as a fixed 404 (D-103).
+  if (await isShopHidden()) notFound();
   const cat = one(query.cat) || undefined;
   const sub = one(query.sub) || undefined;
   const genNumber = Number(one(query.gen));

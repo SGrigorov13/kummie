@@ -6,6 +6,7 @@ import { promoBarSegments } from "@kummie/core";
 import { PROMO_DISMISSED_KEY } from "@/lib/promo";
 import { useFreeShipping } from "@/lib/free-shipping";
 import { useLocale, useT } from "@/lib/locale";
+import { useShopHidden } from "@/lib/shop";
 import { CloseIcon } from "./Icons";
 
 /**
@@ -23,16 +24,13 @@ function dismiss() {
   }
 }
 
-// TODO(D13): read the shop-hidden switch (D-103) once it exists; until then the shop is open.
-const SHOP_HIDDEN = false;
-
 export function PromoBar() {
   const t = useT();
   const locale = useLocale();
   // The free-delivery threshold of the cart's country (D-093): true for the customer reading it.
   const { countryName, amount } = useFreeShipping();
   const country = countryName.toLocaleUpperCase(locale === "bg" ? "bg-BG" : "en-GB");
-  const segments = promoBarSegments({ teen: false, shopHidden: SHOP_HIDDEN });
+  const segments = promoBarSegments({ teen: false, shopHidden: useShopHidden() });
   return (
     <section className="promo" aria-label={t("promoRegion")}>
       <div className="promo__inner">

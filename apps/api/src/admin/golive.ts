@@ -13,6 +13,7 @@ import {
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { settings } from "../db/schema";
+import { readShopVisibility, SHOP_VISIBILITY_KEY, type ShopVisibility } from "../shop/visibility";
 import { loadCompanySettings } from "./settings-routes";
 
 /** What the gate needs to know about the running server. */
@@ -64,6 +65,8 @@ export const writeLegalApproved = (
 ) => writeSetting(db, KEYS.legal, value, staffId);
 export const writeSalesState = (db: Database, value: SalesState, staffId: string | null) =>
   writeSetting(db, KEYS.sales, value, staffId);
+export const writeShopVisibility = (db: Database, value: ShopVisibility, staffId: string | null) =>
+  writeSetting(db, SHOP_VISIBILITY_KEY, value, staffId);
 
 /**
  * A change of payment provider is a change to the facts declared in Приложение № 33: when the
@@ -94,11 +97,12 @@ export async function loadSalesReadiness(
 ): Promise<SalesReadiness> {
   const today = businessDay(now);
   await noticeProviderChange(db, runtime, today);
-  const [company, legal, sales, napList] = await Promise.all([
+  const [company, legal, sales, napList, visibility] = await Promise.all([
     loadCompanySettings(db),
     readLegalApproved(db),
     readSetting<SalesState>(db, KEYS.sales, { enabled: false, changedAt: null, changedBy: null }),
     readNapUpdates(db),
+    readShopVisibility(db),
   ]);
   const conditions = goLiveConditions({
     company,
@@ -126,5 +130,7 @@ export async function loadSalesReadiness(
     >,
     napUpdates,
     changedAt: sales.changedAt,
+    shopHidden: visibility.hidden,
+    shopHiddenChangedAt: visibility.changedAt,
   };
 }

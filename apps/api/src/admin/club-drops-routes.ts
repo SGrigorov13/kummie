@@ -10,6 +10,7 @@ import {
   setDropItem,
 } from "../club-drops/service";
 import type { ShopDeps } from "../shop/orders";
+import { isShopHidden, SHOP_HIDDEN } from "../shop/visibility";
 import { audit, requireStaff, type AdminDeps } from "./context";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
@@ -83,9 +84,11 @@ export function clubDropsRoutes({ db, shop }: AdminDeps & { shop: ShopDeps }): F
       "/admin-api/club-drops/:id/send",
       {
         preHandler: onlyAdmin,
-        schema: { params: IdParams, response: { 200: AdminClubDropList, 404: ApiError } },
+        schema: { params: IdParams, response: { 200: AdminClubDropList, 404: ApiError, 409: ApiError } },
       },
-      async (request) => {
+      async (request, reply) => {
+        // The link in the e-mail would lead nowhere while the shop is hidden (D-103).
+        if (await isShopHidden(db)) return reply.code(409).send(SHOP_HIDDEN);
         const queued = await sendDropEmails(db, request.params.id, shop.webUrl);
         shop.kick?.();
         await audit(db, staffId(request), "club_drop.sent", "club_drop", request.params.id, { queued });

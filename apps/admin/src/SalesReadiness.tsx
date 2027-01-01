@@ -96,6 +96,30 @@ export function SalesReadiness() {
       </section>
 
       <section className="panel stack">
+        <h2>{t("admin.gate.shopTitle")}</h2>
+        <p className="note">{t("admin.gate.shopLead")}</p>
+        <p>
+          <strong>{t(state.shopHidden ? "admin.gate.shopHidden" : "admin.gate.shopShown")}</strong>
+          {state.shopHiddenChangedAt ? (
+            <span className="note">
+              {" "}
+              ({t("admin.gate.shopSince", { date: date(state.shopHiddenChangedAt.slice(0, 10)) })})
+            </span>
+          ) : null}
+        </p>
+        <button
+          type="button"
+          className="btn btn--secondary"
+          onClick={() => {
+            const question = t(state.shopHidden ? "admin.gate.confirmShow" : "admin.gate.confirmHide");
+            if (window.confirm(question)) void run(api.setShopHidden(!state.shopHidden));
+          }}
+        >
+          {t(state.shopHidden ? "admin.gate.showShop" : "admin.gate.hideShop")}
+        </button>
+      </section>
+
+      <section className="panel stack">
         <h2>{t("admin.gate.legalTitle")}</h2>
         <p className="note">{t("admin.gate.legalLead")}</p>
         {LEGAL_PAGES.map((page) => {

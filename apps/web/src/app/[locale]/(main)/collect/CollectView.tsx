@@ -6,6 +6,7 @@ import { useDemoStore } from "@/lib/demo-store";
 import { useProductCards } from "@/lib/product-cards";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
+import { useShopHidden } from "@/lib/shop";
 
 export function CollectView() {
   const t = useT();
@@ -13,6 +14,18 @@ export function CollectView() {
   const { state } = useDemoStore();
   const owned = useProductCards(state.owned) ?? [];
   const wished = useProductCards(state.wishlist) ?? [];
+  // Hidden shop (D-103): the lists are kept, only their products cannot be shown.
+  if (useShopHidden())
+    return (
+      <>
+        <p>{t("collectNoShop")}</p>
+        <p>
+          <Link className="btn btn--secondary" href={href(locale, "/groups")}>
+            {t("groups")}
+          </Link>
+        </p>
+      </>
+    );
   return (
     <>
       <h2>{t("owned")}</h2>

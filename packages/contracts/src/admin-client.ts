@@ -228,6 +228,8 @@ export function createAdminClient({
       call("POST", "/admin-api/products/import", ProductImportReport, { csv, dryRun }),
     salesReadiness: () => call("GET", "/admin-api/sales", SalesReadiness),
     setSales: (enabled: boolean) => call("PUT", "/admin-api/sales", SalesReadiness, { enabled }),
+    setShopHidden: (hidden: boolean) =>
+      call("PUT", "/admin-api/sales/visibility", SalesReadiness, { hidden }),
     approveLegalPage: (page: string, approved: boolean) =>
       call("PUT", "/admin-api/sales/legal", SalesReadiness, { page, approved }),
     addNapUpdate: (input: { kind: string; changedOn: string; note: string | null }) =>

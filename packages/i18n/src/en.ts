@@ -66,6 +66,7 @@ export const en: Messages = {
   guide: "Guide",
   clubLead: "Get 1 Kummie for every euro on orders of €30 or more.",
   kummiesLeft: "{amount} more and you start collecting Kummies.",
+  clubLeadNoShop: "Joining is free: follow your favourite groups, vote in polls and invite friends.",
   clubCta: "See the club",
 
   // ---- Shop ----
@@ -155,6 +156,7 @@ export const en: Messages = {
   // ---- Collection ----
   homeCollect: "Your collection",
   emptyCollect: "Mark “I own this” or “Wishlist” on an item.",
+  collectNoShop: "Your lists are saved. The products will show here when the shop opens.",
   saved: "Saved on this device only.",
 
   // ---- Club ----
@@ -1195,6 +1197,17 @@ export const en: Messages = {
   "admin.gate.turnOff": "Turn sales off",
   "admin.gate.confirmOn": "You are turning real sales on — payments will be real. Are you sure?",
   "admin.gate.cannot": "The switch can be turned on when every condition is green.",
+  "admin.gate.shopTitle": "The shop on the site",
+  "admin.gate.shopLead":
+    "A hidden shop is for launching without sales: visitors see no products, prices, cart or checkout, and no new order can be placed. The Magazine, Chingu Desk, groups, the calendar and Club sign-up stay. Orders already placed stay visible and are handled as before. The change reaches the site within about a minute.",
+  "admin.gate.shopShown": "Now: the shop is visible.",
+  "admin.gate.shopHidden": "Now: THE SHOP IS HIDDEN.",
+  "admin.gate.shopSince": "since {date}",
+  "admin.gate.hideShop": "Hide the shop",
+  "admin.gate.showShop": "Show the shop",
+  "admin.gate.confirmHide":
+    "You are hiding the shop — products, prices, cart and checkout disappear from the site. Are you sure?",
+  "admin.gate.confirmShow": "You are showing the shop to every visitor. Are you sure?",
   "admin.gate.legalTitle": "Legal pages",
   "admin.gate.legalLead":
     "Tick each page once the lawyer has approved the text and it is published. Unticking one (e.g. new terms under review) stops sales at once.",

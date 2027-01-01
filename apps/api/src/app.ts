@@ -12,6 +12,7 @@ import type { CatalogueRepository } from "./catalogue/repository";
 import { catalogueRoutes } from "./routes/catalogue";
 import type { ShopDeps } from "./shop/orders";
 import { shopPlugin } from "./shop/plugin";
+import { isShopHidden } from "./shop/visibility";
 import { healthRoutes, type DbCheck } from "./routes/health";
 import { mediaRoutes } from "./routes/media";
 import { siteRoutes } from "./routes/site";
@@ -74,7 +75,7 @@ export function buildApp({
 
   app.register(healthRoutes(checkDb));
   if (media) app.register(mediaRoutes(media));
-  if (catalogue) app.register(catalogueRoutes(catalogue));
+  if (catalogue) app.register(catalogueRoutes(catalogue, shop && (() => isShopHidden(shop.db))));
   if (admin) app.register(adminPlugin(admin));
   if (accounts) app.register(accountsPlugin(accounts));
   if (accounts) app.register(tombolaRoutes(accounts));

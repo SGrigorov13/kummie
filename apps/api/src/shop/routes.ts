@@ -50,6 +50,7 @@ import { documentFileName, renderDocumentPdf } from "../documents/pdf";
 import { loadSalesReadiness, runtimeOf } from "../admin/golive";
 import { loadCompanySettings } from "../admin/settings-routes";
 import { changeOrderStatus, StatusChangeError } from "./lifecycle";
+import { isShopHidden, needsOpenShop, SHOP_HIDDEN } from "./visibility";
 import { ClubDropError, dropView, enterDrop, openDropFor, reserveDropUnits } from "../club-drops/service";
 import { ComplaintError, fileCustomerComplaint } from "../complaints/service";
 import { rateOrder, RatingError } from "../ratings/service";
@@ -97,6 +98,12 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
   const notFound = { error: "not_found", message: "No such order" } as const;
 
   return async (app) => {
+    // While the shop is hidden (D-103) nothing can be put in a cart, ordered or paid.
+    app.addHook("preHandler", async (request, reply) => {
+      if (needsOpenShop(request.routeOptions.url ?? "") && (await isShopHidden(db)))
+        return reply.code(503).send(SHOP_HIDDEN);
+    });
+
     // ---- Cart ----
 
     app.get(

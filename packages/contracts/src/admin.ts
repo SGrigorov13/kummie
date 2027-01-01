@@ -319,10 +319,14 @@ export const SalesReadiness = z.object({
   legalApproved: z.record(LegalPageId, z.iso.date().nullable()),
   napUpdates: z.array(NapUpdate),
   changedAt: z.string().nullable(),
+  /** "Магазинът е скрит" (D-103), separate from the sales switch. */
+  shopHidden: z.boolean(),
+  shopHiddenChangedAt: z.string().nullable(),
 });
 export type SalesReadiness = z.infer<typeof SalesReadiness>;
 
 export const SalesSwitch = z.object({ enabled: z.boolean() });
+export const ShopVisibilitySwitch = z.object({ hidden: z.boolean() });
 export const LegalApproval = z.object({ page: LegalPageId, approved: z.boolean() });
 export const NapUpdateInput = z.object({
   kind: NapUpdateKind,

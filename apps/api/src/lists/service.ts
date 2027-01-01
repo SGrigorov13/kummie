@@ -5,6 +5,7 @@ import { supplierAvailable } from "../catalogue/availability";
 import type { Database } from "../db/client";
 import { consents, customerLists, customers, products, variants } from "../db/schema";
 import { enqueue } from "../jobs/outbox";
+import { isShopHidden } from "../shop/visibility";
 
 export type ListKind = "wishlist" | "owned" | "follow";
 
@@ -100,7 +101,8 @@ function quietNow(now: Date): boolean {
  * it waits (nothing is marked, so the e-mail goes out at 08:00).
  */
 export async function sendRestockAlerts(db: Database, webUrl: string, now = new Date()): Promise<number> {
-  if (quietNow(now)) return 0;
+  // The e-mail links to a product page, so it waits while the shop is hidden (D-103).
+  if (quietNow(now) || (await isShopHidden(db))) return 0;
   const rows = await db
     .select({
       id: customerLists.id,
