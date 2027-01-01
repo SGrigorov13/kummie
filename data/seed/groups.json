@@ -177,7 +177,7 @@
     },
     {
       "id": "dear-alice",
-      "name": "Dear Alice",
+      "name": "dearALICE",
       "generation": 5,
       "editorialCheck": true
     },
@@ -225,8 +225,9 @@
     },
     {
       "id": "gi-dle",
-      "name": "(G)I-DLE",
+      "name": "i-dle",
       "generation": 4,
+      "aka": "(G)I-DLE",
       "editorialCheck": true
     },
     {
@@ -340,8 +341,9 @@
     },
     {
       "id": "kingdom",
-      "name": "KINGDOM",
+      "name": "The KingDom",
       "generation": 4,
+      "aka": "KINGDOM",
       "editorialCheck": true
     },
     {
