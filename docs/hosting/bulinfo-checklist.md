@@ -55,6 +55,12 @@ Checked by the owner in cPanel (task D3). These are the values the deploy (task 
    the cron lines (output only on errors). Check once on the server that photo upload works
    (`sharp` ships a ready-made Linux build; no compiler needed).
 
+## Check on the phone after the first upload
+
+- Online with the phone's storage full, pages open normally and never show "Няма връзка с интернет"
+  (found in the review of PR 71, fixed in D19: the page is returned first, the copy is saved after).
+- Without a connection: an opened page is still readable, a new one shows the offline page.
+
 ## Notes
 
 - Node: the project currently requires Node ≥ 24.11 (`package.json` engines, `.nvmrc`). Nothing in
