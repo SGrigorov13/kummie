@@ -1,4 +1,4 @@
-import { pathToFileURL } from "node:url";
+import { isMain } from "../is-main";
 import type { Job, JobLogger, JobSchedule, TickResult } from "./types";
 
 export type { Job, JobLogger, JobSchedule, TickResult } from "./types";
@@ -47,7 +47,7 @@ export function jobsFor(list: readonly Job[], schedule: JobSchedule): Job[] {
   return list.filter((job) => job.schedule === schedule);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const schedule: JobSchedule = process.argv.includes("--daily") ? "daily" : "frequent";
   const main = async () => {
     const [{ createJobs }, { loadConfig }, { createDatabase }, { createEmailAdapter }] = await Promise.all([

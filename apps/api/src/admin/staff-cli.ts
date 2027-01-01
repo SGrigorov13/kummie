@@ -1,6 +1,6 @@
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline";
-import { pathToFileURL } from "node:url";
+import { isMain } from "../is-main";
 import type { StaffRole } from "@kummie/contracts";
 import { sql } from "drizzle-orm";
 import { hashPassword, passwordProblems } from "../auth/crypto";
@@ -67,7 +67,7 @@ function askHidden(question: string): Promise<string> {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   (async () => {
     const email = arg("email");
     const name = arg("name");

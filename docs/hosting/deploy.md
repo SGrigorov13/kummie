@@ -26,8 +26,8 @@
 2. **Ключ за качване** — на твоя компютър:
    `ssh-keygen -t ed25519 -f $HOME\.ssh\kummie_deploy -C "github-deploy"` (без парола на ключа).
    Публичния ключ (`kummie_deploy.pub`) — cPanel → SSH Access → Import Key → Authorize.
-3. **Тайни в GitHub** — Settings → Environments → нова среда `production` (по желание: „Required
-   reviewers“ = ти, тогава всяко качване чака твоя бутон). В нея Secrets:
+3. **Тайни в GitHub** — Settings → Environments → нова среда `production`. Не включвай „Required
+   reviewers“: тогава и сутрешното копие на базата ще чака ръчно одобрение. В нея Secrets:
    - `BULINFO_SSH_KEY` — съдържанието на частния ключ `kummie_deploy`;
    - `BULINFO_KNOWN_HOSTS` — резултатът от `ssh-keyscan -p 1022 87.121.18.11`;
    - `BACKUP_PASSPHRASE` — дълга фраза за криптиране на копията на базата. **Запиши я в
