@@ -1,5 +1,6 @@
 "use client";
 
+import { INTL_LOCALE } from "@kummie/core";
 import type { ClubDropView } from "@kummie/contracts";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -33,7 +34,7 @@ export function ClubDropPage({ token }: { token: string }) {
 
   if (drop === undefined) return <p role="status">…</p>;
   if (drop === null) return <p className="notice">{t("clubDrop.closed")}</p>;
-  const until = new Date(drop.endsAt).toLocaleString(locale === "bg" ? "bg-BG" : "en-GB", {
+  const until = new Date(drop.endsAt).toLocaleString(INTL_LOCALE[locale], {
     timeZone: "Europe/Sofia",
     dateStyle: "medium",
     timeStyle: "short",

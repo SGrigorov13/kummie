@@ -1,9 +1,11 @@
 "use client";
 
+import { INTL_LOCALE } from "@kummie/core";
 import type { ParentView } from "@kummie/contracts";
 import { type FormEvent, useEffect, useState } from "react";
 import { Field } from "@/components/Field";
 import { tokenFromHash } from "@/lib/account";
+import { LangTag } from "@/components/StaffText";
 import { useLocale, useT } from "@/lib/locale";
 import { shopApi } from "@/lib/shop";
 
@@ -43,7 +45,7 @@ export function ParentConsentView() {
 
   if (view === undefined) return <p role="status">…</p>;
   if (view === null) return <p className="notice">{t("tombolaParent.invalid")}</p>;
-  const draw = new Date(view.drawAt).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB", {
+  const draw = new Date(view.drawAt).toLocaleDateString(INTL_LOCALE[locale], {
     timeZone: "Europe/Sofia",
     dateStyle: "long",
   });
@@ -84,7 +86,10 @@ export function ParentConsentView() {
       </ul>
       <details open={view.consent === "pending"}>
         <summary>{t("tombola.rules", { version: view.rulesVersion })}</summary>
-        <div style={{ whiteSpace: "pre-wrap" }}>{view.rules}</div>
+        {view.rulesLang === locale ? null : <LangTag locale={locale} />}
+        <div style={{ whiteSpace: "pre-wrap" }} lang={view.rulesLang}>
+          {view.rules}
+        </div>
       </details>
 
       {view.consent === "pending" && !view.prize ? (

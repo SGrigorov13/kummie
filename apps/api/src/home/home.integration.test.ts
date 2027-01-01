@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { addDays, businessDay } from "@kummie/core";
-import type { AdminHome, HomePage, LoginResponse } from "@kummie/contracts";
+import type { AdminHome, Category, HomePage, LoginResponse } from "@kummie/contracts";
 import { eq, inArray, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import sharp from "sharp";
@@ -197,6 +197,22 @@ describe.skipIf(!safe)("home page on PostgreSQL", () => {
     await staff("DELETE", "/admin-api/home/referral-photo");
     expect((await home()).heroCards[1]).toMatchObject({ image: null });
     expect(storage.files.size).toBe(0);
+  });
+
+  it("answers in Romanian, with English articles and comebacks (D-115)", async () => {
+    await save({ referralText: { ...both("Покани приятел"), ro: "Invită un prieten" } });
+    const page = await home("ro");
+    expect(page.heroCards[1]).toMatchObject({ kind: "referral", text: "Invită un prieten" });
+    expect(page.articles[0]?.title).toBe("Статия 1 en");
+    expect(page.comebacks[0]?.title).toBe("album en");
+    // Without a Romanian text the card shows its standard Romanian one, never the English one.
+    await save({ referralText: both("Покани приятел") });
+    expect((await home("ro")).heroCards[1]).toMatchObject({ text: null });
+    await save({ referralText: null });
+    const list = (await app.inject({ method: "GET", url: "/catalogue/categories" })).json() as {
+      items: Category[];
+    };
+    expect(list.items.find((c) => c.id === "albums")?.ro).toBe("Albume");
   });
 
   it("shows the newest open poll", async () => {

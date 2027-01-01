@@ -12,6 +12,7 @@ import {
   variants,
 } from "../db/schema";
 import { productImageView } from "../media/urls";
+import { staffText } from "./text";
 import { supplierAvailable } from "./availability";
 import type { CatalogueRepository } from "./repository";
 
@@ -48,10 +49,12 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
           ilike(products.title, p),
           ilike(products.summaryBg, p),
           ilike(products.summaryEn, p),
+          ilike(products.summaryRo, p),
           ilike(groups.name, p),
           ilike(groups.aka, p),
           ilike(subcategories.nameBg, p),
           ilike(subcategories.nameEn, p),
+          ilike(subcategories.nameRo, p),
         ),
       );
     }
@@ -134,9 +137,10 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
         id: c.id,
         bg: c.nameBg,
         en: c.nameEn,
+        ro: c.nameRo,
         subcategories: subs
           .filter((s) => s.categoryId === c.id)
-          .map((s) => ({ id: s.id, bg: s.nameBg, en: s.nameEn })),
+          .map((s) => ({ id: s.id, bg: s.nameBg, en: s.nameEn, ro: s.nameRo })),
       }));
     },
 
@@ -208,7 +212,12 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
 
     async getProduct(slug) {
       const [row] = await db
-        .select({ ...cardColumns, summaryBg: products.summaryBg, summaryEn: products.summaryEn })
+        .select({
+          ...cardColumns,
+          summaryBg: products.summaryBg,
+          summaryEn: products.summaryEn,
+          summaryRo: products.summaryRo,
+        })
         .from(products)
         .innerJoin(subcategories, eq(subcategories.id, products.subcategoryId))
         .leftJoin(groups, eq(groups.id, products.groupId))
@@ -243,7 +252,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
 
       const detail: ProductDetail = {
         ...toCard(row, imageRows[0]),
-        summary: { bg: row.summaryBg, en: row.summaryEn },
+        summary: staffText(row.summaryBg, row.summaryEn, row.summaryRo),
         variants: variantRows.map((v) => ({
           id: v.id,
           sku: v.sku,
@@ -252,7 +261,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
           available: v.available,
         })),
         compliance: {
-          dispatchEstimate: { bg: c.dispatchEstimateBg, en: c.dispatchEstimateEn },
+          dispatchEstimate: staffText(c.dispatchEstimateBg, c.dispatchEstimateEn, c.dispatchEstimateRo),
           deliveryRegions: c.deliveryRegions.filter((r): r is Country => COUNTRIES.includes(r)),
           manufacturer: c.manufacturer,
           euResponsiblePerson: c.euResponsiblePerson,

@@ -8,7 +8,9 @@ import {
   GroupList,
   ProductDetail,
   ProductList,
+  type ContentLocale,
   type ProductListQuery,
+  type SiteLocale,
 } from "./catalogue";
 import { Health } from "./health";
 import { HomePage } from "./home";
@@ -67,12 +69,12 @@ export function createApiClient({ baseUrl, fetch: fetchImpl = fetch, headers = {
     listProducts: (query: ProductListQuery = {}) => get(`/catalogue/products${toSearch(query)}`, ProductList),
     getProduct: (slug: string) => get(`/catalogue/products/${encodeURIComponent(slug)}`, ProductDetail),
     /** Every block of the home page (D17). */
-    home: (locale: "bg" | "en") => get(`/home?locale=${locale}`, HomePage),
+    home: (locale: SiteLocale) => get(`/home?locale=${locale}`, HomePage),
     traderInfo: () => get("/site/trader", TraderInfo),
     /** Published articles of a section, newest first (optionally only those with a product). */
     listArticles: (query: {
       section: "magazine" | "teen";
-      locale: "bg" | "en";
+      locale: ContentLocale;
       limit?: number;
       sku?: string;
     }) =>
@@ -84,15 +86,15 @@ export function createApiClient({ baseUrl, fetch: fetchImpl = fetch, headers = {
         ).toString()}`,
         ArticleList,
       ),
-    getGroupPage: (id: string, locale: "bg" | "en") =>
+    getGroupPage: (id: string, locale: ContentLocale) =>
       get(`/groups/${encodeURIComponent(id)}?locale=${locale}`, GroupPage),
     /** Published comebacks: upcoming (from today) or the archive (`past`). */
-    listComebacks: (locale: "bg" | "en", past = false) =>
+    listComebacks: (locale: ContentLocale, past = false) =>
       get(`/comebacks?locale=${locale}${past ? "&past=1" : ""}`, ComebackList),
-    listQuizzes: (locale: "bg" | "en") => get(`/quizzes?locale=${locale}`, QuizList),
-    getQuiz: (id: string, locale: "bg" | "en") =>
+    listQuizzes: (locale: ContentLocale) => get(`/quizzes?locale=${locale}`, QuizList),
+    getQuiz: (id: string, locale: ContentLocale) =>
       get(`/quizzes/${encodeURIComponent(id)}?locale=${locale}`, QuizView),
-    getArticle: (section: "magazine" | "teen", slug: string, locale: "bg" | "en") =>
+    getArticle: (section: "magazine" | "teen", slug: string, locale: ContentLocale) =>
       get(`/articles/${section}/${encodeURIComponent(slug)}?locale=${locale}`, ArticleLookup),
   };
 }

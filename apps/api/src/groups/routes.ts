@@ -1,4 +1,4 @@
-import { ComebackList, GroupPage } from "@kummie/contracts";
+import { ComebackList, GroupPage, ContentLocale } from "@kummie/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { StorageAdapter } from "../adapters/storage";
@@ -7,7 +7,7 @@ import type { Database } from "../db/client";
 import { groupPage, listComebacks } from "./service";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
-const Locale = z.enum(["bg", "en"]).default("bg");
+const Locale = ContentLocale.default("bg");
 
 /** Group pages and the comeback calendar for readers (M4 part 2). */
 export function groupRoutes({

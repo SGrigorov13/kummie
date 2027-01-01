@@ -51,7 +51,10 @@ export function CheckoutView() {
   const [saved, setSaved] = useState<Address[]>([]);
   const [choice, setChoice] = useState<string>("new");
   const [email, setEmail] = useState("");
-  const [address, setAddress] = useState<DeliveryAddress>(EMPTY);
+  const [draft, setAddress] = useState<DeliveryAddress>(EMPTY);
+  // The country picked in the cart stays until another one (or a saved address) is picked here.
+  const [countryPicked, setCountryPicked] = useState(false);
+  const address = countryPicked ? draft : { ...draft, country: cart?.country ?? draft.country };
   const [saveAddress, setSaveAddress] = useState(true);
   const [invoiceKind, setInvoiceKind] = useState<InvoiceChoice>("none");
   const [invoice, setInvoice] = useState<InvoiceDraft>(EMPTY_INVOICE);
@@ -79,6 +82,7 @@ export function CheckoutView() {
             const preferred = items.find((a) => a.isDefault) ?? items[0];
             if (preferred) {
               setChoice(preferred.id);
+              setCountryPicked(true);
               const { id: _id, isDefault: _d, ...rest } = preferred;
               setAddress(rest);
             }
@@ -122,6 +126,7 @@ export function CheckoutView() {
 
   function pickSaved(id: string) {
     setChoice(id);
+    setCountryPicked(true);
     const found = saved.find((a) => a.id === id);
     if (found) {
       const { id: _id, isDefault: _d, ...rest } = found;
@@ -262,7 +267,10 @@ export function CheckoutView() {
             <select
               id="co-country"
               value={address.country}
-              onChange={(e) => setAddress({ ...address, country: e.target.value as ShippingCountry })}
+              onChange={(e) => {
+                setCountryPicked(true);
+                setAddress({ ...address, country: e.target.value as ShippingCountry });
+              }}
             >
               {cart.markets.map((c) => (
                 <option key={c} value={c}>

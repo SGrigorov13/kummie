@@ -3,6 +3,7 @@ import {
   StaffComplaintInput,
   type Complaint,
   type ComplaintDemand,
+  type SiteLocale,
 } from "@kummie/contracts";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, useAdmin } from "./context";
@@ -22,7 +23,7 @@ const EMPTY = {
   demand: "replacement" as ComplaintDemand,
   channel: "email" as (typeof CHANNELS)[number],
   receivedOn: sofiaToday(),
-  locale: "bg" as "bg" | "en",
+  locale: "bg" as SiteLocale,
 };
 
 /** Admin → Рекламации (D-069): the register with deadlines, staff-entered complaints, outcomes. */
@@ -190,10 +191,11 @@ export function Complaints() {
               <select
                 id="complaint-locale"
                 value={form.locale}
-                onChange={(e) => setForm({ ...form, locale: e.target.value as "bg" | "en" })}
+                onChange={(e) => setForm({ ...form, locale: e.target.value as SiteLocale })}
               >
                 <option value="bg">Български</option>
                 <option value="en">English</option>
+                <option value="ro">Română</option>
               </select>
             </div>
           </div>

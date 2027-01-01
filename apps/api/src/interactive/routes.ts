@@ -1,4 +1,4 @@
-import { PollList, PollView, PollVoteInput, QuizList, QuizView } from "@kummie/contracts";
+import { PollList, PollView, PollVoteInput, QuizList, QuizView, ContentLocale } from "@kummie/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { customerFromRequest, type AccountDeps } from "../accounts/context";
@@ -6,7 +6,7 @@ import { browserWriteGuard } from "../http/browser-guard";
 import { getPoll, getQuiz, InteractiveError, listPolls, listQuizzes, vote } from "./service";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
-const Locale = z.object({ locale: z.enum(["bg", "en"]).default("bg") });
+const Locale = z.object({ locale: ContentLocale.default("bg") });
 const Id = z.object({ id: z.uuid() });
 
 /** Magazine polls and quizzes for readers (M4 part 4): members vote once; quizzes store nothing. */

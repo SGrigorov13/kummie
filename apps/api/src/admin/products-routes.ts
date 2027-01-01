@@ -11,6 +11,7 @@ import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql } from "drizzle
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { loadComplianceDraft, publishProduct, PublishBlockedError } from "../catalogue/publish";
+import { staffText } from "../catalogue/text";
 import type { Database } from "../db/client";
 import { productCompliance, products, variants } from "../db/schema";
 import { audit, requireStaff, type AdminDeps } from "./context";
@@ -42,7 +43,7 @@ export async function loadAdminProduct(db: Database, id: string): Promise<AdminP
     id: p.id,
     slug: p.slug,
     title: p.title,
-    summary: { bg: p.summaryBg, en: p.summaryEn },
+    summary: staffText(p.summaryBg, p.summaryEn, p.summaryRo),
     subcategoryId: p.subcategoryId,
     groupId: p.groupId,
     sourcing: p.sourcing,
@@ -60,7 +61,11 @@ export async function loadAdminProduct(db: Database, id: string): Promise<AdminP
       active: v.active,
     })),
     compliance: {
-      dispatchEstimate: { bg: c?.dispatchEstimateBg ?? "", en: c?.dispatchEstimateEn ?? "" },
+      dispatchEstimate: staffText(
+        c?.dispatchEstimateBg ?? null,
+        c?.dispatchEstimateEn ?? null,
+        c?.dispatchEstimateRo,
+      ),
       deliveryRegions: (c?.deliveryRegions ?? []) as Country[],
       manufacturer: c?.manufacturer ?? "",
       euResponsiblePerson: c?.euResponsiblePerson ?? "",
@@ -87,6 +92,7 @@ export async function saveProduct(db: Database, id: string | null, input: Produc
       title: input.title,
       summaryBg: input.summary.bg,
       summaryEn: input.summary.en,
+      summaryRo: input.summary.ro?.trim() ?? "",
       subcategoryId: input.subcategoryId,
       groupId: input.groupId,
       sourcing: input.sourcing,
@@ -155,6 +161,7 @@ export async function saveProduct(db: Database, id: string | null, input: Produc
     const complianceValues = {
       dispatchEstimateBg: c.dispatchEstimate.bg,
       dispatchEstimateEn: c.dispatchEstimate.en,
+      dispatchEstimateRo: c.dispatchEstimate.ro?.trim() || null,
       deliveryRegions: [...c.deliveryRegions],
       manufacturer: c.manufacturer,
       euResponsiblePerson: c.euResponsiblePerson,

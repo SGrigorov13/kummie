@@ -1,11 +1,13 @@
 "use client";
 
+import { INTL_LOCALE } from "@kummie/core";
 import type { TombolaPage } from "@kummie/contracts";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { Field } from "@/components/Field";
 import { codeOf } from "@/lib/account";
 import { useDemoStore } from "@/lib/demo-store";
+import { LangTag } from "@/components/StaffText";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
 import { shopApi } from "@/lib/shop";
@@ -33,7 +35,7 @@ export function TombolaView() {
   }, [hydrated, load]);
 
   const when = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB", {
+    new Date(iso).toLocaleDateString(INTL_LOCALE[locale], {
       timeZone: "Europe/Sofia",
       dateStyle: "long",
     });
@@ -96,7 +98,10 @@ export function TombolaView() {
           <p className="muted">{t("tombola.entries", { count: current.entries })}</p>
           <details>
             <summary>{t("tombola.rules", { version: current.rulesVersion })}</summary>
-            <div style={{ whiteSpace: "pre-wrap" }}>{current.rules}</div>
+            {current.rulesLang === locale ? null : <LangTag locale={locale} />}
+            <div style={{ whiteSpace: "pre-wrap" }} lang={current.rulesLang}>
+              {current.rules}
+            </div>
           </details>
 
           {current.phase === "upcoming" ? (

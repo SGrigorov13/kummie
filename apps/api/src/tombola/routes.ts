@@ -5,6 +5,7 @@ import {
   TombolaEnterInput,
   TombolaPage,
   TombolaParentRequest,
+  SiteLocale,
 } from "@kummie/contracts";
 import type { FastifyReply } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -24,7 +25,7 @@ import {
 } from "./service";
 
 const ApiError = z.object({ error: z.string(), message: z.string() });
-const LocaleQuery = z.object({ locale: z.enum(["bg", "en"]).default("bg") });
+const LocaleQuery = z.object({ locale: SiteLocale.default("bg") });
 const IdParams = z.object({ id: z.uuid() });
 const errors = { 401: ApiError, 404: ApiError, 409: ApiError, 429: ApiError };
 const limit = (max: number) => ({ rateLimit: { max, timeWindow: "1 minute" } });

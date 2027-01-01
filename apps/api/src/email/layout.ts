@@ -21,12 +21,14 @@ function linkify(escaped: string): string {
   });
 }
 
+const COMPANY_ID: Record<Locale, string> = { bg: "ЕИК", en: "Company ID", ro: "Cod firmă (EIK)" };
+
 /** Company line for the footer (A4: trader data comes from Admin → Фирма, never from code). */
 export function companyFooter(company: CompanySettings | null, locale: Locale): string[] {
   if (!company?.legalName) return ["KUMMIE"];
   const parts = [
     company.legalName,
-    company.eik ? `${locale === "bg" ? "ЕИК" : "Company ID"} ${company.eik}` : null,
+    company.eik ? `${COMPANY_ID[locale]} ${company.eik}` : null,
     company.vatNumber,
     company.registeredAddress,
   ].filter((p): p is string => !!p);

@@ -5,7 +5,7 @@ import { OrderRating } from "./ratings";
 import { OrderReturn, WithdrawalInfo } from "./returns";
 import { ParcelTracking } from "./operations";
 import { AddressInput, ShippingCountry } from "./account";
-import { DeliveryWindow, Localized } from "./catalogue";
+import { DeliveryWindow, Localized, SiteLocale } from "./catalogue";
 
 // ---------- Cart (M1 Task 6) ----------
 
@@ -90,6 +90,11 @@ export const CartLineUpdate = z.object({
 });
 export type CartLineUpdate = z.input<typeof CartLineUpdate>;
 
+/** The site's home country; used only while there is no cart yet (D-120). */
+export const CartQuery = z.object({
+  kummies: z.coerce.number().int().min(0).max(10_000).optional(),
+  country: ShippingCountry.optional(),
+});
 export const CartCountryUpdate = z.object({ country: ShippingCountry });
 
 // ---------- Checkout ----------
@@ -120,7 +125,7 @@ export type DeliveryAddress = z.infer<typeof DeliveryAddress>;
 export const CheckoutRequest = z.object({
   /** Guests only; a signed-in customer's account e-mail is used. */
   email: z.string().trim().toLowerCase().email().max(200).optional(),
-  locale: z.enum(["bg", "en"]),
+  locale: SiteLocale,
   address: DeliveryAddress,
   invoice: InvoiceRequest.nullable(),
   /** Terms and the withdrawal information were shown and accepted before payment. */

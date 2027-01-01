@@ -1,6 +1,6 @@
 import { Equaliser, Star } from "@kummie/brand/react";
 import type { ArticleSummary, HeroCard } from "@kummie/contracts";
-import { badgeSpec, categoryById, type Locale } from "@kummie/core";
+import { badgeSpec, categoryById, contentLocale, type Locale } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import Link from "next/link";
 import { ComebackList } from "@/components/ComebackList";
@@ -10,6 +10,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductPhoto } from "@/components/ProductShot";
 import { ReferLink } from "@/components/ReferLink";
 import { ShopOnly } from "@/components/ShopOnly";
+import { ContentLangNote } from "@/components/StaffText";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { JsonLd } from "@/components/JsonLd";
 import { PollCard } from "@/components/PollCard";
@@ -200,7 +201,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h2 id="magazine-title">{t(locale, "magazine")}</h2>
             <Link href={href(locale, "/magazine")}>{t(locale, "home.allArticles")}</Link>
           </div>
-          <div className="magazine">
+          <ContentLangNote locale={locale} />
+          <div className="magazine" lang={contentLocale(locale)}>
             {lead ? <ArticleTeaser article={lead} locale={locale} large /> : null}
             {moreArticles.length > 0 ? (
               <div className="magazine__more">

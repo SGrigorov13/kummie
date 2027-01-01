@@ -1,4 +1,4 @@
-import type { Locale } from "@kummie/core";
+import { contentLocale, type ContentLocale, type Locale } from "@kummie/core";
 import type { Metadata } from "next";
 import { href } from "@/lib/paths";
 
@@ -12,19 +12,36 @@ export const INDEXING_ALLOWED = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true
 
 export const absolute = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path}`);
 
-/** The same page in the other language: canonical, hreflang for both languages and x-default (BG). */
-export function alternates(
+/** The same page in the three languages (D-115): canonical, hreflang and x-default (BG). */
+export function alternates(locale: Locale, path: string): Metadata["alternates"] {
+  return {
+    canonical: href(locale, path),
+    languages: {
+      bg: href("bg", path),
+      en: href("en", path),
+      ro: href("ro", path),
+      "x-default": href("bg", path),
+    },
+  };
+}
+
+/**
+ * Magazine, Chingu Desk and quizzes: written in Bulgarian and English only (D-115). Their /ro/ pages
+ * show the English text, so they point search engines to the English page instead of repeating it.
+ */
+export function contentAlternates(
   locale: Locale,
-  paths: { bg: string; en: string } | string,
+  paths: Record<ContentLocale, string> | string,
 ): Metadata["alternates"] {
   const p = typeof paths === "string" ? { bg: paths, en: paths } : paths;
+  const content = contentLocale(locale);
   return {
-    canonical: href(locale, p[locale]),
+    canonical: href(content, p[content]),
     languages: { bg: href("bg", p.bg), en: href("en", p.en), "x-default": href("bg", p.bg) },
   };
 }
 
-const OG_LOCALE: Record<Locale, string> = { bg: "bg_BG", en: "en_GB" };
+export const OG_LOCALE: Record<Locale, string> = { bg: "bg_BG", en: "en_GB", ro: "ro_RO" };
 
 /** Open Graph and the social card for a page; without an own image the brand card is used. */
 export function shareCard(input: {

@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { SiteLocale } from "./catalogue";
 
 // ---------- Customer accounts (M1 Task 4) ----------
 
-export const AccountLocale = z.enum(["bg", "en"]);
+export const AccountLocale = SiteLocale;
 /** Countries we deliver to at launch (Poland follows ~1 month later). */
 export const ShippingCountry = z.enum(["BG", "RO", "GR"]);
 export type ShippingCountry = z.infer<typeof ShippingCountry>;

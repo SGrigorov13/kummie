@@ -9,13 +9,13 @@ const isKnownError = (code: string | undefined): code is (typeof KNOWN_ERRORS)[n
   (KNOWN_ERRORS as readonly (string | undefined)[]).includes(code);
 
 /**
- * Product photos (D-061): upload (several at once), alt text in both languages, order and delete.
+ * Product photos (D-061): upload (several at once), alt text in the three languages, order and delete.
  * The first photo is the one on the product card. The server makes the sizes and removes EXIF data.
  */
 export function ProductImages({ productId }: { productId: string }) {
   const { t } = useAdmin();
   const [items, setItems] = useState<AdminImage[]>([]);
-  const [alts, setAlts] = useState<Record<string, { bg: string; en: string }>>({});
+  const [alts, setAlts] = useState<Record<string, AdminImage["alt"]>>({});
   const [progress, setProgress] = useState<string | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -100,7 +100,8 @@ export function ProductImages({ productId }: { productId: string }) {
       <ul className="photos">
         {items.map((image, index) => {
           const alt = alts[image.id] ?? image.alt;
-          const changed = alt.bg !== image.alt.bg || alt.en !== image.alt.en;
+          const changed =
+            alt.bg !== image.alt.bg || alt.en !== image.alt.en || (alt.ro ?? "") !== (image.alt.ro ?? "");
           return (
             <li key={image.id} className="photos__item">
               <a href={image.url} target="_blank" rel="noreferrer">
@@ -115,7 +116,7 @@ export function ProductImages({ productId }: { productId: string }) {
                 <span className="label">
                   {index === 0 ? t("admin.photos.main") : `${index + 1}.`} · {image.width}×{image.height}
                 </span>
-                <div className="grid-2">
+                <div className="grid-3">
                   <div className="field">
                     <label htmlFor={`alt-bg-${image.id}`}>{t("admin.photos.altBg")}</label>
                     <input
@@ -132,6 +133,15 @@ export function ProductImages({ productId }: { productId: string }) {
                       maxLength={200}
                       value={alt.en}
                       onChange={(e) => setAlts({ ...alts, [image.id]: { ...alt, en: e.target.value } })}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`alt-ro-${image.id}`}>{t("admin.photos.altRo")}</label>
+                    <input
+                      id={`alt-ro-${image.id}`}
+                      maxLength={200}
+                      value={alt.ro ?? ""}
+                      onChange={(e) => setAlts({ ...alts, [image.id]: { ...alt, ro: e.target.value } })}
                     />
                   </div>
                 </div>

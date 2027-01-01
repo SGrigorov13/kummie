@@ -1,3 +1,4 @@
+import type { Locale } from "@kummie/core";
 import {
   createCipheriv,
   createDecipheriv,
@@ -29,7 +30,7 @@ export class WebhookSignatureError extends Error {
 export type FakeSessionData = {
   orderId: string;
   amountCents: number;
-  locale: "bg" | "en";
+  locale: Locale;
   returnUrl: string;
   cancelUrl: string;
   expiresAt: number;

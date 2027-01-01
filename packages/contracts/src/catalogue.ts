@@ -1,7 +1,17 @@
 import { z } from "zod";
 
-/** Bilingual text. Bulgarian is the default locale. */
-export const Localized = z.object({ bg: z.string(), en: z.string() });
+/** Languages of the site (D-115): interface, accounts, orders and e-mails. */
+export const SiteLocale = z.enum(["bg", "en", "ro"]);
+export type SiteLocale = z.infer<typeof SiteLocale>;
+/** Languages of the editorial content: Magazine, Chingu Desk, polls, quizzes, groups (D-115). */
+export const ContentLocale = z.enum(["bg", "en"]);
+export type ContentLocale = z.infer<typeof ContentLocale>;
+
+/**
+ * Staff text. Bulgarian is the default locale; Romanian is optional and falls back to English with
+ * a language label (`localized` in packages/core).
+ */
+export const Localized = z.object({ bg: z.string(), en: z.string(), ro: z.string().optional() });
 export type Localized = z.infer<typeof Localized>;
 
 export const Country = z.enum(["BG", "RO", "GR", "PL"]);
@@ -10,11 +20,12 @@ export const Sourcing = z.enum(["OFFICIAL", "KUMMIE_ORIGINAL", "LICENSED", "SUPP
 export const StateBadge = z.enum(["LIMITED", "NEW_DROP", "IN_STOCK_EU", "PRE_ORDER"]);
 export const Generation = z.number().int().min(1).max(5);
 
-export const Subcategory = z.object({ id: z.string(), bg: z.string(), en: z.string() });
+export const Subcategory = z.object({ id: z.string(), bg: z.string(), en: z.string(), ro: z.string() });
 export const Category = z.object({
   id: z.string(),
   bg: z.string(),
   en: z.string(),
+  ro: z.string(),
   subcategories: z.array(Subcategory),
 });
 export type Category = z.infer<typeof Category>;

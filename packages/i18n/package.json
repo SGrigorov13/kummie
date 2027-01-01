@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "All user-facing KUMMIE copy, Bulgarian (default) and English, with typed keys.",
+  "description": "All user-facing KUMMIE copy, Bulgarian (default), English and Romanian, with typed keys.",
   "exports": {
     ".": "./src/index.ts"
   },

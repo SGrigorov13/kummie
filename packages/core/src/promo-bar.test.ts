@@ -5,7 +5,11 @@ import { promoBarSegments } from "./promo-bar";
 describe("promo bar (D-112)", () => {
   it("shows Chingu ★ delivery ★ Kummies, and only the delivery segment on a phone", () => {
     const segments = promoBarSegments({ teen: false, shopHidden: false });
-    expect(segments.map((s) => s.key)).toEqual(["promo.bar.chingu", "promo.bar.delivery", "promo.bar.kummies"]);
+    expect(segments.map((s) => s.key)).toEqual([
+      "promo.bar.chingu",
+      "promo.bar.delivery",
+      "promo.bar.kummies",
+    ]);
     expect(segments.filter((s) => s.mobile).map((s) => s.key)).toEqual(["promo.bar.delivery"]);
   });
 

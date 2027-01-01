@@ -4,6 +4,7 @@ import { Equaliser } from "@kummie/brand/react";
 import { askKummie, type AssistantReply } from "@kummie/core";
 import { useState, type FormEvent } from "react";
 import { ProductCard } from "@/components/ProductCard";
+import { StaffText } from "@/components/StaffText";
 import { useLocale, useT } from "@/lib/locale";
 import { useProductCards } from "@/lib/product-cards";
 
@@ -44,7 +45,9 @@ export function AskView() {
         {reply ? (
           <div className="panel">
             <p className="label">{t("askLabel")}</p>
-            <p>{reply.answer[locale]}</p>
+            <p>
+              <StaffText value={reply.answer} locale={locale} />
+            </p>
           </div>
         ) : null}
       </div>

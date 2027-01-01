@@ -207,7 +207,7 @@ describe.skipIf(!safe)("staff API on PostgreSQL", () => {
       variants: [{ ...(input.variants[0] as ProductInput["variants"][number]), id: product.variants[0]?.id }],
       compliance: {
         ...input.compliance,
-        dispatchEstimate: { bg: "3–5 дни", en: "3–5 days" },
+        dispatchEstimate: { bg: "3–5 дни", en: "3–5 days", ro: "3–5 zile" },
         deliveryRegions: ["BG", "RO", "GR"],
         manufacturer: "KUMMIE Originals",
         euResponsiblePerson: "СГ Корпорейшън ЕООД",
@@ -223,6 +223,9 @@ describe.skipIf(!safe)("staff API on PostgreSQL", () => {
     });
     // D-063: a product we cannot buy from a supplier is not published.
     expect((updated.json() as AdminProduct).missing).toEqual(["supplierOffer"]);
+    // Romanian is saved where given and stays absent where it is not (D-120).
+    expect((updated.json() as AdminProduct).compliance.dispatchEstimate.ro).toBe("3–5 zile");
+    expect((updated.json() as AdminProduct).summary.ro).toBeFalsy();
     await handle.db.insert(suppliers).values({ id: "kmoon", name: "K-Moon" });
     await handle.db.insert(supplierOffers).values({
       variantId: product.variants[0]?.id ?? "",

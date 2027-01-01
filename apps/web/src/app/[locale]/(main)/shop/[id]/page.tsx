@@ -1,5 +1,5 @@
 import type { DeliveryWindow } from "@kummie/contracts";
-import { badgeSpec, DEFAULT_MARKETS, formatDeliveryWindow } from "@kummie/core";
+import { contentLocale, localized, badgeSpec, DEFAULT_MARKETS, formatDeliveryWindow } from "@kummie/core";
 import { t } from "@kummie/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/Badge";
 import { FreeShippingNote } from "@/components/FreeShippingNote";
 import { Price } from "@/components/Price";
 import { ArticleList } from "@/components/ArticleView";
+import { ContentLangNote, StaffText } from "@/components/StaffText";
 import { ProductPhoto, ProductShot } from "@/components/ProductShot";
 import { catalogue, subcategoryIndex, tryCatalogue } from "@/lib/catalogue-server";
 import { JsonLd } from "@/components/JsonLd";
@@ -36,14 +37,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const image = product.images[0];
   return {
     title: product.title,
-    description: product.summary[loc],
+    description: localized(product.summary, loc).text,
     alternates: alternates(loc, `/shop/${product.slug}`),
     ...shareCard({
       locale: loc,
       title: product.title,
-      description: product.summary[loc],
+      description: localized(product.summary, loc).text,
       path: `/shop/${product.slug}`,
-      image: image ? { url: image.url, width: image.width, height: image.height, alt: image.alt[loc] } : null,
+      image: image
+        ? { url: image.url, width: image.width, height: image.height, alt: localized(image.alt, loc).text }
+        : null,
     }),
   };
 }
@@ -81,7 +84,9 @@ export default async function ProductPage({ params }: Props) {
     await Promise.all(
       (["magazine", "teen"] as const).flatMap((section) =>
         product.variants.map((v) =>
-          tryCatalogue(() => catalogue.listArticles({ section, locale, limit: 3, sku: v.sku })),
+          tryCatalogue(() =>
+            catalogue.listArticles({ section, locale: contentLocale(locale), limit: 3, sku: v.sku }),
+          ),
         ),
       ),
     )
@@ -96,7 +101,7 @@ export default async function ProductPage({ params }: Props) {
       {
         "@type": "Product",
         name: product.title,
-        description: product.summary[locale],
+        description: localized(product.summary, locale).text,
         url: absolute(path),
         sku: product.variants[0]?.sku,
         ...(product.images.length ? { image: product.images.map((i) => i.url) } : {}),
@@ -166,7 +171,9 @@ export default async function ProductPage({ params }: Props) {
         <p className="muted price-note">
           {t(locale, "priceNote")} {t(locale, "deliveryFrom")} <FreeShippingNote />
         </p>
-        <p>{product.summary[locale]}</p>
+        <p>
+          <StaffText value={product.summary} locale={locale} />
+        </p>
         <ProductActions slug={product.slug} variants={product.variants} />
 
         <h2 className="h3">{t(locale, "facts")}</h2>
@@ -201,7 +208,7 @@ export default async function ProductPage({ params }: Props) {
                   </span>
                 </>
               ) : (
-                compliance.dispatchEstimate[locale]
+                <StaffText value={compliance.dispatchEstimate} locale={locale} />
               )}
             </dd>
           </div>
@@ -222,9 +229,15 @@ export default async function ProductPage({ params }: Props) {
             <dd>
               {hasSafety ? (
                 <ul className="plain">
-                  {compliance.safetyInfo ? <li>{compliance.safetyInfo[locale]}</li> : null}
+                  {compliance.safetyInfo ? (
+                    <li>
+                      <StaffText value={compliance.safetyInfo} locale={locale} />
+                    </li>
+                  ) : null}
                   {compliance.warnings.map((warning) => (
-                    <li key={warning.en}>{warning[locale]}</li>
+                    <li key={warning.en}>
+                      <StaffText value={warning} locale={locale} />
+                    </li>
                   ))}
                 </ul>
               ) : (
@@ -238,7 +251,9 @@ export default async function ProductPage({ params }: Props) {
               {compliance.returnExceptions.length > 0 ? (
                 <ul className="plain">
                   {compliance.returnExceptions.map((note) => (
-                    <li key={note.en}>{note[locale]}</li>
+                    <li key={note.en}>
+                      <StaffText value={note} locale={locale} />
+                    </li>
                   ))}
                 </ul>
               ) : (
@@ -250,6 +265,7 @@ export default async function ProductPage({ params }: Props) {
         {related.length > 0 ? (
           <section>
             <h2 className="h3">{t(locale, "article.related")}</h2>
+            <ContentLangNote locale={locale} />
             <ArticleList items={related} locale={locale} />
           </section>
         ) : null}

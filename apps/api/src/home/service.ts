@@ -9,6 +9,8 @@ import {
   HOME_GROUPS,
   HOME_PRODUCTS,
   homeProducts,
+  contentLocale,
+  type Locale,
 } from "@kummie/core";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import { readSetting, writeSetting } from "../admin/golive";
@@ -60,9 +62,11 @@ async function homeGroups(db: Database, shopHidden: boolean) {
 /** Every block of the home page (document 2, step 2.4). Nothing here is invented: no data, no block. */
 export async function homePage(
   { db, catalogue, mediaBaseUrl }: HomeDeps,
-  locale: "bg" | "en",
+  locale: Locale,
   now = new Date(),
 ): Promise<HomePage> {
+  // Comebacks, articles and polls exist in Bulgarian and English only (D-115).
+  const content = contentLocale(locale);
   const [settings, shopHidden] = await Promise.all([readHome(db), isShopHidden(db)]);
   const none: CatalogueCard[] = [];
   const cards = (query: Parameters<CatalogueRepository["listCards"]>[0]) =>
@@ -78,9 +82,9 @@ export async function homePage(
   ]);
   const [limited, comebacks, articles, polls, groupRows] = await Promise.all([
     cards({ limited: true, limit: 1 }),
-    listComebacks(db, { locale, past: false }, now),
-    listArticles(db, mediaBaseUrl, { section: "magazine", locale, limit: HOME_ARTICLES }, now),
-    listPolls(db, locale, null, now),
+    listComebacks(db, { locale: content, past: false }, now),
+    listArticles(db, mediaBaseUrl, { section: "magazine", locale: content, limit: HOME_ARTICLES }, now),
+    listPolls(db, content, null, now),
     homeGroups(db, shopHidden),
   ]);
 
@@ -101,12 +105,14 @@ export async function homePage(
   const image = settings.referralImage;
   const referral: HeroCard = {
     kind: "referral",
-    text: settings.referralText?.[locale] ?? null,
+    // No Romanian text: the card keeps the standard Romanian copy from packages/i18n.
+    text: settings.referralText?.[locale] || null,
     image: image
       ? productImageView(mediaBaseUrl, {
           ...image,
           altBg: settings.referralAlt.bg,
           altEn: settings.referralAlt.en,
+          altRo: settings.referralAlt.ro ?? "",
         })
       : null,
   };

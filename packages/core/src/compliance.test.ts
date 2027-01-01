@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badgeProblems, missingComplianceFields, type ComplianceDraft } from "./compliance";
+import { badgeProblems, missingComplianceFields, missingRomanian, type ComplianceDraft } from "./compliance";
 
 const complete: ComplianceDraft = {
   title: "KUMMIE Collector Binder",
@@ -89,5 +89,31 @@ describe("publishing gate (GPSR Art. 19)", () => {
   it("keeps LIMITED out of the stored state", () => {
     expect(badgeProblems({ state: "LIMITED" as never, isLimited: false })).toHaveLength(1);
     expect(badgeProblems({ state: "NEW_DROP", isLimited: true })).toEqual([]);
+  });
+});
+
+describe("missing Romanian texts (D-120)", () => {
+  const draft = {
+    ...complete,
+    summary: { bg: "Папка", en: "Binder" },
+    warnings: [{ bg: "Малки части", en: "Small parts", ro: "Piese mici" }],
+    returnExceptions: [{ bg: "Отворени албуми", en: "Opened albums" }],
+  };
+
+  it("lists them for a product sold in Romania, without blocking publishing", () => {
+    expect(missingRomanian(draft)).toEqual(["summary", "dispatchEstimate", "safety", "returnExceptions"]);
+    expect(missingComplianceFields(draft)).toEqual([]);
+  });
+
+  it("is quiet when everything is translated, empty or not sold in Romania", () => {
+    const ro = {
+      ...draft,
+      summary: { bg: "", en: "" },
+      dispatchEstimate: { bg: "3–5 дни", en: "3–5 days", ro: "3–5 zile" },
+      safetyInfo: null,
+      returnExceptions: [],
+    };
+    expect(missingRomanian(ro)).toEqual([]);
+    expect(missingRomanian({ ...draft, deliveryRegions: ["BG"] })).toEqual([]);
   });
 });

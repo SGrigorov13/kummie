@@ -1,4 +1,4 @@
-import type { Locale } from "./types";
+import { INTL_LOCALE, type Locale } from "./types";
 import { assertCents } from "./vat";
 
 /**
@@ -10,14 +10,17 @@ export const SHOW_BGN = false;
 /** Fixed lev peg. */
 export const BGN_PER_EUR = 1.95583;
 
-const intlLocale: Record<Locale, string> = { bg: "bg-BG", en: "en-GB" };
+/** In Romanian `Intl` writes "22,00 EUR" unless the narrow symbol is asked for. */
+const currencyDisplay = (locale: Locale) => (locale === "ro" ? "narrowSymbol" : "symbol");
 
-/** Formats integer euro cents as EUR, e.g. 2200 → "22,00 €" (bg) / "€22.00" (en). */
+/** Formats integer euro cents as EUR, e.g. 2200 → "22,00 €" (bg, ro) / "€22.00" (en). */
 export function formatMoney(cents: number, locale: Locale): string {
   assertCents(cents);
-  return new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency: "EUR" }).format(
-    cents / 100,
-  );
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
+    style: "currency",
+    currency: "EUR",
+    currencyDisplay: currencyDisplay(locale),
+  }).format(cents / 100);
 }
 
 /**
@@ -27,9 +30,10 @@ export function formatMoney(cents: number, locale: Locale): string {
 export function formatMoneyShort(cents: number, locale: Locale): string {
   assertCents(cents);
   const whole = cents % 100 === 0;
-  return new Intl.NumberFormat(intlLocale[locale], {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: "currency",
     currency: "EUR",
+    currencyDisplay: currencyDisplay(locale),
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: whole ? 0 : 2,
   }).format(cents / 100);
@@ -39,7 +43,7 @@ export function formatMoneyShort(cents: number, locale: Locale): string {
 export function formatBgn(cents: number, locale: Locale): string {
   assertCents(cents);
   const stotinki = Math.round(cents * BGN_PER_EUR);
-  return new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency: "BGN" }).format(
+  return new Intl.NumberFormat(INTL_LOCALE[locale], { style: "currency", currency: "BGN" }).format(
     stotinki / 100,
   );
 }

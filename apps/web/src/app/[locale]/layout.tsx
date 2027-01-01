@@ -15,7 +15,7 @@ import { CartProvider } from "@/lib/shop";
 import { LocaleProvider } from "@/lib/locale";
 import { localeParam, staticLocales } from "@/lib/paths";
 import { promoBootScript } from "@/lib/promo";
-import { INDEXING_ALLOWED, SITE_URL } from "@/lib/seo";
+import { INDEXING_ALLOWED, OG_LOCALE, SITE_URL } from "@/lib/seo";
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     openGraph: {
       siteName: "KUMMIE",
       type: "website",
-      locale: locale === "bg" ? "bg_BG" : "en_GB",
+      locale: OG_LOCALE[locale],
       images: [{ url: "/share.png", width: 1200, height: 630, alt: "KUMMIE — Your K-pop Chingu" }],
     },
     twitter: { card: "summary_large_image" },

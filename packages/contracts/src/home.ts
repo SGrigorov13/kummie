@@ -43,12 +43,23 @@ export const HomeSettingsInput = z.object({
   eventId: z.uuid().nullable(),
   /** Up to four products for "Нови и предзаказ"; the newest fill the rest. */
   productSlugs: z.array(z.string().max(80)).max(4),
-  /** Text of the "Доведи приятел" card; both languages or null for the standard copy. */
+  /**
+   * Text of the "Доведи приятел" card; Bulgarian and English, or null for the standard copy.
+   * Without a Romanian text the Romanian page keeps the standard one.
+   */
   referralText: z
-    .object({ bg: z.string().trim().min(1).max(200), en: z.string().trim().min(1).max(200) })
+    .object({
+      bg: z.string().trim().min(1).max(200),
+      en: z.string().trim().min(1).max(200),
+      ro: z.string().trim().max(200).optional(),
+    })
     .nullable(),
   /** Description of the card's photo for people who cannot see it. */
-  referralAlt: z.object({ bg: z.string().trim().max(200), en: z.string().trim().max(200) }),
+  referralAlt: z.object({
+    bg: z.string().trim().max(200),
+    en: z.string().trim().max(200),
+    ro: z.string().trim().max(200).optional(),
+  }),
 });
 export type HomeSettingsInput = z.infer<typeof HomeSettingsInput>;
 

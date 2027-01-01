@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Localized, ProductImage, Sourcing } from "./catalogue";
+import { ContentLocale, Localized, ProductImage, Sourcing } from "./catalogue";
 
 export const ArticleSection = z.enum(["magazine", "teen"]);
 export type ArticleSection = z.infer<typeof ArticleSection>;
@@ -55,7 +55,7 @@ export type ArticleLookup = z.infer<typeof ArticleLookup>;
 
 export const ArticleProblem = z.object({
   code: z.string(),
-  locale: z.enum(["bg", "en"]).optional(),
+  locale: ContentLocale.optional(),
   detail: z.string().optional(),
 });
 

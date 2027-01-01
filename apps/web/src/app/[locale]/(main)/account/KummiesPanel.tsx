@@ -1,7 +1,7 @@
 "use client";
 
 import type { KummiesAccount } from "@kummie/contracts";
-import { formatMoney } from "@kummie/core";
+import { INTL_LOCALE, formatMoney } from "@kummie/core";
 import { useEffect, useState } from "react";
 import { accountApi } from "@/lib/account";
 import { useLocale, useT } from "@/lib/locale";
@@ -17,8 +17,7 @@ export function KummiesPanel() {
   }, []);
 
   if (!data) return null;
-  const date = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB");
+  const date = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(INTL_LOCALE[locale]);
 
   return (
     <section className="panel">

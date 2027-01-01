@@ -1,6 +1,8 @@
 import {
   Cart,
   CartCountryUpdate,
+  CartQuery,
+  type ShippingCountry,
   CartLineUpdate,
   CheckoutRequest,
   CheckoutResponse,
@@ -110,21 +112,30 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
       "/cart",
       {
         schema: {
-          querystring: z.object({ kummies: z.coerce.number().int().min(0).max(10_000).optional() }),
+          querystring: CartQuery,
           response: { 200: Cart },
         },
       },
       async (request, reply) => {
         const { cart, customerId } = await resolveCart(db, request, reply, { create: false, cookieSecure });
-        return cartView(db, cart, !!customerId, customerId ?? null, request.query.kummies ?? 0);
+        const home = cart ? undefined : await openHome(request.query.country);
+        return cartView(db, cart, !!customerId, customerId ?? null, request.query.kummies ?? 0, home);
       },
     );
+
+    /** The site's home country for a new cart, when we deliver there already (D-102, D-120). */
+    const openHome = async (country: ShippingCountry = "BG") =>
+      country === "BG" || isMarketOpen((await loadCompanySettings(db)).markets, country) ? country : "BG";
 
     app.put(
       "/cart/lines",
       {
         config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
-        schema: { body: CartLineUpdate, response: { 200: Cart, 404: ApiError, 409: ApiError } },
+        schema: {
+          body: CartLineUpdate,
+          querystring: CartQuery,
+          response: { 200: Cart, 404: ApiError, 409: ApiError },
+        },
       },
       async (request, reply) => {
         const { variantId, qty, add } = request.body;
@@ -149,7 +160,11 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         if (variant.exchangeOnly && qty > 0 && !(await customerFromRequest(db, request))) {
           return reply.code(409).send({ error: "members_only", message: "Sign in to use Kummies" });
         }
-        const { cart, customerId } = await resolveCart(db, request, reply, { create: true, cookieSecure });
+        const { cart, customerId } = await resolveCart(db, request, reply, {
+          create: true,
+          cookieSecure,
+          country: await openHome(request.query.country),
+        });
         if (!cart) throw new Error("cart not created");
         const [existing] = await db
           .select({ qty: cartLines.qty })
@@ -408,6 +423,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
                   ? {
                       bg: `${t("bg", "delivery.expected")}: ${formatDeliveryWindow(l.deliveryWindow, "bg")}`,
                       en: `${t("en", "delivery.expected")}: ${formatDeliveryWindow(l.deliveryWindow, "en")}`,
+                      ro: `${t("ro", "delivery.expected")}: ${formatDeliveryWindow(l.deliveryWindow, "ro")}`,
                     }
                   : l.dispatchEstimate,
                 position,
@@ -618,6 +634,7 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
         schema: {
           params: z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{10,64}$/) }),
+          querystring: CartQuery,
           response: { 200: Cart, 401: ApiError, 404: ApiError, 409: ApiError },
         },
       },
@@ -625,7 +642,11 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
         const customer = await customerFromRequest(db, request);
         if (!customer)
           return reply.code(401).send({ error: "sign_in", message: "Club Drops are for members" });
-        const { cart } = await resolveCart(db, request, reply, { create: true, cookieSecure });
+        const { cart } = await resolveCart(db, request, reply, {
+          create: true,
+          cookieSecure,
+          country: await openHome(request.query.country),
+        });
         if (!cart) throw new Error("cart not created");
         try {
           await enterDrop(db, cart.id, request.params.token);

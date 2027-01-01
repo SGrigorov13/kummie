@@ -1,5 +1,6 @@
 "use client";
 
+import { INTL_LOCALE } from "@kummie/core";
 import type { ComplaintDemand, OrderDetail } from "@kummie/contracts";
 import { useState, type FormEvent } from "react";
 import { commonErrorKey } from "@/lib/account";
@@ -29,8 +30,7 @@ export function ComplaintForm({
   const [demand, setDemand] = useState<ComplaintDemand>("replacement");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
-  const date = (iso: string) =>
-    new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale === "bg" ? "bg-BG" : "en-GB");
+  const date = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(INTL_LOCALE[locale]);
 
   async function send(event: FormEvent) {
     event.preventDefault();

@@ -24,7 +24,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-type Localized = { bg: string; en: string };
+/** Romanian is optional and falls back to English (D-115). */
+type Localized = { bg: string; en: string; ro?: string | undefined };
 
 export const sourcingEnum = pgEnum("sourcing", [
   "OFFICIAL",
@@ -72,6 +73,7 @@ export const categories = pgTable("categories", {
   id: text("id").primaryKey(),
   nameBg: text("name_bg").notNull(),
   nameEn: text("name_en").notNull(),
+  nameRo: text("name_ro").notNull().default(""),
   position: integer("position").notNull(),
 });
 
@@ -84,6 +86,7 @@ export const subcategories = pgTable(
       .references(() => categories.id),
     nameBg: text("name_bg").notNull(),
     nameEn: text("name_en").notNull(),
+    nameRo: text("name_ro").notNull().default(""),
     position: integer("position").notNull(),
   },
   (t) => [index("subcategories_category_idx").on(t.categoryId)],
@@ -100,6 +103,8 @@ export const products = pgTable(
     title: text("title").notNull(),
     summaryBg: text("summary_bg").notNull().default(""),
     summaryEn: text("summary_en").notNull().default(""),
+    /** Empty = the Romanian page shows the English text with a label (D-115). */
+    summaryRo: text("summary_ro").notNull().default(""),
     subcategoryId: text("subcategory_id")
       .notNull()
       .references(() => subcategories.id),
@@ -154,6 +159,7 @@ export const productCompliance = pgTable("product_compliance", {
     .references(() => products.id, { onDelete: "cascade" }),
   dispatchEstimateBg: text("dispatch_estimate_bg"),
   dispatchEstimateEn: text("dispatch_estimate_en"),
+  dispatchEstimateRo: text("dispatch_estimate_ro"),
   /** ISO country codes the product can be delivered to. */
   deliveryRegions: text("delivery_regions")
     .array()
@@ -184,6 +190,7 @@ export const productImages = pgTable(
     height: integer("height").notNull(),
     altBg: text("alt_bg").notNull().default(""),
     altEn: text("alt_en").notNull().default(""),
+    altRo: text("alt_ro").notNull().default(""),
     position: integer("position").notNull().default(0),
   },
   (t) => [index("product_images_product_idx").on(t.productId)],
@@ -267,7 +274,7 @@ export const settings = pgTable("settings", {
 
 // ---------- Customers (M1 Task 4) ----------
 
-export const accountLocaleEnum = pgEnum("account_locale", ["bg", "en"]);
+export const accountLocaleEnum = pgEnum("account_locale", ["bg", "en", "ro"]);
 export const shippingCountryEnum = pgEnum("shipping_country", ["BG", "RO", "GR"]);
 export const customerTokenPurposeEnum = pgEnum("customer_token_purpose", ["verify_email", "reset_password"]);
 export const consentKindEnum = pgEnum("consent_kind", [
@@ -1020,7 +1027,7 @@ export const complaints = pgTable(
     description: text("description").notNull(),
     demand: complaintDemandEnum("demand").notNull(),
     channel: complaintChannelEnum("channel").notNull(),
-    locale: text("locale").$type<"bg" | "en">().notNull().default("bg"),
+    locale: text("locale").$type<"bg" | "en" | "ro">().notNull().default("bg"),
     receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
     dueOn: date("due_on", { mode: "string" }).notNull(),
     status: complaintStatusEnum("status").notNull().default("open"),

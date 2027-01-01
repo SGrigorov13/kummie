@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SiteLocale } from "./catalogue";
 
 /** M2 operations: suppliers, batches, the Bulgaria hub and parcels (docs/specs/M2-operations.md). */
 
@@ -221,7 +222,7 @@ export const PackingSlip = z.object({
   orderNumber: z.string(),
   /** When the order was paid (ISO). */
   orderedAt: z.string(),
-  locale: z.enum(["bg", "en"]),
+  locale: SiteLocale,
   recipient: z.object({ name: z.string(), city: z.string(), country: z.string() }),
   lines: z.array(
     z.object({ sku: z.string(), title: z.string(), version: z.string(), qty: z.number().int() }),

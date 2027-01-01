@@ -39,7 +39,13 @@ export function createMemoryCatalogueRepository(
 
   return {
     async listCategories() {
-      return CATEGORIES.map((c) => ({ id: c.id, bg: c.bg, en: c.en, subcategories: [...c.subcategories] }));
+      return CATEGORIES.map((c) => ({
+        id: c.id,
+        bg: c.bg,
+        en: c.en,
+        ro: c.ro,
+        subcategories: [...c.subcategories],
+      }));
     },
     async listGroups() {
       return groups.map((g) => ({ ...g, aka: g.aka ?? null }));

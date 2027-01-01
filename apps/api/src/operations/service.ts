@@ -21,6 +21,8 @@ import {
   purchaseOrderTotalCents,
   type OrderStatus,
   waitForMinimum,
+  localized,
+  type Localized,
 } from "@kummie/core";
 import { and, asc, desc, eq, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { CarrierAdapter, TrackingStatus } from "../adapters/carrier";
@@ -809,7 +811,8 @@ export async function packingSlip(deps: OperationsDeps, orderId: string): Promis
     ? await db.select().from(productCompliance).where(inArray(productCompliance.productId, productIds))
     : [];
   const locale = order.locale;
-  const pick = (text: { bg: string; en: string } | null | undefined) => text?.[locale]?.trim() || null;
+  const pick = (text: Localized | null | undefined) =>
+    text ? localized(text, locale).text.trim() || null : null;
   const safety = productIds.flatMap((productId) => {
     const c = compliance.find((row) => row.productId === productId);
     const info = pick(c?.safetyInfo);

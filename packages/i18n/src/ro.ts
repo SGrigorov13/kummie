@@ -1,0 +1,760 @@
+import type { RoMessages } from "./types";
+
+/**
+ * Romanian copy (D-115): commerce, account, Club, order e-mails and legal pages. DRAFT: it needs a
+ * check by a native speaker before the launch in Romania (docs/system/SYNC.md, D18).
+ * Keys outside the launch scope are listed in `RoFallbackKey` (types.ts) and show in English.
+ * "Magazin" is the shop; the KUMMIE Magazine is "Revistă".
+ */
+export const ro: RoMessages = {
+  // ---- Navigation and shell ----
+  shop: "Magazin",
+  collect: "Colecție",
+  magazine: "Revistă",
+  teen: "Teen",
+  club: "Club",
+  groups: "Grupuri",
+  calendar: "Calendar",
+  chingu: "Întreabă KUMMIE",
+  search: "Căutare",
+  searchPh: "Grup, album, biblioraft",
+  searchSubmit: "Caută",
+  cart: "Coș",
+  cartCount: "Coș, produse: {count}",
+  account: "Cont",
+  lang: "Limbă",
+  "langNote.tag": "în engleză",
+  "langNote.section": "Această secțiune este deocamdată în engleză.",
+  skipToContent: "Sari la conținut",
+  mainNav: "Meniu principal",
+  homeLink: "KUMMIE — pagina principală",
+  close: "Închide",
+  back: "Înapoi",
+  open: "Deschide",
+
+  // ---- Promo bar (D-112) ----
+  "promo.bar.chingu": "YOUR K-POP CHINGU",
+  "promo.bar.delivery": "LIVRARE GRATUITĂ ÎN {country} DE LA {amount}",
+  "promo.bar.kummies": "ADUNĂ KUMMIES LA FIECARE COMANDĂ DE LA 30 €",
+  "promo.bar.clubFree": "KUMMIE CLUB ESTE GRATUIT",
+  "promo.bar.allInOne": "REVISTĂ, GRUPURI ȘI CONCERTE ÎNTR-UN SINGUR LOC",
+  promoRegion: "Promoție",
+  dismiss: "Închide promoția",
+
+  // ---- Footer and cookies ----
+  footerTagline: "Your K-pop Chingu. Descoperă. Colecționează. Conectează-te.",
+  footerLegal: "Informații legale",
+  rights: "© KUMMIE",
+  about: "Despre noi",
+  withdrawal: "Retragere în 14 zile",
+  returns: "Retururi",
+  guarantee: "Garanție de 2 ani",
+  privacy: "Confidențialitate",
+  terms: "Termeni și condiții",
+  complaints: "Reclamații",
+  cookieTitle: "Cookie-uri",
+  cookie:
+    "Folosim doar cookie-urile necesare pentru funcționarea site-ului. Nu avem analiză și nici publicitate.",
+  cookieOk: "Doar cele necesare",
+
+  // ---- Home ----
+  heroKicker: "Your K-pop Chingu",
+  heroTitle: "Descoperă. Colecționează. Conectează-te.",
+  heroBody:
+    "Albume K-pop, merch și tot ce îți trebuie pentru colecție, cu proveniență clară și preț final. Plus o revistă, grupuri și un calendar al comebackurilor.",
+  heroBodyNoShop:
+    "O revistă K-pop, grupurile pe care le urmărești și calendarul comebackurilor, într-un singur loc. Clubul este gratuit.",
+  heroCta: "Vezi magazinul",
+  categoriesTitle: "Categorii",
+  "home.cards": "Alese pentru tine",
+  "home.pick": "KUMMIE Pick",
+  "home.pick.available": "Disponibil la comandă",
+  "home.event": "Următorul eveniment",
+  "home.refer.badge": "+{n} KUMMIES",
+  "home.refer.title": "Invită un prieten și primești Kummies",
+  "home.refer.terms":
+    "{first} Kummies pentru prima lui comandă de la {from} și încă {step} pentru fiecare {stepAmount} în plus.",
+  "home.new": "Noutăți și precomenzi",
+  "home.allProducts": "Toate produsele",
+  "home.calendar": "Calendarul comebackurilor",
+  "home.allDates": "Toate datele",
+  "home.allArticles": "Toate articolele",
+  "home.allGroups": "Toate grupurile",
+  "home.club": "KUMMIE Club",
+  clubLead: "Primești 1 Kummie pentru fiecare euro la comenzi de la 30 €.",
+  kummiesLeft: "Încă {amount} și începi să aduni Kummies.",
+  clubLeadNoShop:
+    "Înscrierea este gratuită: urmărește grupurile preferate, votează în sondaje și invită prieteni.",
+  clubCta: "Vezi clubul",
+
+  // ---- Shop ----
+  all: "Toate",
+  category: "Categorie",
+  subcategory: "Subcategorie",
+  gen: "Generație",
+  genN: "Generația {n}",
+  results: "Produse: {count}",
+  none: "Nu am găsit nimic.",
+  notFound: "Această pagină nu există.",
+
+  // ---- Product ----
+  demo: "Produs de probă. Nu este în stoc.",
+  add: "Adaugă în coș",
+  added: "Adăugat",
+  wishlist: "Listă de dorințe",
+  owned: "Îl am deja",
+  vat: "TVA inclus",
+  priceNote: "Același preț pentru Bulgaria, România și Grecia.",
+  deliveryFrom: "Livrare de la 4,90 €.",
+  facts: "Informații despre produs",
+  version: "Versiune",
+  sourcing: "Proveniență",
+  dispatch: "Expediere",
+  regions: "Se livrează în",
+  maker: "Producător",
+  responsible: "Persoana responsabilă din UE",
+  safety: "Siguranță",
+  warnings: "Avertismente",
+  noWarnings: "Fără avertismente speciale.",
+  returnsNote: "Excepții de la retur",
+  noReturnExceptions:
+    "Nicio excepție în afara celor prevăzute de lege. Ai 14 zile de la livrare pentru a te retrage.",
+  group: "Grup",
+  limited: "Ediție limitată",
+  status: "Stare",
+  explore: "Mai multe de la KUMMIE",
+  "sourcing.OFFICIAL": "Produs autentic, dintr-o sursă documentată.",
+  "sourcing.KUMMIE_ORIGINAL": "Produs marcă proprie, cu design original, fără drepturi ale altor titulari.",
+  "sourcing.LICENSED":
+    "Conține elemente protejate ale altui titular, folosite pe baza unei licențe documentate.",
+  "sourcing.SUPPLIER_DIRECT": "Se expediază de la furnizor, nu dintr-un stoc din UE.",
+
+  // ---- Cart and checkout (shared) ----
+  checkout: "Spre comanda demonstrativă",
+  demoNotice: "Comandă demonstrativă: nu se plătește nimic, iar comanda rămâne doar pe acest dispozitiv.",
+  subtotal: "Produse",
+  vatLine: "TVA {rate}% inclus",
+  shipping: "Livrare",
+  shippingFree: "Gratuită",
+  freeShip: "Livrare gratuită în {country} la comenzi de la {amount}.",
+  freeShipLeft: "Mai adaugă {amount} și livrarea este din partea noastră.",
+  freeShipReached: "Super, livrarea este din partea noastră!",
+  deliveryWindow:
+    "Termen de livrare: în funcție de data de expediere a fiecărui produs. Fără taxe vamale și fără costuri ascunse.",
+  credit: "Reducere cu Kummies",
+  total: "Total",
+  points: "Kummies din această comandă",
+  place: "Confirmă comanda demonstrativă",
+  name: "Nume",
+  city: "Localitate",
+  address: "Adresă",
+  country: "Țară",
+  required: "Completează acest câmp.",
+  empty: "Coșul este gol.",
+  qty: "Cantitate",
+  remove: "Elimină",
+
+  // ---- Orders ----
+  order: "Comanda",
+  orders: "Comenzi",
+  advance: "Simulează pasul următor",
+  localNote: "Starea se schimbă doar aici, ca să vezi drumul unei comenzi grupate.",
+  noOrders: "Nu ai încă nicio comandă demonstrativă.",
+  stepOf: "Pasul {n} din 7",
+  "step.confirmed": "Comandă confirmată",
+  "step.batch": "Inclusă în comanda grupată",
+  "step.dispatched": "Transportul grupat a fost expediat",
+  "step.hub": "A ajuns la centrul nostru din Bulgaria",
+  "step.carrier": "Predată curierului",
+  "step.out_for_delivery": "În curs de livrare",
+  "step.delivered": "Livrată",
+  "status.pending_payment": "Așteptăm plata.",
+  "status.cancelled": "Comanda a fost anulată. Dacă ai plătit, banii se întorc pe aceeași cale.",
+  "status.refunded": "Suma a fost returnată integral.",
+  "status.partially_refunded":
+    "O parte din sumă a fost returnată pentru un produs pe care nu îl putem livra.",
+  "status.exception": "A apărut o problemă cu o parte din comandă. Îți vom scrie ce opțiuni ai.",
+
+  // ---- Collection ----
+  homeCollect: "Colecția ta",
+  emptyCollect: "Apasă pe „Îl am deja” sau „Listă de dorințe” la un produs.",
+  collectNoShop: "Listele tale sunt salvate. Produsele vor apărea aici când se deschide magazinul.",
+  saved: "Salvat doar pe acest dispozitiv.",
+
+  // ---- Club ----
+  kummies: "Kummies",
+  redeem: "Folosește {cost} Kummies pentru o reducere de {amount}",
+  history: "Istoric",
+  ageTitle: "Înainte de club și de tombolă",
+  ageUnder: "Sub 18 ani",
+  ageOver: "18 ani sau peste",
+  ageNote:
+    "Sub 18 ani nu există tombolă fără acordul unui părinte și nici profil public. Nu există nici publicitate personalizată.",
+  tombola: "Tombolă",
+  tombolaBody:
+    "Acest test local nu are extragere și nici premiu. La o campanie reală publicăm mai întâi regulile și șansele, iar persoanele sub 18 ani au nevoie de acordul unui părinte.",
+  redeemNote: "Folosiți pentru o reducere de {amount}",
+  earnNote: "Din comanda {id} · valabili până la {date}",
+  kummiesExpiring:
+    "Folosește cei {count} Kummies până la {date}. După această dată expiră, iar reducerea se pierde.",
+  kummiesValidity: "Kummies sunt valabili {months} luni din ziua în care comanda este plătită.",
+  "kummies.reminder14": "⭐ {count} Kummies expiră în 14 zile. Răsfață-te!",
+  "kummies.reminder3": "⭐ {count} Kummies expiră în 3 zile. Nu îi pierde!",
+  "kummies.reminder1": "⭐ {count} Kummies expiră mâine. Folosește-i azi!",
+  "kummies.reminderEmail":
+    "Bună! Ai {count} Kummies, adică o reducere de {amount} la KUMMIE. Sunt valabili până la {date}, apoi dispar. Ne-ar bucura să îi folosești pentru ceva frumos.",
+
+  // ---- Notifications ----
+  alerts: "Notificări",
+  comebacks: "Comebackuri",
+  restocks: "Din nou în stoc",
+  orderAlerts: "Starea comenzii",
+  orderAlertsNote: "Starea comenzii este un mesaj de serviciu și nu se combină niciodată cu publicitate.",
+  drops: "Club Drops și amintiri despre Kummies care expiră",
+  kummiesEmailNote:
+    "Îți amintim și pe e-mail când expiră Kummies. Aceste mesaje fac parte din programul Clubului.",
+  quiet:
+    "Ore de liniște: 22:00–08:00. Cel mult două notificări de marketing pe săptămână. Această versiune demonstrativă nu trimite notificări reale.",
+  reset: "Șterge datele locale",
+
+  // ---- Customer accounts ----
+  "auth.signIn": "Intră în cont",
+  "auth.signUp": "Creează cont",
+  "auth.signOut": "Ieși din cont",
+  "auth.email": "E-mail",
+  "auth.password": "Parolă",
+  "auth.passwordHint": "Cel puțin 10 caractere. Poate fi o propoziție: parolele lungi sunt cele mai sigure.",
+  "auth.newPassword": "Parolă nouă",
+  "auth.birthDate": "Data nașterii",
+  "auth.birthDateHint":
+    "Avem nevoie de ea ca să protejăm clienții mai tineri: sub 18 ani nu există publicitate personalizată.",
+  "auth.acceptTerms":
+    "Accept termenii și condițiile și am citit informațiile despre dreptul de retragere în 14 zile.",
+  "auth.noAccount": "Nu ai încă un cont?",
+  "auth.haveAccount": "Ai deja un cont?",
+  "auth.forgot": "Ai uitat parola?",
+  "auth.forgotLead":
+    "Scrie-ți adresa de e-mail și îți trimitem un link pentru o parolă nouă. Linkul este valabil 1 oră.",
+  "auth.forgotSent":
+    "Dacă există un cont cu acest e-mail, am trimis un link. Verifică inboxul și dosarul de spam.",
+  "auth.send": "Trimite",
+  "auth.checkEmailTitle": "Verifică-ți e-mailul",
+  "auth.checkEmail":
+    "Am trimis un link la {email}. Deschide-l ca să confirmi adresa și să intri în cont. Linkul este valabil 24 de ore.",
+  "auth.resend": "Trimite linkul din nou",
+  "auth.resent": "Dacă există un cont care așteaptă confirmarea, am trimis un link nou.",
+  "auth.verifying": "Confirmăm adresa de e-mail…",
+  "auth.linkInvalid": "Acest link a expirat sau a fost deja folosit.",
+  "auth.wrongCredentials": "E-mail sau parolă greșită.",
+  "auth.notVerified": "Confirmă mai întâi adresa de e-mail. Linkul este în inboxul tău.",
+  "auth.tooYoung": "Conturile se pot crea de la {age} ani. Până atunci poți cumpăra împreună cu un părinte.",
+  "auth.invalidBirthDate": "Verifică data nașterii.",
+  "auth.tooMany": "Prea multe încercări. Încearcă din nou peste un minut.",
+  "auth.error": "Ceva nu a mers. Încearcă din nou.",
+  "auth.resetTitle": "Alege o parolă nouă",
+  "auth.resetSave": "Salvează parola",
+  "acct.hello": "Bună, {name}!",
+  "acct.profile": "Date personale",
+  "acct.language": "Limba e-mailurilor",
+  "acct.save": "Salvează",
+  "acct.saved": "Salvat.",
+  "acct.minorNote":
+    "Acest cont aparține unei persoane sub 18 ani: fără publicitate personalizată, fără profil public și fără tombole fără acordul unui părinte.",
+  "acct.addresses": "Adrese de livrare",
+  "acct.noAddresses": "Nu ai încă nicio adresă salvată.",
+  "acct.addAddress": "Adaugă o adresă",
+  "acct.edit": "Modifică",
+  "acct.delete": "Șterge",
+  "acct.cancel": "Renunță",
+  "acct.default": "Implicită",
+  "acct.makeDefault": "Adresă implicită",
+  "acct.recipient": "Destinatar",
+  "acct.line1": "Strada și numărul",
+  "acct.line2": "Bloc, scară, etaj, apartament (opțional)",
+  "acct.postcode": "Cod poștal",
+  "acct.phone": "Telefon pentru curier",
+  "acct.ads": "Publicitate personalizată",
+  "acct.adsMinor": "Nu este disponibilă pentru conturile persoanelor sub 18 ani.",
+  "acct.privacy": "Datele mele",
+  "acct.export": "Descarcă datele mele (JSON)",
+  "acct.exportNote": "Tot ce păstrăm despre tine: profil, adrese, acorduri și sesiuni active.",
+  "acct.deleteTitle": "Închide contul",
+  "acct.deleteNote":
+    "Contul se închide imediat, iar datele tale personale se șterg automat. Păstrăm doar evidența comenzilor cerută de lege, fără numele și e-mailul tău.",
+  "acct.deleteConfirm": "Scrie parola pentru confirmare",
+  "acct.deleteButton": "Închide contul",
+  "acct.deleted": "Contul tău este închis. Am trimis o confirmare pe e-mail.",
+  "acct.wrongPassword": "Parolă greșită.",
+  "email.verify.subject": "Confirmă-ți adresa de e-mail pentru KUMMIE",
+  "email.verify.body":
+    "Bună, {name},\n\nDeschide acest link ca să confirmi adresa de e-mail și să intri în cont:\n{link}\n\nLinkul este valabil 24 de ore. Dacă nu te-ai înscris la KUMMIE, șterge acest e-mail.",
+  "email.existing.subject": "Cineva a încercat să se înscrie cu e-mailul tău",
+  "email.existing.body":
+    "Bună, {name},\n\nCineva (poate chiar tu) a încercat să creeze un cont KUMMIE nou cu acest e-mail, dar ai deja unul.\n\nIntră în cont: {signin}\nAi uitat parola: {forgot}\n\nDacă nu ai fost tu, nu trebuie să faci nimic.",
+  "email.reset.subject": "O parolă nouă pentru KUMMIE",
+  "email.reset.body":
+    "Bună, {name},\n\nCa să alegi o parolă nouă, deschide acest link:\n{link}\n\nLinkul este valabil 1 oră și funcționează o singură dată. Dacă nu ai cerut o parolă nouă, șterge acest e-mail. Parola veche rămâne valabilă.",
+  "email.deleted.subject": "Contul tău KUMMIE este închis",
+  "email.deleted.body":
+    "Bună, {name},\n\nContul tău a fost închis la cererea ta, iar datele personale se șterg. Păstrăm doar evidența comenzilor cerută de lege, fără numele și e-mailul tău.\n\nDacă nu ai cerut tu acest lucru, scrie-ne imediat.",
+  "email.signoff": "Cu drag,\nechipa KUMMIE\n{site}",
+
+  // ---- Cart, checkout and orders ----
+  "shop.toCheckout": "Finalizează comanda",
+  "shop.checkoutTitle": "Finalizarea comenzii",
+  "shop.contact": "E-mail pentru comandă",
+  "shop.contactNote": "Aici primești confirmarea și fiecare schimbare de stare.",
+  "shop.signInForKummies": "Intră în cont și primești {kummies} Kummies pentru această comandă.",
+  "shop.deliverTo": "Livrare la",
+  "shop.savedAddress": "Adresă salvată",
+  "shop.newAddress": "Adresă nouă",
+  "shop.saveAddress": "Salvează această adresă în contul meu",
+  "shop.invoice": "Am nevoie de factură",
+  "shop.noInvoice": "Nu, mulțumesc",
+  "shop.invoicePerson": "Ca persoană fizică",
+  "shop.invoiceCompany": "Pentru o firmă din Bulgaria",
+  "shop.invoiceName": "Nume sau firmă",
+  "shop.invoiceAddress": "Adresa de facturare",
+  "shop.eik": "Cod de identificare al firmei (EIK)",
+  "shop.vatNumber": "Cod de TVA (dacă există)",
+  "shop.withdrawalInfo":
+    "Ai 14 zile de la livrare pentru a te retrage fără să dai un motiv, cu excepțiile prevăzute de lege (de exemplu, suporturi media sigilate care au fost deschise).",
+  "shop.pay": "Continuă spre plată · {total}",
+  "shop.payNote": "Plătești pe pagina securizată a băncii. Datele cardului nu trec niciodată prin KUMMIE.",
+  "shop.testMode": "Mod de test: plata se face pe o pagină de test și nu se încasează nimic.",
+  "shop.unavailable": "Nu se poate cumpăra acum",
+  "shop.outOfStock": "Stoc epuizat",
+  "shop.cartChanged": "Unele produse nu mai pot fi cumpărate. Elimină-le și încearcă din nou.",
+  "shop.paymentUnavailable":
+    "Plata nu este disponibilă acum. Comanda ta este salvată. Încearcă din nou în scurt timp.",
+  "shop.emptyCartCheckout": "Coșul tău este gol.",
+  "order.title": "Comanda {number}",
+  "order.payNow": "Plătește acum",
+  "order.paidThanks": "Mulțumim! Am primit plata, iar comanda ta este confirmată.",
+  "order.paymentCancelled": "Plata nu a fost finalizată. Comanda ta este salvată și o poți plăti din nou.",
+  "order.notFound": "Nu găsim această comandă. Deschide linkul din e-mailul de confirmare sau intră în cont.",
+  "order.deliverTo": "Livrare la",
+  "order.invoice": "Factură",
+  "order.kummies": "Kummies din această comandă: {kummies}",
+  "order.myOrders": "Comenzile mele",
+  "order.placedOn": "Plasată pe {date}",
+  "order.timeline": "Istoric",
+  "email.orderPaid.subject": "Comanda {number} este plătită",
+  "email.orderPaid.body":
+    "Bună, {name},\n\nComanda {number} este plătită și confirmată. Mulțumim!\n\nTotal: {total} (TVA {vatRate}% inclus: {vat})\nLivrare: {shipping}\nExpediere: {dispatch}\n\nUrmărește comanda: {link}\n\nDreptul de retragere: ai 14 zile de la livrare pentru a te retrage fără să dai un motiv, cu excepțiile prevăzute de lege. Detalii: {withdrawal}",
+
+  // ---- Cancellation and status e-mails ----
+  "order.cancel": "Anulează comanda",
+  "order.cancelRefund": "Întreaga sumă de {amount} se întoarce pe calea prin care ai plătit.",
+  "order.cancelKummies": "Cei {kummies} Kummies din această comandă se retrag.",
+  "order.cancelUnpaid": "Comanda nu este încă plătită, așa că va fi doar închisă.",
+  "order.cancelYes": "Da, anulează",
+  "order.cancelNo": "Nu",
+  "order.cancelFailed": "Anularea nu a reușit. Încearcă din nou sau scrie-ne.",
+  "order.cancelLate":
+    "Comanda este deja inclusă în comanda grupată către furnizor și nu mai poate fi anulată aici. După livrare ai dreptul de retragere în 14 zile.",
+  "email.status.subject": "Comanda {number}: {status}",
+  "email.status.body":
+    "Bună, {name},\n\nNoutăți despre comanda {number}:\n{line}\n\nUrmărește comanda: {link}",
+  "email.refunded.line":
+    "Comanda este anulată și am returnat {amount} pe calea prin care ai plătit. De obicei, suma apare în cont în 5–10 zile lucrătoare.",
+  "email.serviceNote":
+    "Acesta este un e-mail de serviciu despre contul sau comanda ta KUMMIE. Nu conține publicitate.",
+  "email.cta.verify": "Confirmă e-mailul",
+  "email.cta.reset": "Alege o parolă nouă",
+  "email.cta.signin": "Intră în KUMMIE",
+  "email.cta.order": "Vezi comanda",
+
+  // ---- Invoices, shortages, complaints, returns ----
+  "order.invoiceRequest": "Cere factură",
+  "order.invoiceUntil": "Poți cere factura până la {date}.",
+  "order.invoiceSend": "Emite factura",
+  "order.invoiceIssued": "Factura este emisă. O găsești la „Documente” și ți-am trimis-o și pe e-mail.",
+  "order.invoiceTooLate":
+    "Nu se mai poate cere factură pentru această comandă. Scrie-ne dacă ai nevoie de una.",
+  "email.invoice.subject": "Factura pentru comanda {number}",
+  "email.invoice.body":
+    "Bună, {name},\n\nAm emis factura nr. {invoice} pentru comanda {number}. O găsești atașată la acest e-mail și în pagina comenzii.",
+  "order.lineRefunded": "{qty} buc. nu au ajuns sau au fost deteriorate. Prețul lor a fost returnat.",
+  "email.shortage.subject": "Comanda {number}: am returnat {amount}",
+  "email.shortage.missing":
+    "Bună, {name},\n\nFurnizorul nu ne-a trimis {item} × {qty} din comanda {number}. Am returnat {amount} pe cardul cu care ai plătit; documentele sunt atașate. Restul comenzii este pe drum spre tine.\n\nUrmărește comanda: {link}",
+  "email.shortage.damaged":
+    "Bună, {name},\n\n{item} × {qty} din comanda {number} a ajuns la noi deteriorat și nu ți-l vom trimite. Am returnat {amount} pe cardul cu care ai plătit; documentele sunt atașate. Restul comenzii este pe drum spre tine.\n\nUrmărește comanda: {link}",
+  "complaint.demand.repair": "Reparare",
+  "complaint.demand.replacement": "Înlocuire",
+  "complaint.demand.price_reduction": "Reducerea prețului",
+  "complaint.demand.refund": "Returnarea banilor",
+  "complaint.status.open": "În analiză",
+  "complaint.status.resolved": "Acceptată",
+  "complaint.status.rejected": "Respinsă",
+  "order.complaint": "Depune o reclamație",
+  "order.complaintLead":
+    "Ceva este defect sau nu corespunde descrierii? Ai garanție de 2 ani. Primești un număr de reclamație și un răspuns în cel mult o lună.",
+  "order.complaintProduct": "Care produs",
+  "order.complaintWholeOrder": "Toată comanda / coletul",
+  "order.complaintDescription": "Ce problemă este",
+  "order.complaintDemand": "Ce îți dorești",
+  "order.complaintSend": "Trimite reclamația",
+  "order.complaintSent": "Reclamația ta este înregistrată. Ți-am trimis numărul pe e-mail.",
+  "order.complaints": "Reclamații",
+  "order.complaintLine": "{number} · {product} · {status} · răspuns până la {dueOn}",
+  "email.complaint.subject": "Am primit reclamația {number}",
+  "email.complaint.body":
+    "Bună, {name},\n\nAm înregistrat reclamația ta cu nr. {number} pe {date}.\n\nProdus: {product}\nDescriere: {description}\nSolicitare: {demand}\n\nO analizăm și îți răspundem până la {dueOn}. Păstrează acest e-mail: este documentul cu numărul reclamației tale.",
+  "email.complaintClosed.subject": "Răspuns la reclamația {number}",
+  "email.complaintClosed.resolved":
+    "Bună, {name},\n\nReclamația ta nr. {number} este acceptată.\n\n{outcome}",
+  "email.complaintClosed.rejected":
+    "Bună, {name},\n\nAm analizat reclamația ta nr. {number} și nu o putem accepta.\n\nMotiv: {outcome}\n\nDacă nu ești de acord, te poți adresa Comisiei pentru Protecția Consumatorilor din Bulgaria (kzp.bg).",
+  "courier.speedy": "Speedy",
+  "courier.econt": "Econt",
+  "courier.boxnow": "BoxNow",
+  "return.status.requested": "Așteptăm coletul",
+  "return.status.received": "A ajuns, îl verificăm",
+  "return.status.refunded": "Bani returnați",
+  "return.status.rejected": "Respinsă",
+  "return.decision.pending": "de verificat",
+  "return.decision.accepted": "acceptat",
+  "return.decision.refused": "neacceptat",
+  "order.withdraw": "Retrage-te din contract (14 zile)",
+  "order.withdrawLead":
+    "Te poți retrage fără motiv până la {date}. Alege ce trimiți înapoi și cu ce curier. Costul trimiterii este al tău; banii (și livrarea, dacă returnezi tot) se întorc pe card după ce coletul ajunge și îl verificăm, cel târziu la 14 zile de la cererea ta.",
+  "order.withdrawQty": "Cantitate",
+  "order.withdrawCourier": "Curier pentru retur",
+  "order.withdrawReason": "Motiv (opțional)",
+  "order.withdrawSend": "Trimite cererea de retragere",
+  "order.withdrawSent":
+    "Retragerea ta este înregistrată. Ți-am trimis pe e-mail numărul și adresa la care trimiți coletul.",
+  "order.withdrawNothing": "Alege cel puțin un produs.",
+  "order.returns": "Retrageri",
+  "order.returnLine": "{number} · {status} · banii înapoi până la {date}",
+  "email.return.subject": "Retragerea {number} pentru comanda {order}",
+  "email.return.body":
+    "Bună, {name},\n\nAm înregistrat retragerea ta nr. {number} pentru comanda {order}:\n{items}\n\nCe ai de făcut:\n1. Ambalează bine produsele, dacă se poate în ambalajul original.\n2. Scrie {number} pe colet.\n3. Trimite-l cu {courier}, pe cheltuiala ta, la:\n{address}\n\nDupă ce coletul ajunge, îl verificăm și returnăm banii pe cardul cu care ai plătit, cel târziu la {refundDueOn}.",
+  "email.returnClosed.subject": "Retragerea {number}: decizie",
+  "email.returnClosed.refunded":
+    "Bună, {name},\n\nAm primit și am verificat coletul pentru retragerea {number}. Am returnat {amount} pe cardul cu care ai plătit; documentele sunt atașate.",
+  "email.returnClosed.rejected":
+    "Bună, {name},\n\nAm primit și am verificat coletul pentru retragerea {number}, dar nu putem accepta produsele returnate.",
+  "email.returnClosed.refusedLines": "Neacceptate (ți le trimitem înapoi sau te contactăm):",
+  "delivery.expected": "Livrare estimată",
+  "delivery.expectedTo": "Livrare estimată în {country}: {window}",
+  "delivery.note":
+    "Calculată după următoarea comandă grupată, drumul până la noi și curier. Totul ajunge într-un singur colet.",
+  "email.rateInvite": "Cum a fost? Poți da comenzii o notă de la 1 la 5 stele aici: {link}",
+  "order.rate": "Evaluează comanda",
+  "order.rateLead":
+    "Cum a fost? Evaluarea ta ne ajută să fim mai buni. Dacă ceva nu a mers bine, te contactăm.",
+  "order.rateStars": "{n} din 5 stele",
+  "order.rateComment": "Comentariu (opțional)",
+  "order.rateSend": "Trimite evaluarea",
+  "order.rateChange": "Schimbă evaluarea",
+  "order.rateThanks": "Mulțumim pentru evaluare!",
+  "order.yourRating": "Evaluarea ta: {stars}",
+  "email.partial.subject": "O parte din comanda {number} este pe drum",
+  "email.partial.body":
+    "Bună, {name},\n\nO parte din comanda {number} a ajuns la noi mai devreme și am trimis-o imediat:\n{items}\n\nNumăr de urmărire: {tracking}\n\nRestul vine într-un colet separat, fără cost suplimentar. Urmărește comanda: {link}",
+  "order.parcelInside": "Conține: {items}",
+
+  // ---- Kummies ----
+  "email.kummiesExpiry.subject": "{count} Kummies expiră în {days} zile",
+  "email.kummiesExpiry.body":
+    "Bună, {name},\n\n{count} dintre Kummies tăi sunt valabili până la {date}. Fiecare 100 de Kummies înseamnă o reducere de 5 € la comandă.\n\nVezi Kummies în contul tău: {link}",
+  "acct.kummies": "Kummies mei",
+  "acct.kummiesBalance": "Ai {count} Kummies, adică o reducere de până la {amount}",
+  "acct.kummiesNext": "{count} expiră pe {date}",
+  "acct.kummiesEmpty":
+    "Nu ai încă Kummies. Primești 1 Kummie pentru fiecare euro dintr-o comandă de la 30 €.",
+  "acct.kummiesHistory": "Istoric",
+  "kummies.kind.earn": "Primiți",
+  "kummies.kind.spend": "Folosiți",
+  "kummies.kind.restore": "Restituiți",
+  "kummies.kind.revoke": "Retrași la returnarea banilor",
+  "kummies.kind.expire": "Expirați",
+  "kummies.kind.adjust": "Corecție",
+  "checkout.kummies": "Folosește Kummies",
+  "checkout.kummiesHave": "Ai {count} Kummies. Fiecare 100 de Kummies înseamnă o reducere de 5 € la produse.",
+  "checkout.kummiesNone": "Nu folosesc",
+  "checkout.kummiesBlocks": "{kummies} Kummies = reducere de {amount}",
+  kummiesDiscount: "Reducere cu Kummies ({count})",
+  "email.restock.subject": "{title} este din nou în stoc",
+  "email.restock.body":
+    "Bună, {name},\n\n{title} din lista ta de dorințe poate fi comandat din nou: {link}\n\nPrimești acest e-mail pentru că ai activat „Din nou în stoc”. Îl poți dezactiva în Cont → Notificări.",
+
+  // ---- Club pages and referrals ----
+  "club.title": "Clubul tău",
+  "club.signIn":
+    "Contul tău este și înscrierea în KUMMIE Club, gratuit. Intră în cont sau creează unul ca să aduni și să folosești Kummies, să ai lista de dorințe și colecția pe orice dispozitiv și să primești „Din nou în stoc”.",
+  "club.signInLink": "Intră în cont sau înscrie-te",
+  "club.balance": "Ai {count} Kummies, adică o reducere de până la {amount} la comandă",
+  "club.seeAll": "Vezi istoricul în contul tău",
+  "club.forYou": "Pentru tine",
+  "club.forYouLead": "De la grupurile pe care le urmărești și cele ale produselor din lista ta de dorințe.",
+  "club.forYouEmpty": "Urmărește grupuri sau adaugă produse în lista de dorințe ca să vezi sugestii aici.",
+  "club.lists": "Lista de dorințe: {wishlist} · Le am deja: {owned} · Grupuri urmărite: {follows}",
+  "kummies.kind.referral": "Prieten invitat",
+  "referral.title": "Invită un prieten",
+  "referral.lead":
+    "Trimite linkul tău sau codul QR. Când un prieten se înscrie cu el și face o primă comandă de cel puțin {from}, primești {first} Kummies și încă {step} pentru fiecare {stepAmount} în plus din acea comandă. Prietenul primește propriul link și poate invita la rândul lui.",
+  "referral.link": "Linkul tău",
+  "referral.copy": "Copiază",
+  "referral.copied": "Copiat",
+  "referral.qrAlt": "Cod QR cu linkul tău de invitație",
+  "referral.code": "Cod: {code}",
+  "referral.counts": "Înscriși prin tine: {invited} · cu o primă comandă: {rewarded}",
+  "referral.stopped": "Invitațiile din acest cont sunt oprite. Scrie-ne dacă crezi că este o greșeală.",
+  "exchange.price": "{kummies} Kummies",
+  "exchange.membersOnly": "Exclusive Exchange · doar cu Kummies, pentru membrii Clubului · valoare {value}",
+  "exchange.rules":
+    "Se plătește doar cu Kummies. Ca să îl comanzi, aceeași comandă trebuie să conțină alte produse de cel puțin 30 € cu TVA, după reduceri.",
+  "exchange.signIn": "Intră în cont: aceste produse se cumpără doar cu Kummies.",
+  "exchange.line": "Exclusive Exchange ({kummies} Kummies)",
+  "exchange.problem.sign_in":
+    "Produsele Exclusive Exchange sunt pentru membrii Clubului. Intră în cont ca să continui.",
+  "exchange.problem.balance":
+    "Nu ai destui Kummies pentru produsele Exclusive Exchange (și pentru reducerea aleasă).",
+  "exchange.problem.min_order":
+    "Pentru Exclusive Exchange, comanda trebuie să conțină alte produse de cel puțin 30 € cu TVA, după reduceri.",
+  "email.clubDrop.subject": "KUMMIE Club Drop: {name}",
+  "email.clubDrop.body":
+    "Bună, {name},\n\n{drop} este deschis până la {until} (ora Bulgariei, aceeași ca în România). Pentru membrii Clubului: Exclusive Exchange fără comandă minimă, livrare gratuită și câteva produse limitate pentru Kummies, în ordinea comenzilor.\n\nLinkul tău: {link}\n\nPrimești acest e-mail pentru că ai activat „Club Drops”. Îl poți dezactiva în Cont → Notificări.",
+  "clubDrop.open": "Deschis până la {until}",
+  "clubDrop.closed": "Acest Club Drop nu este deschis acum.",
+  "clubDrop.perks": "Cât timp este deschis: Exclusive Exchange fără comandă minimă și livrare gratuită.",
+  "clubDrop.signIn": "Club Drop este pentru membrii Clubului. Intră în cont ca să participi.",
+  "clubDrop.remaining": "Au rămas {remaining} din {limit}",
+  "clubDrop.soldOut": "Epuizat",
+  "clubDrop.add": "Adaugă",
+  "clubDrop.added": "Adăugat în coș",
+  "clubDrop.cart":
+    "Club Drop „{name}” este deschis până la {until}: fără comandă minimă pentru Exclusive Exchange și livrare gratuită.",
+  "clubDrop.soldOutCheckout": "Un produs limitat din Club Drop tocmai s-a epuizat. Elimină-l din coș.",
+
+  // ---- Tombola ----
+  "email.cta.tombolaParent": "Reguli și confirmare",
+  "email.cta.tombolaPrize": "Confirmă premiul",
+  "email.tombolaParent.subject": "KUMMIE: {child} vrea să participe la tombolă",
+  "email.tombolaParent.body":
+    "Bună ziua,\n\n{child} are un cont KUMMIE și dorește să participe la tombola gratuită „{tombola}” (premii: {prizes}; extragerea este pe {draw}). Participarea este gratuită și nu cere nicio cumpărătură. Deoarece {child} are sub 18 ani, participarea este valabilă doar cu acordul dumneavoastră, ca părinte sau tutore.\n\nRegulile și confirmarea: {link}\n\nDacă nu sunteți de acord sau nu cunoașteți persoana {child}, nu trebuie să faceți nimic: fără confirmare, participarea nu este valabilă. Linkul funcționează {days} zile. Vă puteți retrage acordul oricând, din același link.",
+  "email.tombolaWin.subject": "KUMMIE: ai câștigat la tombola „{tombola}”!",
+  "email.tombolaWin.body":
+    "Bună, {name},\n\nParticiparea nr. {number}, adică a ta, a câștigat: {prize}.\n\nÎți vom scrie de la această adresă ca să stabilim livrarea. Premiul este gratuit, nu plătești nimic.",
+  "email.tombolaWin.minor":
+    "Bună, {name},\n\nParticiparea nr. {number}, adică a ta, a câștigat: {prize}.\n\nPentru că ai sub 18 ani, trimitem premiul părintelui tău după ce confirmă. I-am scris un e-mail.",
+  "email.tombolaPrize.subject": "KUMMIE: premiul pentru {child}",
+  "email.tombolaPrize.body":
+    "Bună ziua,\n\n{child} a câștigat „{prize}” la tombola „{tombola}”. Ca părinte sau tutore, vă rugăm să confirmați că premiul vă poate fi trimis: {link}\n\nDupă confirmare vă scriem despre adresa de livrare. Premiul este gratuit.",
+  "tombola.title": "Tombola Clubului",
+  "tombola.lead": "În fiecare trimestru: participare gratuită pentru membrii Clubului, fără cumpărături.",
+  "tombola.none": "Acum nu este anunțată nicio tombolă. Pe următoarea o anunțăm aici.",
+  "tombola.prizes": "Premii",
+  "tombola.dates": "Înscrieri între {opens} și {closes} · extragere pe {draw}",
+  "tombola.entries": "Participări până acum: {count}",
+  "tombola.upcoming": "Înscrierile se deschid pe {opens}.",
+  "tombola.closed": "Înscrierile sunt închise. Extragerea este pe {draw}.",
+  "tombola.rules": "Reguli (versiunea {version})",
+  "tombola.accept": "Am citit și accept regulile",
+  "tombola.enter": "Participă",
+  "tombola.signIn": "Tombola este pentru membrii Clubului. Intră în cont ca să participi.",
+  "tombola.entered": "Participi cu numărul {number}.",
+  "tombola.withdraw": "Retrage participarea",
+  "tombola.minorLead":
+    "Pentru că ai sub 18 ani, participarea este valabilă doar dacă un părinte sau tutore confirmă. Scrie e-mailul lui: va primi regulile și un link de confirmare.",
+  "tombola.parentEmail": "E-mailul părintelui sau tutorelui",
+  "tombola.sendParent": "Trimite părintelui",
+  "tombola.parent.pending": "Am scris la {email}. Așteptăm confirmarea.",
+  "tombola.parent.confirmed": "Părintele tău a confirmat. Participi!",
+  "tombola.parent.withdrawn": "Părintele tău și-a retras acordul. Participarea nu este valabilă.",
+  "tombola.parent.expired": "Linkul trimis la {email} a expirat. Trimite-l din nou.",
+  "tombola.results": "Rezultate",
+  "tombola.result": "{name} · extragere pe {date} · participări valabile: {count}",
+  "tombola.winner": "{prize}: participarea nr. {number}",
+  "tombola.seed": "Codul extragerii (pentru verificare): {seed}",
+  "tombola.error": "Nu a mers. Încearcă din nou.",
+  "tombola.error.rules": "Regulile s-au schimbat. Citește-le din nou.",
+  "tombola.error.tooMany": "Prea multe e-mailuri către un părinte. Încearcă mai târziu.",
+  "tombola.error.own": "Scrie e-mailul părintelui, nu al tău.",
+  "tombolaParent.title": "Acordul părintelui — tombola KUMMIE",
+  "tombolaParent.lead":
+    "{child} dorește să participe la tombola gratuită „{tombola}” (extragerea este pe {draw}). Participarea este gratuită și nu cere nicio cumpărătură.",
+  "tombolaParent.declaration":
+    "Sunt părintele sau tutorele persoanei {child} și sunt de acord cu participarea conform acestor reguli. Dacă va câștiga, premiul se trimite pe numele meu.",
+  "tombolaParent.name": "Numele dumneavoastră",
+  "tombolaParent.confirm": "Confirm",
+  "tombolaParent.confirmed":
+    "Vă mulțumim! Participarea pentru {child} este valabilă. Vă puteți retrage acordul oricând, din acest link.",
+  "tombolaParent.withdraw": "Retrag acordul",
+  "tombolaParent.withdrawn": "Acordul este retras. Participarea nu este valabilă.",
+  "tombolaParent.expired": "Linkul a expirat. {child} poate trimite unul nou din contul său.",
+  "tombolaParent.closed": "Extragerea acestei tombole a avut deja loc.",
+  "tombolaParent.prize": "{child} a câștigat: {prize}. Vă rugăm să confirmați că premiul vă poate fi trimis.",
+  "tombolaParent.prizeConfirm": "Confirm premiul",
+  "tombolaParent.prizeConfirmed": "Vă mulțumim! Vă vom scrie despre adresa de livrare.",
+  "tombolaParent.invalid": "Acest link nu este valabil.",
+
+  // ---- Promo codes ----
+  "promo.label": "Cod promoțional",
+  "promo.apply": "Aplică",
+  "promo.remove": "Elimină codul",
+  "promo.signIn": "Codurile promoționale sunt pentru membrii Clubului —",
+  "promo.kind.double_kummies": "Kummies dubli",
+  "promo.kind.double_value": "Valoare dublă",
+  "promo.applies.double_kummies": "Pentru această comandă primești de două ori mai mulți Kummies.",
+  "promo.applies.double_value":
+    "La această comandă, fiecare 100 de Kummies înseamnă o reducere de 10 € în loc de 5 €.",
+  "promo.hint.double_kummies":
+    "Codul se aplică atunci când comanda aduce Kummies (produse de cel puțin 30 €). Până atunci nu se consumă.",
+  "promo.hint.double_value":
+    "Codul se aplică atunci când folosești Kummies la comandă. Până atunci nu se consumă.",
+  "promo.problem.not_found": "Nu există un astfel de cod.",
+  "promo.problem.not_started": "Acest cod nu este încă activ.",
+  "promo.problem.expired": "Acest cod a expirat.",
+  "promo.problem.stopped": "Acest cod nu mai este valabil.",
+  "promo.problem.used_up": "Acest cod a fost folosit de numărul maxim de persoane.",
+  "promo.problem.already_used": "Ai folosit deja acest cod.",
+  "promo.problem.not_for_you": "Acest cod nu este pentru contul tău.",
+  "promo.problem.sign_in": "Codurile promoționale sunt pentru membrii Clubului.",
+  "promo.problem.exists": "Există deja un cod cu acest nume.",
+  "promo.invalidCheckout": "Codul promoțional nu mai este valabil. Verifică din nou totalul.",
+  "promo.cap": "Cu acest cod, reducerea este de cel mult {amount} pe comandă.",
+
+  // ---- Comebacks and groups ----
+  "email.comeback.when": "{day}, ora {time} (ora Bulgariei, aceeași ca în România)",
+  "email.comeback.subject": "KUMMIE: {group} — {title}",
+  "email.comeback.body":
+    "Bună, {name},\n\n{group}: {kind} „{title}” — {when}.\n\nSursa: {source} ({sourceUrl}). Datele vin din surse oficiale și uneori se schimbă. Dacă se schimbă, îți scriem.\n\nMai multe: {link}\n\nPrimești acest e-mail pentru că urmărești {group} și ai activat „Comebackuri”. Îl poți dezactiva în Cont → Notificări.",
+  "email.comebackFix.subject": "KUMMIE: dată nouă — {group}, {title}",
+  "email.comebackFix.body":
+    "Bună, {name},\n\nData pentru {group} „{title}” s-a schimbat: acum este {when} (sursa: {source}, {sourceUrl}).\n\nMai multe: {link}\n\nPrimești acest e-mail pentru că urmărești {group} și ai activat „Comebackuri”. Îl poți dezactiva în Cont → Notificări.",
+  "comeback.kind.album": "Album",
+  "comeback.kind.single": "Single",
+  "comeback.kind.mv": "Videoclip",
+  "comeback.kind.preorder": "Precomandă",
+  "comeback.source": "sursa: {source}",
+  "comeback.time": "{time} (ora Bulgariei, aceeași ca în România)",
+  "comeback.none": "Încă nu este anunțat niciun comeback.",
+  "comeback.upcoming": "Urmează",
+  "comeback.past": "Trecute",
+  "group.agency": "Agenție",
+  "group.debut": "Debut",
+  "group.generation": "Generație",
+  "group.fandom": "Fandom",
+  "group.colors": "Culori oficiale",
+  "group.lightstick": "Lightstick",
+  "group.members": "Membri",
+  "group.links": "Linkuri oficiale",
+  "group.comebacks": "Următoarele comebackuri",
+  "group.products": "Din magazin",
+  "group.articles": "Articole",
+  "group.note": "Datele sunt doar text și linkuri oficiale, fără fotografii sau logouri ale grupului.",
+  "group.open": "Spre pagină",
+  "article.related": "Articole despre acest produs",
+
+  // ---- Documents, storefront, trader, cookies, delivery ----
+  "order.documents": "Documente",
+  "doc.receipt": "Document de vânzare",
+  "doc.receipt_storno": "Document de stornare",
+  "doc.invoice": "Factură",
+  "doc.credit_note": "Notă de credit",
+  "shop.offline": "Catalogul nu poate fi încărcat acum. Încearcă din nou în scurt timp.",
+  "shop.pages": "Pagini",
+  "shop.prev": "← Înapoi",
+  "shop.next": "Înainte →",
+  "shop.pageOf": "Pagina {page} din {pages}",
+  "shop.searchFor": "Căutare: „{q}”",
+  "shop.clearSearch": "Șterge căutarea",
+  "about.lead":
+    "KUMMIE este prietenul tău K-pop: un magazin, o revistă și un loc pentru colecționari, din Bulgaria.",
+  "about.products":
+    "La fiecare produs scrie de unde vine: oficial, licențiat, marcă proprie sau direct de la furnizor. Prețul este final, include TVA și este același în fiecare țară în care livrăm.",
+  "about.content":
+    "Revista are articole utile despre grupuri, albume și colecționare. Datele din calendarul comebackurilor au întotdeauna sursa indicată.",
+  "cookies.lead":
+    "Păstrăm doar ce este necesar pentru ca site-ul să funcționeze. Nu avem cookie-uri de analiză sau de publicitate. Dacă acest lucru se schimbă, te întrebăm mai întâi.",
+  "cookies.session": "Ține minte că ești în contul tău.",
+  "cookies.cart": "Ține minte coșul tău dacă nu ești în cont.",
+  "cookies.lists":
+    "Lista de dorințe, colecția, grupurile urmărite și alegerea ta despre cookie-uri, doar în acest browser.",
+  "cookies.promo": "Ține minte că ai închis bara de sus.",
+  "cookies.days30": "Se păstrează 30 de zile.",
+  "cookies.days60": "Se păstrează 60 de zile.",
+  "cookies.untilCleared": "Se păstrează până când ștergi datele browserului.",
+  trader: "Informații despre comerciant",
+  "trader.name": "Comerciant",
+  "trader.eik": "Cod de identificare al firmei (EIK)",
+  "trader.vat": "Cod de TVA",
+  "trader.address": "Sediul social",
+  "trader.email": "E-mail",
+  "trader.phone": "Telefon",
+  "trader.eShop": "Numărul magazinului online la autoritatea fiscală din Bulgaria (NAP)",
+  "trader.pending": "Aceste date se completează înainte de deschiderea magazinului.",
+  "trader.authority": "Autoritatea de supraveghere",
+  "trader.authorityText":
+    "Comisia pentru Protecția Consumatorilor din Bulgaria (KZP), www.kzp.bg. Poți trimite o reclamație și direct la noi, vezi „Reclamații”.",
+  deliveryPage: "Plată și livrare",
+  "delivery.payTitle": "Cum plătești",
+  "delivery.payText":
+    "Cu cardul bancar, pe pagina securizată a băncii. Datele cardului nu trec niciodată prin KUMMIE. Plata la livrare nu este încă disponibilă.",
+  "delivery.whereTitle": "Unde livrăm și cât costă",
+  "delivery.free":
+    "Pragul pentru livrare gratuită se calculează la valoarea produselor după reducerea cu Kummies, fără taxa de livrare.",
+  "delivery.freeFrom": "Gratuit de la",
+  "delivery.whenTitle": "Când ajunge",
+  "delivery.whenText":
+    "La fiecare produs scrie când se expediază. Precomenzile și transporturile grupate de la furnizori ajung la centrul nostru din Bulgaria, apoi la tine prin curier. Pagina comenzii arată fiecare dintre cei 7 pași.",
+  "delivery.pricesTitle": "Prețuri fără surprize",
+  "delivery.pricesText":
+    "Prețurile includ TVA și sunt aceleași pentru Bulgaria, România și Grecia. Fără taxe vamale și fără costuri ascunse: suma afișată înainte de plată este suma finală.",
+  "shop.salesClosed": "Magazinul nu primește încă comenzi. Deschidem în curând!",
+  "order.tracking": "Urmărirea coletului",
+  "order.trackingNumber": "Număr de urmărire: {number}",
+
+  // ---- Packing list in the parcel (customer's language) ----
+  "packingSlip.title": "Lista coletului",
+  "packingSlip.order": "Comanda {number} din {date}",
+  "packingSlip.for": "Pentru: {name}, {city}",
+  "packingSlip.sku": "Cod",
+  "packingSlip.product": "Produs",
+  "packingSlip.version": "Versiune",
+  "packingSlip.qty": "Cant.",
+  "packingSlip.thanks":
+    "Mulțumim că ai cumpărat de la KUMMIE! Documentul de vânzare și factura (dacă ai cerut-o) sunt în e-mailul tău.",
+  "packingSlip.safetyTitle": "Informații de siguranță și avertismente",
+  "packingSlip.withdrawalTitle": "Retragere în {days} zile",
+  "packingSlip.withdrawalText":
+    "Te poți retrage din contract în {days} zile de la primire, fără să dai un motiv. Condițiile, pașii și formularul de retragere sunt la {url}.",
+  "packingSlip.orderPage": "Comanda ta: {url}",
+  "packingSlip.returnTitle": "Adresa pentru retur",
+
+  // ---- Groups, Ask KUMMIE ----
+  follow: "+ Urmărește",
+  following: "Urmărești",
+  editorialCheck: "Așteaptă verificarea redacției",
+  calendarNote:
+    "Datele vin din surse oficiale, iar la fiecare scrie de unde. Uneori se schimbă; dacă urmărești grupul, îți scriem.",
+  askPh: "De exemplu: ce pot cumpăra cu 40 €",
+  ask: "Întreabă",
+  askLabel: "Recomandare",
+  askIntro: "Răspunsurile sunt recomandări. Nu arăt stocul și nu inventez date.",
+
+  // ---- Legal pages (prototype text until the lawyer's texts are approved) ----
+  "legal.withdrawal":
+    "La o vânzare reală în UE ai 14 zile de la livrare pentru a te retrage, cu excepțiile prevăzute de lege. Aici nu există un contract.",
+  "legal.returns":
+    "Un retur demonstrativ nu trimite nimic. Procedura reală va fi scrisă înainte de prima vânzare.",
+  "legal.guarantee":
+    "Bunurile de consum din UE au o garanție legală de cel puțin doi ani. Acest text nu este un certificat de garanție.",
+  "legal.privacy":
+    "Versiunea demonstrativă păstrează coșul, lista de dorințe și comenzile în localStorage, în acest browser. Nu există server, cookie-uri de publicitate și niciun profil al persoanei tinere care contribuie la KUMMIE Teen.",
+  "legal.terms":
+    "Acesta este un prototip local pentru evaluare. Butonul de comandă nu încasează bani și nu creează obligații.",
+  "legal.complaints":
+    "O reclamație către un vânzător real se trimite acelui vânzător și, dacă este nevoie, autorității. Aici nu există vânzător.",
+
+  // ---- Countries ----
+  "country.BG": "Bulgaria",
+  "country.RO": "România",
+  "country.GR": "Grecia",
+  "country.PL": "Polonia",
+};

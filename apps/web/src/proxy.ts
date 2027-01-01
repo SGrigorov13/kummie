@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const LOCALES = ["bg", "en"] as const;
+const LOCALES = ["bg", "en", "ro"] as const;
 const DEFAULT_LOCALE = "bg";
 
 /**
@@ -28,7 +28,7 @@ function siteLock(request: NextRequest): NextResponse | null {
 }
 
 /**
- * Every page lives under /bg/… or /en/…. Anything else (including "/" and "/dev/typography")
+ * Every page lives under /bg/…, /en/… or /ro/…. Anything else (including "/" and "/dev/typography")
  * is redirected to the Bulgarian default.
  */
 export function proxy(request: NextRequest) {

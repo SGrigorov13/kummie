@@ -1,5 +1,5 @@
 import { kummiesBaseCents, kummiesEarned } from "./kummies";
-import type { Country } from "./types";
+import type { Country, Locale } from "./types";
 import { assertCents, vatIncludedCents, vatRate } from "./vat";
 
 /**
@@ -44,6 +44,11 @@ export const DEFAULT_MARKETS: readonly ShippingCountry[] = ["BG", "RO"];
 /** Open markets in the fixed order, without duplicates or unknown codes. */
 export function normaliseMarkets(list: readonly string[]): ShippingCountry[] {
   return SHIPPING_COUNTRIES.filter((c) => list.includes(c));
+}
+
+/** Delivery country until the customer picks one: Romania on the Romanian site, else Bulgaria (D-120). */
+export function homeCountry(locale: Locale): ShippingCountry {
+  return locale === "ro" ? "RO" : "BG";
 }
 
 /** Can the customer ship to `country` now? */

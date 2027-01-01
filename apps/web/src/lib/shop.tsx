@@ -1,12 +1,17 @@
 "use client";
 
 import { ApiRequestError, createApiClient, createShopClient, type Cart } from "@kummie/contracts";
+import { homeCountry } from "@kummie/core";
+import { localeParam } from "@/lib/paths";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 /** Cart, checkout and orders (cookies on the API host, same site as the shop). */
-export const shopApi = createShopClient({ baseUrl });
+export const shopApi = createShopClient({
+  baseUrl,
+  homeCountry: () => homeCountry(localeParam(window.location.pathname.split("/")[1] ?? "")),
+});
 /** Public catalogue, used to find the variant behind a product page. */
 export const catalogueApi = createApiClient({ baseUrl });
 

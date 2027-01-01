@@ -340,14 +340,18 @@ export const AdminImage = z.object({
   thumbUrl: z.string(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
-  alt: z.object({ bg: z.string(), en: z.string() }),
+  alt: Localized,
   position: z.number().int(),
 });
 export type AdminImage = z.infer<typeof AdminImage>;
 export const AdminImageList = z.object({ items: z.array(AdminImage) });
 export type AdminImageList = z.infer<typeof AdminImageList>;
 export const ImageAltInput = z.object({
-  alt: z.object({ bg: z.string().trim().max(200), en: z.string().trim().max(200) }),
+  alt: z.object({
+    bg: z.string().trim().max(200),
+    en: z.string().trim().max(200),
+    ro: z.string().trim().max(200).optional(),
+  }),
 });
 export type ImageAltInput = z.infer<typeof ImageAltInput>;
 export const ImageOrderInput = z.object({ ids: z.array(z.string().uuid()).min(1).max(30) });

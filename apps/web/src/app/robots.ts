@@ -1,3 +1,4 @@
+import { LOCALES } from "@kummie/core";
 import type { MetadataRoute } from "next";
 import { INDEXING_ALLOWED, SITE_URL } from "@/lib/seo";
 
@@ -28,7 +29,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["bg", "en"].flatMap((locale) => PRIVATE.map((path) => `/${locale}/${path}`)),
+        disallow: LOCALES.flatMap((locale) => PRIVATE.map((path) => `/${locale}/${path}`)),
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

@@ -1,5 +1,6 @@
 "use client";
 
+import { homeCountry } from "@kummie/core";
 import type {
   Account,
   Address,
@@ -127,6 +128,7 @@ function ProfileSection({ account, onSaved }: { account: Account; onSaved: (a: A
         >
           <option value="bg">Български</option>
           <option value="en">English</option>
+          <option value="ro">Română</option>
         </select>
       </div>
       <button type="submit" className="btn btn--secondary">
@@ -198,6 +200,7 @@ function PreferencesSection({ minor }: { minor: boolean }) {
 
 function AddressesSection() {
   const t = useT();
+  const locale = useLocale();
   const [items, setItems] = useState<Address[] | null>(null);
   const [editing, setEditing] = useState<Address | "new" | null>(null);
 
@@ -246,7 +249,7 @@ function AddressesSection() {
       )}
       {editing ? (
         <AddressForm
-          initial={editing === "new" ? EMPTY_ADDRESS : editing}
+          initial={editing === "new" ? { ...EMPTY_ADDRESS, country: homeCountry(locale) } : editing}
           onCancel={() => setEditing(null)}
           onSave={async (input) => {
             if (editing === "new") await accountApi.addAddress(input);

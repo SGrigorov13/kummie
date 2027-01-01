@@ -17,6 +17,7 @@ export type ImageRow = {
   height: number;
   altBg: string;
   altEn: string;
+  altRo?: string;
 };
 
 /** Public view of a stored photo: `<picture>` sources (AVIF, then WebP) and a WebP fallback. */
@@ -30,7 +31,11 @@ export function productImageView(mediaBaseUrl: string, row: ImageRow, fallbackAl
     url: url(fallbackWidth, "webp"),
     width: row.width,
     height: row.height,
-    alt: { bg: row.altBg || fallbackAlt, en: row.altEn || fallbackAlt },
+    alt: {
+      bg: row.altBg || fallbackAlt,
+      en: row.altEn || fallbackAlt,
+      ...(row.altRo ? { ro: row.altRo } : {}),
+    },
     sources: [
       { type: "image/avif", srcset: srcset("avif") },
       { type: "image/webp", srcset: srcset("webp") },
