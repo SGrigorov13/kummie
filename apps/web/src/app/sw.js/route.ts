@@ -63,11 +63,15 @@ self.addEventListener("message", (event) => {
   );
 });
 
-async function openPage(request, url) {
+// Keeping a copy never delays or breaks the page: with full storage the customer still gets it.
+const later = (event, work) => event.waitUntil(work.catch(() => undefined));
+
+async function openPage(event, url) {
+  const { request } = event;
   try {
     // Past the browser's own store: without a connection the customer sees it, not an old copy.
     const response = await fetch(new Request(request, { cache: "no-store" }));
-    if (isPage(url) && good(response)) await keepPage(url.pathname, response.clone());
+    if (isPage(url) && good(response)) later(event, keepPage(url.pathname, response.clone()));
     return response;
   } catch (error) {
     const kept = isPage(url) ? await (await caches.open(PAGES)).match(url.pathname) : undefined;
@@ -80,12 +84,13 @@ async function openPage(request, url) {
   }
 }
 
-async function openAsset(request) {
-  const cache = await caches.open(ASSETS);
-  const kept = await cache.match(request);
+async function openAsset(event) {
+  const { request } = event;
+  const cache = await caches.open(ASSETS).catch(() => undefined);
+  const kept = cache && (await cache.match(request).catch(() => undefined));
   if (kept) return kept;
   const response = await fetch(request);
-  if (good(response)) await cache.put(request, response.clone());
+  if (cache && good(response)) later(event, cache.put(request, response.clone()));
   return response;
 }
 
@@ -95,8 +100,8 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== location.origin) return;
-  if (request.mode === "navigate") event.respondWith(openPage(request, url));
-  else if (ASSET.test(url.pathname)) event.respondWith(openAsset(request));
+  if (request.mode === "navigate") event.respondWith(openPage(event, url));
+  else if (ASSET.test(url.pathname)) event.respondWith(openAsset(event));
 });
 `;
 

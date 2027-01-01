@@ -1,7 +1,9 @@
 "use client";
 
 import { useDemoStore } from "@/lib/demo-store";
-import { useT } from "@/lib/locale";
+import Link from "next/link";
+import { useLocale, useT } from "@/lib/locale";
+import { href } from "@/lib/paths";
 
 /**
  * Consent first: nothing non-essential runs in M0, so the only choice is "essential only".
@@ -10,17 +12,21 @@ import { useT } from "@/lib/locale";
  */
 export function CookieBanner() {
   const t = useT();
+  const locale = useLocale();
   const { state, hydrated, acceptEssentialCookies } = useDemoStore();
   if (hydrated && state.cookies !== "unknown") return null;
   return (
-    <section className="cookie" aria-labelledby="cookie-title">
+    <section className="cookie cookie--ink" aria-labelledby="cookie-title">
       <h2 id="cookie-title" className="cookie__title">
         {t("cookieTitle")}
       </h2>
       <p>{t("cookie")}</p>
-      <button type="button" className="btn" onClick={acceptEssentialCookies}>
-        {t("cookieOk")}
-      </button>
+      <div className="cookie__foot">
+        <Link href={href(locale, "/legal/cookies")}>{t("cookieMore")}</Link>
+        <button type="button" className="btn" onClick={acceptEssentialCookies}>
+          {t("cookieOk")}
+        </button>
+      </div>
     </section>
   );
 }
