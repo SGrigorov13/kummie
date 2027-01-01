@@ -1629,5 +1629,7 @@ export const en: Messages = {
   "mobile.placeholder": "This screen arrives in M5. For now it is only the branded frame.",
   "mobile.homeLead": "Your K-pop chingu. Comebacks, collection and drops in one place.",
   "mobile.allShop": "Browse the shop",
+  "mobile.picks": "KUMMIE Picks",
+  "mobile.bundleHint": "A starter set for cards: sleeves, a binder, and toploaders.",
   "mobile.buyOnWeb": "Cart and payment in the app are coming soon. Until then, order on kummie.eu.",
 };

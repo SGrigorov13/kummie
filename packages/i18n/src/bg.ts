@@ -1628,5 +1628,7 @@ export const bg = {
   "mobile.placeholder": "Този екран идва в M5. Засега е само брандирана рамка.",
   "mobile.homeLead": "Твоят K-pop чингу. Камбеци, колекция и дропове на едно място.",
   "mobile.allShop": "Към магазина",
+  "mobile.picks": "KUMMIE Picks",
+  "mobile.bundleHint": "Стартов комплект за карти: джобове, класьор и топлоудър.",
   "mobile.buyOnWeb": "Количката и плащането в приложението идват скоро. Дотогава поръчваш на kummie.eu.",
 } as const;
