@@ -1497,6 +1497,12 @@ picture ~ .star-badge {
   background: var(--kum-white);
   border: 1px solid var(--kum-hairline);
 }
+.summary__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--kum-space) * 3);
+}
 .summary .btn--block {
   margin: calc(var(--kum-space) * 4) 0;
 }
@@ -1535,7 +1541,13 @@ picture ~ .star-badge {
   gap: calc(var(--kum-space) * 2) calc(var(--kum-space) * 6);
 }
 .steps--row [aria-current] {
+  color: var(--kum-ink);
   font-weight: 700;
+}
+.steps--row [aria-current] .steps__n {
+  border-color: var(--kum-glow);
+  background: var(--kum-glow);
+  color: var(--kum-ink);
 }
 .steps__item {
   display: flex;
@@ -2086,6 +2098,29 @@ html:has(.sheet[open]) {
   .crumbs ol,
   .trust li {
     font-size: 16px;
+  }
+  .crumbs ol {
+    flex-wrap: nowrap;
+  }
+  .crumbs li {
+    flex: none;
+  }
+  .crumbs li:last-child {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .trust {
+    display: flex;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 3px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .trust li {
+    flex: none;
+    max-width: 260px;
   }
   .buybar {
     position: fixed;
