@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { groups as seedGroups } from "@kummie/core";
 import { eq } from "drizzle-orm";
 import { readSetting, writeSetting } from "../admin/golive";
-import { createArticle, saveArticle } from "../articles/service";
+import { articleFixed, createArticle, saveArticle } from "../articles/service";
 import { loadConfig } from "../config";
 import { createDatabase, type Database } from "../db/client";
 import { articles, groups } from "../db/schema";
@@ -15,7 +15,8 @@ import { readContent, type Content } from "./files";
  * here: articles arrive as drafts and groups stay "for checking" until staff approve them.
  *
  * Runs after every deploy and is safe to repeat. A corrected file updates its draft or group only
- * while nobody has touched it in the admin; anything edited, published or confirmed there is left alone.
+ * while nobody has touched it in the admin, and a note it was returned with is marked as dealt with
+ * (D-127); anything edited, published or confirmed there is left alone.
  */
 export type ImportResult = {
   articles: { created: number; updated: number; kept: number };
@@ -57,6 +58,7 @@ export async function importContent(db: Database, content: Content, now = new Da
         null,
         now,
       );
+      await articleFixed(db, known.id, now);
       state.articles[key] = { id: known.id, hash };
       result.articles.updated += 1;
     } else {
@@ -102,7 +104,11 @@ export async function importContent(db: Database, content: Content, now = new Da
       }
       await db
         .update(groups)
-        .set({ ...values, updatedAt: now })
+        .set({
+          ...values,
+          updatedAt: now,
+          ...(row.review && { review: { ...row.review, fixedAt: now.toISOString() } }),
+        })
         .where(eq(groups.id, seed.id));
       result.groups.updated += 1;
     }

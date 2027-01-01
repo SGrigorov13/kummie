@@ -280,6 +280,10 @@ input[type="checkbox"] {
   padding: calc(var(--kum-space) * 3);
   border-radius: var(--kum-radius-sm);
 }
+.review-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .error {
   margin: 0;
   color: var(--kum-ink);

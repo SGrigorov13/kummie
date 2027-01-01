@@ -157,6 +157,25 @@ describe.skipIf(!safe)("group pages and the comeback calendar (M4 part 2) on Pos
     expect(after?.name).toBe("ILLIT (edited)");
   });
 
+  it("sends a group back with a note, hides its page and clears the note once it is checked", async () => {
+    const path = "/admin-api/groups/illit";
+    expect((await staff("POST", `${path}/return`, { note: " " })).statusCode).toBe(400);
+    const returned = (
+      await staff("POST", `${path}/return`, { note: "Провери цветовете" })
+    ).json() as AdminGroup;
+    expect(returned).toMatchObject({
+      editorialCheck: true,
+      review: { note: "Провери цветовете", fixedAt: null },
+    });
+    expect((await read("/groups/illit?locale=bg")).statusCode).toBe(404);
+    const fixed = (await staff("POST", `${path}/fixed`, {})).json() as AdminGroup;
+    expect(fixed.review?.fixedAt).toEqual(expect.any(String));
+    const { id: _id, editorialCheck: _check, followers: _f, review: _r, ...facts } = fixed;
+    const checked = (await staff("PUT", path, { ...facts, checked: true })).json() as AdminGroup;
+    expect(checked).toMatchObject({ editorialCheck: false, review: null });
+    expect((await read("/groups/illit?locale=bg")).statusCode).toBe(200);
+  });
+
   it("publishes comebacks with a source and e-mails followers once, with one correction for a new date", async () => {
     const ani = await member("ani@kummie.test", true, true);
     await member("bobi@kummie.test", true, false); // follows, but "Comebacks" off

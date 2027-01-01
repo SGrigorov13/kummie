@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Review } from "./review";
 import { ArticleSummary } from "./article";
 import { Localized } from "./catalogue";
 
@@ -58,6 +59,7 @@ export const AdminGroupSummary = z.object({
   name: z.string(),
   generation: z.number().int(),
   editorialCheck: z.boolean(),
+  review: Review.nullable(),
 });
 export const AdminGroupList = z.object({ items: z.array(AdminGroupSummary) });
 export type AdminGroupList = z.infer<typeof AdminGroupList>;
@@ -82,6 +84,7 @@ export type GroupInput = z.infer<typeof GroupInput>;
 export const AdminGroup = GroupInput.omit({ checked: true }).extend({
   id: z.string(),
   editorialCheck: z.boolean(),
+  review: Review.nullable(),
   /** Members who follow the group and get comeback e-mails. */
   followers: z.number().int(),
 });

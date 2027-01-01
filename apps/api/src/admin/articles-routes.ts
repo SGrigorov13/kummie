@@ -5,6 +5,7 @@ import {
   ArticlePublishInput,
   IdParams,
   NewArticleInput,
+  ReturnInput,
 } from "@kummie/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -13,10 +14,12 @@ import { mediaBaseOf } from "../articles/routes";
 import {
   addArticleImage,
   ArticleError,
+  articleFixed,
   articleForStaff,
   createArticle,
   listForStaff,
   publishArticle,
+  returnArticle,
   saveArticle,
   unpublishArticle,
 } from "../articles/service";
@@ -116,6 +119,31 @@ export function articlesAdminRoutes(deps: AdminDeps & { storage: StorageAdapter 
       async (request) => {
         await unpublishArticle(db, request.params.id, staffId(request));
         await audit(db, staffId(request), "article.unpublished", "article", request.params.id);
+        return view(request.params.id);
+      },
+    );
+
+    app.post(
+      "/admin-api/articles/:id/return",
+      {
+        preHandler: canEdit,
+        schema: { params: IdParams, body: ReturnInput, response: { 200: AdminArticle, ...errors } },
+      },
+      async (request) => {
+        await returnArticle(db, request.params.id, request.body.note, staffId(request));
+        await audit(db, staffId(request), "article.returned", "article", request.params.id, {
+          note: request.body.note,
+        });
+        return view(request.params.id);
+      },
+    );
+
+    app.post(
+      "/admin-api/articles/:id/fixed",
+      { preHandler: canEdit, schema: { params: IdParams, response: { 200: AdminArticle, ...errors } } },
+      async (request) => {
+        await articleFixed(db, request.params.id);
+        await audit(db, staffId(request), "article.fixed", "article", request.params.id);
         return view(request.params.id);
       },
     );

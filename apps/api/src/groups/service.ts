@@ -213,6 +213,7 @@ export async function groupsForStaff(db: Database): Promise<AdminGroupList> {
       name: groups.name,
       generation: groups.generation,
       editorialCheck: groups.editorialCheck,
+      review: groups.review,
     })
     .from(groups)
     .orderBy(asc(groups.name));
@@ -236,6 +237,7 @@ export async function groupForStaff(db: Database, id: string): Promise<AdminGrou
     description: g.description,
     links: g.links,
     editorialCheck: g.editorialCheck,
+    review: g.review,
     followers: await followerCount(db, g.id),
   };
 }
@@ -245,10 +247,29 @@ export async function saveGroup(db: Database, id: string, input: GroupInput, now
   const { checked, ...facts } = input;
   const [row] = await db
     .update(groups)
-    .set({ ...facts, editorialCheck: !checked, updatedAt: now })
+    .set({ ...facts, editorialCheck: !checked, updatedAt: now, ...(checked && { review: null }) })
     .where(eq(groups.id, id))
     .returning({ id: groups.id });
   if (!row) throw new GroupError("not_found", "No such group");
+}
+
+/** Sends the group back with a note; its page comes off the site until it is checked again (D-127). */
+export async function returnGroup(db: Database, id: string, note: string, now = new Date()) {
+  const [row] = await db
+    .update(groups)
+    .set({ review: { note, returnedAt: now.toISOString(), fixedAt: null }, editorialCheck: true })
+    .where(eq(groups.id, id))
+    .returning({ id: groups.id });
+  if (!row) throw new GroupError("not_found", "No such group");
+}
+
+export async function groupFixed(db: Database, id: string, now = new Date()) {
+  const { review } = await groupForStaff(db, id);
+  if (!review) return;
+  await db
+    .update(groups)
+    .set({ review: { ...review, fixedAt: now.toISOString() } })
+    .where(eq(groups.id, id));
 }
 
 const draftOf = (input: ComebackInput) => ({

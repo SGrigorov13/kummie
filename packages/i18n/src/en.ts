@@ -1041,6 +1041,23 @@ export const en: Messages = {
   "group.note": "Facts are text and official links only — no photos or logos of the group.",
   "group.open": "To the page",
   "admin.groups": "Groups",
+  // Returning an article or a group with a note (D-127)
+  "admin.review.title": "Review",
+  "admin.review.note": "What to change",
+  "admin.review.return": "Return for changes",
+  "admin.review.returned": "Returned",
+  "admin.review.fixed": "Corrected, to review",
+  "admin.review.returnedOn": "Returned on {date}",
+  "admin.review.fixedOn": "Corrected on {date}",
+  "admin.review.markFixed": "It is corrected",
+  "admin.review.liveHint": "It is on the site now. Returning it takes it off until you approve it again.",
+  "admin.review.returnedMsg": "Returned with your note.",
+  "admin.review.fixedMsg": "Noted. Waiting for another look.",
+  "admin.review.filter.all": "All",
+  "admin.review.filter.todo": "To review",
+  "admin.review.filter.returned": "Returned",
+  "admin.review.filter.done": "Approved",
+
   "admin.groups.lead":
     "Facts for the group pages — text and official links only, no photos or logos (CLAUDE.md). The group page goes on the site when you tick “Checked” (D-012).",
   "admin.groups.filter.todo": "To check",

@@ -6,6 +6,7 @@ import {
   ComebackInput,
   GroupInput,
   IdParams,
+  ReturnInput,
 } from "@kummie/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
@@ -13,9 +14,11 @@ import {
   comebacksForStaff,
   createComeback,
   GroupError,
+  groupFixed,
   groupForStaff,
   groupsForStaff,
   publishComeback,
+  returnGroup,
   saveComeback,
   saveGroup,
   unpublishComeback,
@@ -69,6 +72,31 @@ export function groupsAdminRoutes({ db, shop }: AdminDeps & { shop: ShopDeps }):
         await audit(db, staffId(request), "group.saved", "group", request.params.id, {
           checked: request.body.checked,
         });
+        return groupForStaff(db, request.params.id);
+      },
+    );
+
+    app.post(
+      "/admin-api/groups/:id/return",
+      {
+        preHandler: canEdit,
+        schema: { params: GroupParams, body: ReturnInput, response: { 200: AdminGroup, ...errors } },
+      },
+      async (request) => {
+        await returnGroup(db, request.params.id, request.body.note);
+        await audit(db, staffId(request), "group.returned", "group", request.params.id, {
+          note: request.body.note,
+        });
+        return groupForStaff(db, request.params.id);
+      },
+    );
+
+    app.post(
+      "/admin-api/groups/:id/fixed",
+      { preHandler: canEdit, schema: { params: GroupParams, response: { 200: AdminGroup, ...errors } } },
+      async (request) => {
+        await groupFixed(db, request.params.id);
+        await audit(db, staffId(request), "group.fixed", "group", request.params.id);
         return groupForStaff(db, request.params.id);
       },
     );

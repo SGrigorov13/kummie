@@ -252,6 +252,7 @@ export async function listForStaff(db: Database, now = new Date()): Promise<Admi
       status: r.status,
       publishAt: r.publishAt?.toISOString() ?? null,
       live: articleLive(r, now),
+      review: r.review,
       updatedAt: r.updatedAt.toISOString(),
     })),
   };
@@ -336,6 +337,7 @@ export async function articleForStaff(
     }),
     problems: await problemsOf(db, { ...row, slug: { bg: row.slugBg, en: row.slugEn } }, id),
     products: await productsFor(db, mediaBaseUrl, articleSkus(blocks)),
+    review: row.review,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -445,6 +447,7 @@ export async function publishArticle(
       status: "published",
       publishAt: at,
       firstPublishedAt: row.firstPublishedAt ?? at,
+      review: null,
       updatedBy: staffId,
       updatedAt: now,
     })
@@ -456,6 +459,37 @@ export async function unpublishArticle(db: Database, id: string, staffId: string
   await db
     .update(articles)
     .set({ status: "draft", updatedBy: staffId, updatedAt: now })
+    .where(eq(articles.id, id));
+}
+
+/**
+ * Sends the article back with a note on what to change; a published one comes off the site. An
+ * untouched prepared draft stays recognisable, so a corrected file can still replace it (D-125).
+ */
+export async function returnArticle(
+  db: Database,
+  id: string,
+  note: string,
+  staffId: string | null,
+  now = new Date(),
+) {
+  const row = await load(db, id);
+  await db
+    .update(articles)
+    .set({
+      review: { note, returnedAt: now.toISOString(), fixedAt: null },
+      ...(row.status === "published" && { status: "draft" as const, updatedBy: staffId, updatedAt: now }),
+    })
+    .where(eq(articles.id, id));
+}
+
+/** The note has been dealt with: the article waits for another look. */
+export async function articleFixed(db: Database, id: string, now = new Date()) {
+  const { review } = await load(db, id);
+  if (!review) return;
+  await db
+    .update(articles)
+    .set({ review: { ...review, fixedAt: now.toISOString() } })
     .where(eq(articles.id, id));
 }
 

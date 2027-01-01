@@ -1,6 +1,7 @@
 import { ApiRequestError, type AdminGroup, type AdminGroupList } from "@kummie/contracts";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, useAdmin } from "./context";
+import { ReviewPanel } from "./ReviewPanel";
 
 type Form = {
   name: string;
@@ -17,6 +18,11 @@ type Form = {
   links: string;
   checked: boolean;
 };
+
+const FILTERS = ["todo", "returned", "done"] as const;
+type Filter = (typeof FILTERS)[number];
+const groupOf = (g: AdminGroupList["items"][number]): Filter =>
+  !g.editorialCheck ? "done" : g.review && !g.review.fixedAt ? "returned" : "todo";
 
 const toForm = (g: AdminGroup): Form => ({
   name: g.name,
@@ -38,7 +44,7 @@ const toForm = (g: AdminGroup): Form => ({
 export function Groups() {
   const { t } = useAdmin();
   const [list, setList] = useState<AdminGroupList | null>(null);
-  const [filter, setFilter] = useState<"todo" | "done">("todo");
+  const [filter, setFilter] = useState<Filter>("todo");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -49,24 +55,21 @@ export function Groups() {
   if (openId) return <GroupEditor id={openId} onClose={() => setOpenId(null)} />;
   if (!list) return <p>{t("admin.loading")}</p>;
   const q = query.trim().toLowerCase();
-  const shown = list.items.filter(
-    (g) =>
-      (filter === "todo" ? g.editorialCheck : !g.editorialCheck) && (!q || g.name.toLowerCase().includes(q)),
-  );
+  const shown = list.items.filter((g) => groupOf(g) === filter && (!q || g.name.toLowerCase().includes(q)));
 
   return (
     <section className="stack">
       <p className="note">{t("admin.groups.lead")}</p>
       <div className="row">
-        {(["todo", "done"] as const).map((f) => (
+        {FILTERS.map((f) => (
           <button
             key={f}
             type="button"
             className={filter === f ? "btn" : "btn btn--secondary"}
             onClick={() => setFilter(f)}
           >
-            {t(`admin.groups.filter.${f}`)} (
-            {list.items.filter((g) => (f === "todo") === g.editorialCheck).length})
+            {t(f === "returned" ? "admin.review.filter.returned" : `admin.groups.filter.${f}`)} (
+            {list.items.filter((g) => groupOf(g) === f).length})
           </button>
         ))}
         <input
@@ -83,7 +86,10 @@ export function Groups() {
             <button type="button" className="link-button" onClick={() => setOpenId(g.id)}>
               {g.name}
             </button>{" "}
-            <span className="note">· {g.generation}</span>
+            <span className="note">
+              · {g.generation}
+              {g.review?.fixedAt ? ` · ${t("admin.review.fixed")}` : ""}
+            </span>
           </li>
         ))}
       </ul>
@@ -96,6 +102,7 @@ function GroupEditor({ id, onClose }: { id: string; onClose: () => void }) {
   const [group, setGroup] = useState<AdminGroup | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.groupForStaff(id).then((g) => {
@@ -106,6 +113,23 @@ function GroupEditor({ id, onClose }: { id: string; onClose: () => void }) {
 
   if (!group || !form) return <p>{t("admin.loading")}</p>;
   const set = (patch: Partial<Form>) => setForm({ ...form, ...patch });
+
+  /** Returning keeps unsaved text in the form, so nothing typed is lost. */
+  async function review(action: () => Promise<AdminGroup>, done: string) {
+    setBusy(true);
+    try {
+      const updated = await action();
+      setGroup(updated);
+      setForm((f) => f && { ...f, checked: !updated.editorialCheck });
+      setMessage(done);
+      return true;
+    } catch (e) {
+      setMessage(t("admin.saveFailed", { message: e instanceof Error ? e.message : String(e) }));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -239,6 +263,13 @@ function GroupEditor({ id, onClose }: { id: string; onClose: () => void }) {
           {t("admin.groups.save")}
         </button>
       </div>
+      <ReviewPanel
+        review={group.review}
+        live={!group.editorialCheck}
+        busy={busy}
+        onReturn={(note) => review(() => api.returnGroup(id, note), t("admin.review.returnedMsg"))}
+        onFixed={() => void review(() => api.groupFixed(id), t("admin.review.fixedMsg"))}
+      />
     </form>
   );
 }
