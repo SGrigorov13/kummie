@@ -29,6 +29,7 @@ export * from "./promo";
 export * from "./promo-bar";
 export * from "./article";
 export * from "./comeback";
+export * from "./concerts";
 export * from "./interactive";
 export * from "./home";
 export * from "./pwa";

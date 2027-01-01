@@ -18,11 +18,13 @@ import {
   type ContentLocale,
 } from "@kummie/core";
 import { t, type Locale } from "@kummie/i18n";
-import { and, asc, desc, eq, gte, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
 import { articlesForGroup } from "../articles/service";
 import type { Database } from "../db/client";
-import { comebacks, consents, customerLists, customers, groups } from "../db/schema";
+import { comebacks, groups } from "../db/schema";
 import { enqueue } from "../jobs/outbox";
+import { listConcerts } from "../concerts/service";
+import { followerCount, followers } from "./followers";
 import type { Tx } from "../shop/basics";
 
 export class GroupError extends Error {
@@ -109,6 +111,7 @@ export async function groupPage(
     description: group.description[locale],
     links: group.links,
     comebacks: (await listComebacks(db, { locale, past: false, groupId: id }, now)).items,
+    concerts: await listConcerts(db, { past: false, groupId: id }, now),
     articles: await articlesForGroup(db, mediaBaseUrl, id, locale, now),
   };
 }
@@ -116,33 +119,6 @@ export async function groupPage(
 // ---------------------------------------------------------------------------------------------
 // Followers and e-mails
 // ---------------------------------------------------------------------------------------------
-
-/** Members who follow the group and whose latest "Comebacks" choice is on (open accounts). */
-async function followers(db: Db, groupId: string) {
-  const latest = db
-    .selectDistinctOn([consents.customerId], { customerId: consents.customerId, granted: consents.granted })
-    .from(consents)
-    .where(eq(consents.kind, "notify_comebacks"))
-    .orderBy(consents.customerId, desc(consents.at))
-    .as("latest");
-  return db
-    .select({ id: customers.id, email: customers.email, name: customers.name, locale: customers.locale })
-    .from(customerLists)
-    .innerJoin(customers, eq(customers.id, customerLists.customerId))
-    .innerJoin(latest, eq(latest.customerId, customers.id))
-    .where(
-      and(
-        eq(customerLists.kind, "follow"),
-        eq(customerLists.itemId, groupId),
-        eq(latest.granted, true),
-        isNull(customers.deletedAt),
-      ),
-    );
-}
-
-async function followerCount(db: Db, groupId: string) {
-  return (await followers(db, groupId)).length;
-}
 
 function whenText(row: { date: string; time: string | null }, locale: Locale) {
   const [y, m, d] = row.date.split("-");

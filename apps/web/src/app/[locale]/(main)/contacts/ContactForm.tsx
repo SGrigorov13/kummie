@@ -4,7 +4,7 @@ import { CONTACT_TOPICS, type ContactTopic } from "@kummie/contracts";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Field } from "@/components/Field";
-import { accountApi, commonErrorKey } from "@/lib/account";
+import { accountApi, statusOf } from "@/lib/account";
 import { useLocale, useT } from "@/lib/locale";
 
 /** "Пиши ни" (D-128): name, e-mail, topic and message, sent to the shop's contact e-mail. */
@@ -26,7 +26,7 @@ export function ContactForm() {
       setState("sent");
     } catch (e) {
       setState("idle");
-      setError(t(commonErrorKey(e)));
+      setError(t(statusOf(e) === 429 ? "contact.tooMany" : "auth.error"));
     }
   }
 

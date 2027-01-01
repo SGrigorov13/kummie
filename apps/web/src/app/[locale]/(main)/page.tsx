@@ -4,6 +4,7 @@ import { badgeSpec, categoryById, contentLocale, type Locale } from "@kummie/cor
 import { t } from "@kummie/i18n";
 import Link from "next/link";
 import { ComebackList } from "@/components/ComebackList";
+import { ConcertRows } from "@/components/ConcertRow";
 import { HeroCards } from "@/components/HeroCards";
 import { PhotocardGlyph } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
@@ -130,9 +131,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <Link className="btn" href={href(locale, "/shop")}>
                   {t(locale, "heroCta")}
                 </Link>
-                {/* The category of concert merch until the concerts section exists (D14). */}
-                <Link className="btn btn--secondary" href={href(locale, "/shop?cat=concert-tour")}>
-                  {categoryById("concert-tour")[locale]}
+                <Link className="btn btn--secondary" href={href(locale, "/concerts")}>
+                  {t(locale, "concert.title")}
                 </Link>
               </ShopOnly>
             </div>
@@ -192,6 +192,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="rows">
             <ComebackList items={home.comebacks} locale={locale} />
           </div>
+        </section>
+      ) : null}
+
+      {home && home.concerts.length > 0 ? (
+        <section className="wrap section" aria-labelledby="concerts-title">
+          <div className="section-head">
+            <h2 id="concerts-title">{t(locale, "home.concerts")}</h2>
+            <Link href={href(locale, "/concerts")}>{t(locale, "home.allDates")}</Link>
+          </div>
+          <ConcertRows items={home.concerts} locale={locale} />
         </section>
       ) : null}
 

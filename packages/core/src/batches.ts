@@ -15,9 +15,9 @@ export const DEFAULT_BATCH_SCHEDULE: BatchSchedule = { weekdays: [1, 4], hour: 8
 /** B2 (D-063): a batch below the supplier's minimum waits at most this long past its first closing. */
 export const MAX_MINIMUM_WAIT_DAYS = 7;
 
-function sofiaParts(ms: number) {
+function zoneParts(ms: number, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: BUSINESS_TIME_ZONE,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -40,12 +40,19 @@ function sofiaParts(ms: number) {
   };
 }
 
-/** The instant of a Sofia wall-clock time (handles summer/winter time). */
-export function sofiaTime(y: number, m: number, d: number, hour: number, minute = 0): Date {
+const sofiaParts = (ms: number) => zoneParts(ms, BUSINESS_TIME_ZONE);
+
+/** The instant of a wall-clock time in a time zone (handles summer/winter time). */
+export function zonedTime(timeZone: string, y: number, m: number, d: number, hour: number, minute = 0): Date {
   const guess = Date.UTC(y, m - 1, d, hour, minute);
-  const p = sofiaParts(guess);
+  const p = zoneParts(guess, timeZone);
   const offset = Date.UTC(p.y, p.m - 1, p.d, p.h, p.min, p.s) - guess;
   return new Date(guess - offset);
+}
+
+/** The instant of a Sofia wall-clock time. */
+export function sofiaTime(y: number, m: number, d: number, hour: number, minute = 0): Date {
+  return zonedTime(BUSINESS_TIME_ZONE, y, m, d, hour, minute);
 }
 
 /** The next closing time strictly after `after`. */

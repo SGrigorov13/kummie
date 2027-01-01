@@ -65,6 +65,7 @@ export function Footer({ locale }: { locale: Locale }) {
           title="KUMMIE"
           links={[
             { path: "/magazine", label: "magazine" },
+            { path: "/concerts", label: "concerts" },
             { path: "/groups", label: "groups" },
             { path: "/calendar", label: "calendar" },
             { path: "/club", label: "club" },

@@ -6,6 +6,7 @@ import {
   heroSides,
   HOME_ARTICLES,
   HOME_COMEBACKS,
+  HOME_CONCERTS,
   HOME_GROUPS,
   HOME_PRODUCTS,
   homeProducts,
@@ -19,6 +20,7 @@ import { listArticles } from "../articles/service";
 import type { CatalogueCard, CatalogueRepository } from "../catalogue/repository";
 import type { Database } from "../db/client";
 import { groups } from "../db/schema";
+import { listConcerts } from "../concerts/service";
 import { listComebacks } from "../groups/service";
 import { listPolls } from "../interactive/service";
 import { deletePhoto, storePhoto, type StoredPhoto } from "../media/store";
@@ -80,14 +82,31 @@ export async function homePage(
     cards({ available: true, exchangeOnly: false, limit: 1 }),
     cards({ limit: HOME_PRODUCTS * 2 }),
   ]);
-  const [limited, comebacks, articles, polls, groupRows] = await Promise.all([
+  const [limited, comebacks, concerts, articles, polls, groupRows] = await Promise.all([
     cards({ limited: true, limit: 1 }),
     listComebacks(db, { locale: content, past: false }, now),
+    listConcerts(db, { past: false, limit: 60 }, now),
     listArticles(db, mediaBaseUrl, { section: "magazine", locale: content, limit: HOME_ARTICLES }, now),
     listPolls(db, content, null, now),
     homeGroups(db, shopHidden),
   ]);
 
+  // A postponed or cancelled concert is not something to look forward to.
+  const ahead = concerts.filter((c) => c.status !== "postponed" && c.status !== "cancelled");
+  const events = [
+    ...comebacks.items.map((c) => ({
+      id: c.id,
+      kind: c.kind,
+      date: c.date,
+      card: { kind: "event" as const, event: c },
+    })),
+    ...ahead.map((c) => ({
+      id: c.id,
+      kind: "concert",
+      date: c.date,
+      card: { kind: "concert" as const, concert: c },
+    })),
+  ].toSorted((a, b) => a.date.localeCompare(b.date));
   const { left, right } = heroSides({
     shopHidden,
     product: heroProduct({
@@ -95,13 +114,15 @@ export async function homePage(
       newestOriginal: originals[0] ?? null,
       newest: inStock[0] ?? null,
     }),
-    event: heroEvent(settings.eventId, comebacks.items, businessDay(now)),
+    event: heroEvent(settings.eventId, events, businessDay(now)),
     articles: articles.items,
   });
   const side = (card: NonNullable<typeof left>): HeroCard =>
     card.kind === "product"
       ? { kind: "product", product: card.product.card, available: card.product.available }
-      : card;
+      : card.kind === "event"
+        ? card.event.card
+        : card;
   const image = settings.referralImage;
   const referral: HeroCard = {
     kind: "referral",
@@ -128,6 +149,7 @@ export async function homePage(
       newest.map((c) => c.card),
     ),
     comebacks: comebacks.items.slice(0, HOME_COMEBACKS),
+    concerts: ahead.slice(0, HOME_CONCERTS),
     articles: articles.items,
     poll: polls.items.find((p) => p.open) ?? null,
     groups: groupRows,

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArticleList } from "@/components/ArticleView";
 import { ComebackList } from "@/components/ComebackList";
+import { ConcertRows } from "@/components/ConcertRow";
 import { ContentLangNote, LangTag } from "@/components/StaffText";
 import { ProductCard } from "@/components/ProductCard";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
@@ -119,6 +120,13 @@ export default async function GroupPage({ params }: Props) {
 
       <h2>{t(locale, "group.comebacks")}</h2>
       <ComebackList items={group.comebacks} locale={locale} showGroup={false} />
+
+      {group.concerts.length > 0 ? (
+        <>
+          <h2>{t(locale, "group.concerts")}</h2>
+          <ConcertRows items={group.concerts} locale={locale} />
+        </>
+      ) : null}
 
       {products && products.items.length > 0 ? (
         <>

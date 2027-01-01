@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ArticleSummary } from "./article";
 import { Localized, ProductCard, ProductImage } from "./catalogue";
+import { ConcertDate } from "./concerts";
 import { Comeback } from "./groups";
 import { PollView } from "./interactive";
 
@@ -14,6 +15,7 @@ export const HeroCard = z.discriminatedUnion("kind", [
     image: ProductImage.nullable(),
   }),
   z.object({ kind: z.literal("event"), event: Comeback }),
+  z.object({ kind: z.literal("concert"), concert: ConcertDate }),
   z.object({ kind: z.literal("article"), article: ArticleSummary }),
 ]);
 export type HeroCard = z.infer<typeof HeroCard>;
@@ -27,6 +29,7 @@ export const HomePage = z.object({
   hasLimited: z.boolean(),
   products: z.array(ProductCard),
   comebacks: z.array(Comeback),
+  concerts: z.array(ConcertDate),
   articles: z.array(ArticleSummary),
   /** The newest open poll as a guest sees it. */
   poll: PollView.nullable(),
@@ -39,7 +42,7 @@ export type HomePage = z.infer<typeof HomePage>;
 export const HomeSettingsInput = z.object({
   /** Product address (slug) pinned as KUMMIE Pick; null = chosen by the rule. */
   pickSlug: z.string().max(80).nullable(),
-  /** Calendar entry pinned as "Следващо събитие"; null = chosen by the rule. */
+  /** Calendar entry or concert date pinned as "Следващо събитие"; null = chosen by the rule. */
   eventId: z.uuid().nullable(),
   /** Up to four products for "Нови и предзаказ"; the newest fill the rest. */
   productSlugs: z.array(z.string().max(80)).max(4),

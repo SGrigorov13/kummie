@@ -2387,6 +2387,269 @@ html:has(.sheet[open]) {
   }
 }
 
+.section-gap {
+  margin-top: calc(var(--kum-space) * 8);
+}
+
+/* ---------- Concerts and tours (2.6) ---------- */
+.concert-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--kum-space) * 3) calc(var(--kum-space) * 5);
+  margin-bottom: calc(var(--kum-space) * 4);
+}
+@media (max-width: 767px) {
+  .concert-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .concert-filters .select {
+    display: grid;
+    gap: calc(var(--kum-space) * 1);
+  }
+  .concert-filters select {
+    width: 100%;
+  }
+  .concert-filters .check {
+    grid-column: 1 / -1;
+  }
+}
+.concerts {
+  display: grid;
+  gap: calc(var(--kum-space) * 2);
+  margin: 0 0 calc(var(--kum-space) * 6);
+  padding: 0;
+  list-style: none;
+}
+.concerts__month {
+  margin: calc(var(--kum-space) * 4) 0 calc(var(--kum-space) * 2);
+}
+.concert {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: calc(var(--kum-space) * 3) calc(var(--kum-space) * 4);
+  align-items: center;
+  padding: calc(var(--kum-space) * 4);
+  border: 1px solid var(--kum-hairline);
+  border-radius: var(--kum-radius-md);
+  background: var(--kum-white);
+}
+.concert p {
+  margin: 0;
+}
+.concert__date {
+  display: grid;
+  justify-items: center;
+  align-self: start;
+  padding: calc(var(--kum-space) * 2) 0;
+  border: 2px solid var(--kum-ink);
+  border-radius: var(--kum-radius-sm);
+  background: var(--kum-paper);
+  line-height: 1.2;
+}
+.concert__date strong {
+  font: 900 24px/1 var(--kum-font-display);
+}
+.concert__date span {
+  font: var(--kum-label-ty);
+  text-transform: uppercase;
+}
+.concert__main {
+  display: grid;
+  gap: calc(var(--kum-space) * 1);
+  min-width: 0;
+}
+.concert__place {
+  margin: 0;
+  font: 700 18px/1.3 var(--kum-font-text);
+}
+.concert__time {
+  white-space: nowrap;
+}
+.concert__source {
+  font-size: 14px;
+}
+.concert__source a {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 24px;
+  color: inherit;
+}
+.concert__action {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: calc(var(--kum-space) * 2) calc(var(--kum-space) * 3);
+}
+.concert__status {
+  padding: calc(var(--kum-space) * 1) calc(var(--kum-space) * 3);
+  border: 2px solid transparent;
+  border-radius: var(--kum-radius-pill);
+  color: var(--kum-ink);
+  font: var(--kum-label-ty);
+  text-transform: uppercase;
+}
+.concert__status--announced {
+  border-color: var(--kum-ink);
+  background: var(--kum-white);
+}
+.concert__status--on_sale {
+  background: var(--kum-glow);
+}
+.concert__status--sold_out {
+  background: var(--kum-ink);
+  color: var(--kum-paper);
+}
+.concert__status--postponed {
+  background: var(--kum-spotlight);
+}
+.concert__status--cancelled {
+  border: 2px dashed var(--kum-body-muted);
+}
+.concert--cancelled .concert__place {
+  text-decoration: line-through;
+}
+.tour-cards {
+  display: grid;
+  gap: calc(var(--kum-space) * 4);
+  margin-bottom: calc(var(--kum-space) * 8);
+}
+.tour-card {
+  position: relative;
+  display: grid;
+  gap: calc(var(--kum-space) * 2);
+  align-content: start;
+  min-height: 180px;
+  padding: calc(var(--kum-space) * 5);
+  overflow: hidden;
+  border-radius: var(--kum-radius-md);
+  background: var(--kum-violet);
+  color: var(--kum-white);
+  text-decoration: none;
+}
+.tour-card > :not(.tour-card__star) {
+  position: relative;
+}
+.tour-card .label {
+  margin: 0;
+  color: var(--kum-glow);
+}
+.tour-card__star {
+  position: absolute;
+  right: -28px;
+  bottom: -36px;
+  width: 128px;
+  height: auto;
+  color: var(--kum-pink);
+}
+.tour-card__name {
+  max-width: 16ch;
+  font: 900 22px/1.1 var(--kum-font-display);
+}
+.tour-card__go {
+  align-self: end;
+  color: var(--kum-glow);
+  font-weight: 700;
+}
+.tour-card:hover .tour-card__go {
+  text-decoration: underline;
+}
+.tour-crumbs {
+  padding-top: calc(var(--kum-space) * 6);
+}
+.tour-hero {
+  overflow: hidden;
+  background: var(--kum-violet);
+  color: var(--kum-white);
+}
+.tour-hero > .wrap {
+  position: relative;
+  padding-block: calc(var(--kum-space) * 8);
+}
+.tour-hero .wrap > :not(svg) {
+  position: relative;
+}
+.tour-hero h1 {
+  max-width: 18ch;
+}
+.tour-hero__star {
+  position: absolute;
+  right: -80px;
+  bottom: -80px;
+  width: 180px;
+  height: auto;
+  color: var(--kum-pink);
+}
+.tour-tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0 calc(var(--kum-space) * 4);
+  align-items: start;
+}
+.tour-sellers,
+.tour-sales {
+  display: grid;
+  gap: calc(var(--kum-space) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tour-sellers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--kum-space) * 3);
+}
+.tour-sellers li > div,
+.tour-sales li {
+  display: grid;
+  gap: calc(var(--kum-space) * 1);
+}
+.tour-sales li {
+  padding-left: calc(var(--kum-space) * 4);
+  border-left: 3px solid var(--kum-violet);
+}
+.tour-sales .label {
+  margin: 0;
+}
+.tour-shop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--kum-space) * 3) calc(var(--kum-space) * 6);
+  margin-block: calc(var(--kum-space) * 8);
+  padding: calc(var(--kum-space) * 6);
+  border-radius: var(--kum-radius-md);
+  background: var(--kum-spotlight);
+}
+.tour-shop :is(h2, p) {
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .concert {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+  .concert__action {
+    flex-direction: column;
+    grid-column: auto;
+    align-items: flex-end;
+    max-width: 260px;
+    text-align: right;
+  }
+  .tour-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tour-hero__star {
+    right: -40px;
+    bottom: -60px;
+    width: 300px;
+  }
+}
+
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -51,7 +51,7 @@ export default async function ContactsPage({ params }: Props) {
             </div>
           ))}
       </dl>
-      <h2 className="h3">{t(locale, "trader.authority")}</h2>
+      <h2 className="h3 section-gap">{t(locale, "trader.authority")}</h2>
       <p>{t(locale, "trader.authorityText")}</p>
     </div>
   );

@@ -47,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/legal/cookies",
     "/about",
     "/contacts",
+    "/concerts",
   ])
     out.push(...entry(same(path)));
   for (const path of ["/magazine", "/teen"]) out.push(...entry(bgEn(path)));
@@ -77,6 +78,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const groups = await catalogue.listGroups();
     for (const group of groups.items.filter((g) => !g.editorialCheck))
       out.push(...entry(same(`/groups/${group.id}`)));
+    const [ahead, past] = await Promise.all([catalogue.listConcerts(), catalogue.listConcerts(true)]);
+    for (const slug of new Set([...ahead.items, ...past.items].map((c) => c.tourSlug)))
+      out.push(...entry(same(`/concerts/${slug}`)));
   } catch {
     // The API is not reachable: the static pages are still listed; the rest joins on the next build.
   }

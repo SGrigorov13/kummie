@@ -1,7 +1,7 @@
 "use client";
 
 import { LogoLockup } from "@kummie/brand/react";
-import { categoryById, tabBarHiddenOn } from "@kummie/core";
+import { tabBarHiddenOn } from "@kummie/core";
 import { LOCALES, type MessageKey } from "@kummie/i18n";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -199,8 +199,7 @@ function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             </>
           )}
           {link("/magazine", t("magazine"))}
-          {/* The category of concert merch until the concerts section exists (D14). */}
-          {shopHidden ? null : link("/shop?cat=concert-tour", categoryById("concert-tour")[locale])}
+          {link("/concerts", t("concert.title"))}
           {link("/groups", t("groups"))}
           {link("/calendar", t("calendar"))}
           {link("/club", "KUMMIE Club")}

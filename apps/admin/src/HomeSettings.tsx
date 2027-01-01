@@ -1,9 +1,4 @@
-import {
-  ApiRequestError,
-  type AdminComeback,
-  type AdminHome,
-  type HomeSettingsInput,
-} from "@kummie/contracts";
+import { ApiRequestError, type AdminHome, type HomeSettingsInput } from "@kummie/contracts";
 import { businessDay, HOME_PRODUCTS, REFERRAL_FIRST_KUMMIES, type Localized } from "@kummie/core";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, useAdmin } from "./context";
@@ -62,7 +57,7 @@ export function HomeSettings() {
   const [home, setHome] = useState<AdminHome | null>(null);
   const [form, setForm] = useState<HomeSettingsInput | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [events, setEvents] = useState<AdminComeback[]>([]);
+  const [events, setEvents] = useState<{ id: string; label: string }[]>([]);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -73,11 +68,29 @@ export function HomeSettings() {
       setForm(input);
     });
     api.listProducts().then((r) => setProducts(r.items.filter((p) => p.status === "published")));
-    api
-      .comebacks()
-      .then((r) =>
-        setEvents(r.items.filter((c) => c.status === "published" && c.date >= businessDay(new Date()))),
+    Promise.all([api.comebacks(), api.tours()]).then(([comebacks, tours]) => {
+      const live = <T extends { status: string }>(items: T[]) =>
+        items.filter((i) => i.status === "published");
+      setEvents(
+        [
+          ...live(comebacks.items).map((c) => ({
+            id: c.id,
+            date: c.date,
+            name: `${c.groupName} · ${c.title.bg}`,
+          })),
+          ...live(tours.items).flatMap((tour) =>
+            tour.dates.flatMap((d) =>
+              d.id
+                ? [{ id: d.id, date: d.date, name: `${tour.groupName} · ${tour.name.bg}, ${d.city.bg}` }]
+                : [],
+            ),
+          ),
+        ]
+          .filter((e) => e.date >= businessDay(new Date()))
+          .toSorted((a, b) => a.date.localeCompare(b.date))
+          .map((e) => ({ id: e.id, label: `${e.date.split("-").toReversed().join(".")} · ${e.name}` })),
       );
+    });
   }, []);
 
   if (!home || !form) return <p>{t("admin.loading")}</p>;
@@ -152,7 +165,7 @@ export function HomeSettings() {
                 ) : null}
                 {events.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.date.split("-").toReversed().join(".")} · {c.groupName} · {c.title.bg}
+                    {c.label}
                   </option>
                 ))}
               </select>

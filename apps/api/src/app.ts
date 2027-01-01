@@ -19,6 +19,7 @@ import { siteRoutes } from "./routes/site";
 import { tombolaRoutes } from "./tombola/routes";
 import { articleRoutes, mediaBaseOf } from "./articles/routes";
 import { homeRoutes } from "./home/routes";
+import { concertRoutes } from "./concerts/routes";
 import { groupRoutes } from "./groups/routes";
 import { interactiveRoutes } from "./interactive/routes";
 
@@ -82,6 +83,7 @@ export function buildApp({
   if (accounts) app.register(tombolaRoutes(accounts));
   if (accounts && media) app.register(articleRoutes({ db: accounts.db, storage: media }));
   if (accounts && media) app.register(groupRoutes({ db: accounts.db, storage: media }));
+  if (shop) app.register(concertRoutes({ db: shop.db, webUrl: shop.webUrl }));
   if (accounts) app.register(interactiveRoutes(accounts));
   if (accounts && media && catalogue)
     app.register(homeRoutes({ db: accounts.db, catalogue, mediaBaseUrl: mediaBaseOf(media) }));

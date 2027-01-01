@@ -2,6 +2,7 @@ import { z } from "zod";
 import { Review } from "./review";
 import { ArticleSummary } from "./article";
 import { Localized } from "./catalogue";
+import { ConcertDate } from "./concerts";
 
 export const GroupLink = z.object({
   label: z.string().trim().min(1).max(80),
@@ -48,6 +49,8 @@ export const GroupPage = z.object({
   description: z.string(),
   links: z.array(GroupLink),
   comebacks: z.array(Comeback),
+  /** Upcoming dates in Europe. */
+  concerts: z.array(ConcertDate),
   articles: z.array(ArticleSummary),
 });
 export type GroupPage = z.infer<typeof GroupPage>;
