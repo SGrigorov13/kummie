@@ -1,6 +1,7 @@
 import { t, type Locale, type MessageKey } from "@kummie/i18n";
 import Link from "next/link";
 import { href } from "@/lib/paths";
+import { InstallButton } from "./Install";
 import { ShopOnly } from "./ShopOnly";
 
 export const LEGAL_PAGES = ["withdrawal", "returns", "guarantee", "privacy", "terms", "complaints"] as const;
@@ -44,6 +45,7 @@ export function Footer({ locale }: { locale: Locale }) {
         <div>
           <p className="footer-word">KUMMIE</p>
           <p>{t(locale, "footerTagline")}</p>
+          <InstallButton className="btn btn--secondary btn--small" />
           <p className="footer-note">{t(locale, "rights")}</p>
         </div>
         <ShopOnly>

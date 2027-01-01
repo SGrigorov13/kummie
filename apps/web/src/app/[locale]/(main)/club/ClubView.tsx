@@ -5,6 +5,7 @@ import { formatMoney, KUMMIES_VALIDITY_MONTHS } from "@kummie/core";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
+import { ShareLink } from "@/components/ShareLink";
 import { accountApi } from "@/lib/account";
 import { useDemoStore } from "@/lib/demo-store";
 import { useLocale, useT } from "@/lib/locale";
@@ -73,8 +74,6 @@ export function ClubView() {
     };
   }, [hydrated, shopHidden, state.follows, state.owned, state.wishlist]);
 
-  if (!hydrated) return null;
-
   return (
     <>
       {inAccount ? (
@@ -112,6 +111,10 @@ export function ClubView() {
         <p>{t("tombola.lead")}</p>
         <Link href={href(locale, "/club/tombola")}>{t("tombola.title")}</Link>
       </section>
+
+      <p>
+        <ShareLink url={href(locale, "/club")} title="KUMMIE Club" />
+      </p>
 
       {shopHidden ? null : <h2>{t("club.forYou")}</h2>}
       {shopHidden ? null : suggestions && suggestions.length > 0 ? (

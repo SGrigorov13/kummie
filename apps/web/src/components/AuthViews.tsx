@@ -189,6 +189,7 @@ export function SignUpView({ today }: { today: string }) {
         id="signup-birth"
         label={t("auth.birthDate")}
         type="date"
+        autoComplete="bday"
         required
         max={today}
         aria-describedby="signup-birth-hint"

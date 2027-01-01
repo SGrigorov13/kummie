@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Field } from "@/components/Field";
+import { InstallButton } from "@/components/Install";
 import { accountApi, commonErrorKey, statusOf } from "@/lib/account";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
@@ -78,6 +79,7 @@ export function AccountView() {
       <AddressesSection />
       <MyOrders />
       <PrivacySection />
+      <InstallButton className="btn btn--secondary" />
     </>
   );
 }
@@ -124,7 +126,7 @@ function ProfileSection({ account, onSaved }: { account: Account; onSaved: (a: A
         <select
           id="account-language"
           value={language}
-          onChange={(e) => setLanguage(e.target.value === "en" ? "en" : "bg")}
+          onChange={(e) => setLanguage(e.target.value as Account["locale"])}
         >
           <option value="bg">Български</option>
           <option value="en">English</option>
@@ -338,6 +340,7 @@ function AddressForm({
         id="addr-postcode"
         label={t("acct.postcode")}
         autoComplete="postal-code"
+        inputMode="numeric"
         required
         minLength={3}
         maxLength={12}
@@ -402,29 +405,35 @@ function MyOrders() {
       () => setItems([]),
     );
   }, []);
+  // Arriving from "Поръчки" in the phone menu: the list appears only after its data is here.
+  useEffect(() => {
+    if (items && window.location.hash === "#orders") document.getElementById("orders")?.scrollIntoView();
+  }, [items]);
   if (!items) return null;
   return (
-    <section className="panel">
+    <section className="panel" id="orders">
       <h2 className="h3">{t("order.myOrders")}</h2>
       {items.length === 0 ? (
         <p>{t("noOrders")}</p>
       ) : (
-        <ul className="history">
+        <div className="list">
           {items.map((order) => {
             const step = customerStepNumber(order.status);
             return (
-              <li key={order.id}>
-                <Link href={href(locale, `/orders/${order.id}`)}>{order.number}</Link> ·{" "}
-                {formatMoney(order.totalCents, locale)} ·{" "}
-                {step
-                  ? t("stepOf", { n: step })
-                  : isOffTrack(order.status)
-                    ? t(`status.${order.status}`)
-                    : t("status.pending_payment")}
-              </li>
+              <Link key={order.id} className="list-row" href={href(locale, `/orders/${order.id}`)}>
+                <strong>{order.number}</strong>
+                <span>{formatMoney(order.totalCents, locale)}</span>
+                <span>
+                  {step
+                    ? t("stepOf", { n: step })
+                    : isOffTrack(order.status)
+                      ? t(`status.${order.status}`)
+                      : t("status.pending_payment")}
+                </span>
+              </Link>
             );
           })}
-        </ul>
+        </div>
       )}
     </section>
   );

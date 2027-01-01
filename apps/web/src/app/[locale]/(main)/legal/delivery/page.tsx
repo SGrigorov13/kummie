@@ -42,9 +42,9 @@ export default async function DeliveryPage({ params }: Props) {
           <tbody>
             {info.delivery.fees.map((fee) => (
               <tr key={fee.country}>
-                <td>{t(locale, `country.${fee.country}`)}</td>
-                <td>{formatMoney(fee.feeCents, locale)}</td>
-                <td>{formatMoney(fee.freeFromCents, locale)}</td>
+                <th scope="row">{t(locale, `country.${fee.country}`)}</th>
+                <td data-label={t(locale, "shipping")}>{formatMoney(fee.feeCents, locale)}</td>
+                <td data-label={t(locale, "delivery.freeFrom")}>{formatMoney(fee.freeFromCents, locale)}</td>
               </tr>
             ))}
           </tbody>

@@ -55,6 +55,35 @@ export const en: Messages = {
   cookie: "We only use the cookies the site needs to work. There is no analytics and no advertising.",
   cookieOk: "Essential only",
 
+  // ---- Phone navigation, home screen and offline (D19) ----
+  "tab.home": "Home",
+  "tab.menu": "Menu",
+  "tab.nav": "Quick navigation",
+  "teen.articles": "Articles",
+  "menu.shipTo": "Deliver to",
+  "menu.help": "Help and complaints",
+  "search.recent": "Recent searches",
+  "search.clear": "Clear",
+  share: "Share",
+  "share.copy": "Copy link",
+  "install.button": "Install KUMMIE",
+  "install.title": "KUMMIE on your home screen",
+  "install.lead": "Open KUMMIE with one tap, full screen.",
+  "install.add": "Add",
+  "install.later": "Not now",
+  "install.ios1": "Tap “Share” in the browser bar.",
+  "install.ios2": "Choose “Add to Home Screen”.",
+  "install.ios3": "Tap “Add”.",
+  "install.other": "Open the browser menu and choose “Install” or “Add to Home screen”.",
+  "offline.title": "No internet connection",
+  "offline.retry": "Try again",
+  "offline.recent": "Recently opened pages",
+  "offline.cart": "Your cart is saved. You need a connection to order and pay.",
+  "cookies.install": "Remembers when we invited you to add KUMMIE to your home screen.",
+  "cookies.searches": "Your latest searches, only in this browser. You can clear them in the search.",
+  "cookies.offline":
+    "Site files and the public pages you opened last, so you can read them offline. Never the cart, your profile or orders.",
+
   // ---- Home ----
   heroKicker: "Your K-pop Chingu",
   heroTitle: "Discover. Collect. Connect.",
@@ -648,7 +677,6 @@ export const en: Messages = {
   "referral.lead":
     "Share your link or QR code. When a friend signs up with it and places a first order of {from} or more, you get {first} Kummies, plus {step} for every further {stepAmount} of that order. Your friend gets their own link and can invite too.",
   "referral.link": "Your link",
-  "referral.copy": "Copy",
   "referral.copied": "Copied",
   "referral.qrAlt": "QR code with your invitation link",
   "referral.code": "Code: {code}",

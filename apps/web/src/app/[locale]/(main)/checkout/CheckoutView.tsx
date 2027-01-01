@@ -256,6 +256,7 @@ export function CheckoutView() {
             id="co-postcode"
             label={t("acct.postcode")}
             autoComplete="postal-code"
+            inputMode="numeric"
             required
             minLength={3}
             maxLength={12}

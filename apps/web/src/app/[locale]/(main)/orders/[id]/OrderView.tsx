@@ -22,6 +22,7 @@ import { ComplaintForm } from "./ComplaintForm";
 import { RatingForm } from "./RatingForm";
 import { ReturnForm } from "./ReturnForm";
 import { StaffText } from "@/components/StaffText";
+import { saveInstallState } from "@/lib/install";
 import { useLocale, useT } from "@/lib/locale";
 import { fragmentValue, shopApi, useCart } from "@/lib/shop";
 
@@ -59,7 +60,10 @@ export function OrderView({ id }: { id: string }) {
               ? "cancelled"
               : null,
         );
-        if (params.has("paid")) void refresh();
+        if (params.has("paid")) {
+          void refresh();
+          saveInstallState({ ordered: true });
+        }
       },
       () => setOrder(null),
     );

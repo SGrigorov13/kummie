@@ -57,6 +57,35 @@ export const ro: RoMessages = {
     "Folosim doar cookie-urile necesare pentru funcționarea site-ului. Nu avem analiză și nici publicitate.",
   cookieOk: "Doar cele necesare",
 
+  // ---- Phone navigation, home screen and offline (D19) ----
+  "tab.home": "Acasă",
+  "tab.menu": "Meniu",
+  "tab.nav": "Navigare rapidă",
+  "teen.articles": "Articole",
+  "menu.shipTo": "Livrare în",
+  "menu.help": "Ajutor și reclamații",
+  "search.recent": "Căutări recente",
+  "search.clear": "Șterge",
+  share: "Distribuie",
+  "share.copy": "Copiază linkul",
+  "install.button": "Instalează KUMMIE",
+  "install.title": "KUMMIE pe ecranul principal",
+  "install.lead": "Deschide KUMMIE cu o singură atingere, pe tot ecranul.",
+  "install.add": "Adaugă",
+  "install.later": "Nu acum",
+  "install.ios1": "Atinge „Partajare” în bara browserului.",
+  "install.ios2": "Alege „Adaugă la ecranul principal”.",
+  "install.ios3": "Atinge „Adaugă”.",
+  "install.other": "Deschide meniul browserului și alege „Instalează” sau „Adaugă la ecranul principal”.",
+  "offline.title": "Fără conexiune la internet",
+  "offline.retry": "Încearcă din nou",
+  "offline.recent": "Pagini deschise recent",
+  "offline.cart": "Coșul tău este salvat. Pentru comandă și plată ai nevoie de conexiune.",
+  "cookies.install": "Ține minte când te-am invitat să adaugi KUMMIE pe ecranul principal.",
+  "cookies.searches": "Ultimele tale căutări, doar în acest browser. Le poți șterge din căutare.",
+  "cookies.offline":
+    "Fișierele site-ului și paginile publice deschise recent, ca să le poți citi fără internet. Niciodată coșul, profilul sau comenzile.",
+
   // ---- Home ----
   heroKicker: "Your K-pop Chingu",
   heroTitle: "Descoperă. Colecționează. Conectează-te.",
@@ -498,7 +527,6 @@ export const ro: RoMessages = {
   "referral.lead":
     "Trimite linkul tău sau codul QR. Când un prieten se înscrie cu el și face o primă comandă de cel puțin {from}, primești {first} Kummies și încă {step} pentru fiecare {stepAmount} în plus din acea comandă. Prietenul primește propriul link și poate invita la rândul lui.",
   "referral.link": "Linkul tău",
-  "referral.copy": "Copiază",
   "referral.copied": "Copiat",
   "referral.qrAlt": "Cod QR cu linkul tău de invitație",
   "referral.code": "Cod: {code}",

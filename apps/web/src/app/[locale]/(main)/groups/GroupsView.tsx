@@ -53,7 +53,7 @@ export function GroupsView({ groups }: { groups: readonly Group[] }) {
         ))}
       </div>
       <p className="muted" role="status">
-        {t("results", { count: list.length })}
+        {t("groups")}: {list.length}
       </p>
       <ul className="groups">
         {list.map((group) => (
