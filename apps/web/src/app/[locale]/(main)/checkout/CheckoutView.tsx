@@ -46,7 +46,7 @@ export function CheckoutView() {
   const [saveAddress, setSaveAddress] = useState(true);
   const [invoiceKind, setInvoiceKind] = useState<InvoiceChoice>("none");
   const invoice = useInvoice(invoiceKind === "person" ? "person" : "company", address.country, !!account);
-  const [saveInvoice, setSaveInvoice] = useState(true);
+  const [saveInvoice, setSaveInvoice] = useState(false);
   const [accept, setAccept] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -195,6 +195,7 @@ export function CheckoutView() {
           <strong>{formatMoney(shown.quote.totalCents, locale)}</strong>
         </summary>
         {lines}
+        <Link href={href(locale, "/cart")}>{t("checkout.change")}</Link>
       </details>
       <div>
         <section className="panel" aria-labelledby="co-1">
@@ -220,7 +221,8 @@ export function CheckoutView() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <p className="muted">
-                {t("shop.contactNote")} <Link href={href(locale, "/signin")}>{t("auth.signIn")}</Link>
+                {t("shop.contactNote")} {t("checkout.haveAccount")}{" "}
+                <Link href={href(locale, "/signin")}>{t("auth.signIn")}</Link>
               </p>
             </>
           )}
@@ -379,7 +381,10 @@ export function CheckoutView() {
       </div>
 
       <div className="summary">
-        <h2 className="h3">{t("checkout.yourOrder", { count: cart.count })}</h2>
+        <div className="summary__head">
+          <h2 className="h3">{t("checkout.yourOrder", { count: cart.count })}</h2>
+          <Link href={href(locale, "/cart")}>{t("checkout.change")}</Link>
+        </div>
         {lines}
         {account && cart.kummies && cart.kummies.maxBlocks > 0 ? (
           <label className="field">

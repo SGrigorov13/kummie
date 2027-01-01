@@ -90,7 +90,7 @@ export default async function ShopPage({ params, searchParams }: Props) {
       <Breadcrumbs items={path} locale={locale} />
       <h1>{t(locale, "shop")}</h1>
       <p className="lede">{t(locale, "shop.lead")}</p>
-      <ul className="trust">
+      <ul className="trust" tabIndex={0} aria-label={t(locale, "trust.label")}>
         <li>
           {t(locale, "trust.price", { countries: countryNames(locale, trader?.markets ?? DEFAULT_MARKETS) })}
         </li>

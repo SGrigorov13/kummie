@@ -7,31 +7,42 @@ import { codeOf } from "@/lib/account";
 import { useDemoStore } from "@/lib/demo-store";
 import { useLocale, useT } from "@/lib/locale";
 import { shopApi, useCart } from "@/lib/shop";
-
-type Variant = { id: string; version: string; priceCents: number; available: boolean };
+import { useVersionChoice, type Variant } from "./VersionChoice";
 
 /** More versions than this go in a drop-down list. */
 const MAX_VERSION_BUTTONS = 6;
 
+/** How long "Добавено" stands in place of the price. */
+const ADDED_MS = 2500;
+
 /** Version choice (when there is more than one), add to cart, wishlist and "I have it". */
 export function ProductActions({
   slug,
-  variants,
   exchangeOnly,
+  preOrder,
 }: {
   slug: string;
-  variants: Variant[];
   exchangeOnly: boolean;
+  preOrder: boolean;
 }) {
   const t = useT();
   const locale = useLocale();
   const { state, toggleWishlist, toggleOwned } = useDemoStore();
   const { setCart } = useCart();
-  const [variantId, setVariantId] = useState((variants.find((v) => v.available) ?? variants[0])?.id ?? "");
-  const variant = variants.find((v) => v.id === variantId);
+  const { variants, variant, choose } = useVersionChoice();
+  const variantId = variant?.id ?? "";
   // No supplier has it right now (D-063): say so, never let it into the cart.
   const soldOut = !(variant?.available ?? false);
   const [status, setStatus] = useState<"idle" | "adding" | "added" | "failed" | "members">("idle");
+  useEffect(() => {
+    if (status !== "added") return;
+    const timer = setTimeout(() => setStatus("idle"), ADDED_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
+  const pick = (id: string) => {
+    choose(id);
+    setStatus("idle");
+  };
   const wished = state.wishlist.includes(slug);
   const owned = state.owned.includes(slug);
 
@@ -74,7 +85,7 @@ export function ProductActions({
       {variants.length > MAX_VERSION_BUTTONS ? (
         <label className="select">
           <span>{t("version")}</span>
-          <select value={variantId} onChange={(e) => setVariantId(e.target.value)}>
+          <select value={variantId} onChange={(e) => pick(e.target.value)}>
             {variants.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.version} — {amount(v)}
@@ -94,7 +105,7 @@ export function ProductActions({
                 className="sr-only"
                 checked={v.id === variantId}
                 disabled={!v.available}
-                onChange={() => setVariantId(v.id)}
+                onChange={() => pick(v.id)}
               />
               <span className="version__name">{v.version}</span>
               <span>{v.available ? amount(v) : t("shop.outOfStock")}</span>
@@ -139,7 +150,12 @@ export function ProductActions({
           {message ? (
             <p aria-hidden="true">{message}</p>
           ) : (
-            <Price cents={variant.priceCents} locale={locale} kummiesOnly={exchangeOnly} />
+            <Price
+              cents={variant.priceCents}
+              locale={locale}
+              kummiesOnly={exchangeOnly}
+              note={preOrder ? t("product.preOrder") : undefined}
+            />
           )}
           <button type="button" className="btn" disabled={status === "adding"} onClick={addToCart}>
             {t("add")}

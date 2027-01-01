@@ -342,6 +342,10 @@ export const ro: RoMessages = {
   "shop.invoice": "Am nevoie de factură",
   // Shop, product, cart and checkout (D20)
   "shop.lead": "Prețurile sunt finale, cu TVA inclus.",
+  "price.from": "de la {price}",
+  "checkout.haveAccount": "Ai cont?",
+  "checkout.change": "Modifică",
+  "trust.label": "De ce KUMMIE",
   "trust.price": "Un singur preț cu TVA pentru {countries}",
   "trust.withdrawal": "Te poți răzgândi în 14 zile de la primire",
   "trust.sourcing": "La fiecare produs scrie de unde provine",

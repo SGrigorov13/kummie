@@ -73,8 +73,13 @@ export const ProductCard = z.object({
   isLimited: z.boolean(),
   /** Exclusive Exchange: shown and bought in Kummies only (D-080). */
   exchangeOnly: z.boolean(),
-  /** Lowest active variant price, cents incl. VAT, the same in every country (D-025). */
+  /**
+   * Lowest price among the versions that can be bought now (all active ones when none can), cents
+   * incl. VAT, the same in every country (D-025). Sorting by price uses the same number.
+   */
   priceCents: z.number().int().positive(),
+  /** Those versions differ in price: the card says "от". */
+  priceVaries: z.boolean(),
   currency: z.literal("EUR"),
   image: ProductImage.nullable(),
   isDemo: z.boolean(),

@@ -334,6 +334,10 @@ export const bg = {
   "shop.invoice": "Искам фактура",
   // Shop, product, cart and checkout (D20)
   "shop.lead": "Цените са крайни, с ДДС.",
+  "price.from": "от {price}",
+  "checkout.haveAccount": "Имаш профил?",
+  "checkout.change": "Промени",
+  "trust.label": "Защо KUMMIE",
   "trust.price": "Една цена с ДДС за {countries}",
   "trust.withdrawal": "Отказ в 14 дни след получаване",
   "trust.sourcing": "Произходът е посочен на всеки продукт",

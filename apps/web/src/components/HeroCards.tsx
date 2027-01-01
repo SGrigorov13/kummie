@@ -87,7 +87,12 @@ function PickCard({
         <span className="hero-card__body">
           <span className="label">{t(locale, "home.pick")}</span>
           <strong className="hero-card__title">{product.title}</strong>
-          <Price cents={product.priceCents} locale={locale} kummiesOnly={product.exchangeOnly} />
+          <Price
+            cents={product.priceCents}
+            locale={locale}
+            kummiesOnly={product.exchangeOnly}
+            from={product.priceVaries}
+          />
           <span className="hero-card__note">
             {t(locale, available ? "home.pick.available" : "shop.outOfStock")}
           </span>
