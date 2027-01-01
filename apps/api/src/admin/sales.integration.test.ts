@@ -13,8 +13,9 @@ import { createSecretBox } from "../auth/crypto";
 import { createPgCatalogueRepository } from "../catalogue/pg-repository";
 import { timeStep, totpCode } from "../auth/totp";
 import { createDatabase, type DatabaseHandle } from "../db/client";
-import { auditLog, products, settings, variants } from "../db/schema";
+import { auditLog, jobs, products, settings, variants } from "../db/schema";
 import { seed } from "../db/seed";
+import { loadCompanySettings } from "./settings-routes";
 import { createStaff } from "./staff-cli";
 
 /** Same safety rule as the other database tests: only databases named *_test, which are wiped. */
@@ -299,6 +300,43 @@ describe.skipIf(!safe)("go-live gate on PostgreSQL", () => {
     const app = appWith(fake, "smtp");
     expect((await app.inject({ method: "GET", url: "/site/trader" })).json().salesMode).toBe("closed");
     expect((await checkout(app)).json()).toMatchObject({ error: "sales_closed" });
+    await app.close();
+  });
+
+  it("sends the contact form to the shop's own address only, also with the shop hidden (D-128)", async () => {
+    const app = appWith(fake, "file");
+    const headers = { origin: ADMIN, cookie: await signIn(app) };
+    await app.inject({
+      method: "PUT",
+      url: "/admin-api/sales/visibility",
+      payload: { hidden: true },
+      headers,
+    });
+    const form = {
+      name: "Мария",
+      email: "maria@example.com",
+      topic: "complaint",
+      message: "Не мога да вляза в профила си.",
+      locale: "ro",
+    };
+    const post = (payload: object, origin = WEB) =>
+      app.inject({ method: "POST", url: "/contact", payload, headers: { origin } });
+    const queued = async () =>
+      (await handle.db.select().from(jobs).where(like(jobs.idempotencyKey, "contact:%"))).map(
+        (j) => j.payload as Record<string, string>,
+      );
+
+    expect((await post({ ...form, website: "http://spam.example" })).statusCode).toBe(200);
+    expect((await post({ ...form, name: "A\r\nBcc: x@example.com" })).statusCode).toBe(400);
+    expect((await post(form, "https://other.example")).statusCode).toBe(403);
+    expect(await queued()).toHaveLength(0);
+
+    expect((await post(form)).statusCode).toBe(200);
+    const [message] = await queued();
+    const { contactEmail } = await loadCompanySettings(handle.db);
+    expect(message).toMatchObject({ to: contactEmail, replyTo: "maria@example.com" });
+    expect(message?.text).toContain(form.message);
+    expect(message?.text).toContain("Админ → Рекламации");
     await app.close();
   });
 });

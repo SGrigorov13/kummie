@@ -9,6 +9,8 @@ export type EmailCategory = "transactional" | "marketing";
 export type EmailMessage = {
   to: string;
   subject: string;
+  /** Where "Reply" goes when it is not the shop (a message from the contact form). */
+  replyTo?: string;
   text: string;
   html?: string;
   /** Main action, rendered as a button in the HTML version (the link also stays in the text). */

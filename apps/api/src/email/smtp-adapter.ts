@@ -37,7 +37,7 @@ export function createSmtpEmailAdapter(
     async send(message: EmailMessage): Promise<EmailResult> {
       const info = await transporter.sendMail({
         from: settings.from,
-        ...(settings.replyTo ? { replyTo: settings.replyTo } : {}),
+        ...(message.replyTo || settings.replyTo ? { replyTo: message.replyTo ?? settings.replyTo } : {}),
         to: message.to,
         subject: message.subject,
         text: message.text,

@@ -14,6 +14,7 @@ import {
   ReferralInfo,
 } from "./account";
 import { OkResponse } from "./admin";
+import type { ContactRequest } from "./contact";
 import { SavedInvoices, type SavedInvoiceKey } from "./shop";
 import { ApiRequestError, type FetchLike } from "./client";
 
@@ -70,6 +71,9 @@ export function createAccountClient({
       call("POST", "/auth/forgot", OkResponse, { email, ...(locale ? { locale } : {}) }),
     resetPassword: (token: string, password: string) =>
       call("POST", "/auth/reset", Account, { token, password }),
+
+    /** The form on "Контакти"; no account needed. */
+    contact: (input: ContactRequest) => call("POST", "/contact", OkResponse, input),
 
     me: () => call("GET", "/account/me", Account),
     updateProfile: (input: ProfileUpdate) => call("PUT", "/account/profile", Account, input),

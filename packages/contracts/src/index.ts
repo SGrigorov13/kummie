@@ -20,3 +20,4 @@ export * from "./groups";
 export * from "./interactive";
 export * from "./home";
 export * from "./review";
+export * from "./contact";
