@@ -43,6 +43,7 @@ export const en: Messages = {
   footerLegal: "Legal information",
   rights: "© KUMMIE",
   about: "About us",
+  contacts: "Contact",
   withdrawal: "14-day withdrawal",
   returns: "Returns",
   guarantee: "2-year guarantee",
@@ -1159,11 +1160,15 @@ export const en: Messages = {
   "shop.pageOf": "Page {page} of {pages}",
   "shop.searchFor": "Search: “{q}”",
   "shop.clearSearch": "Clear search",
-  "about.lead": "KUMMIE is your K-pop chingu: a shop, a magazine and a place for collectors, from Bulgaria.",
-  "about.products":
-    "Every product says where it comes from: official, licensed, our own or direct from a supplier. The price is final, includes VAT and is the same in every country we deliver to.",
-  "about.content":
-    "The magazine has useful reading about groups, albums and collecting. Dates in the comeback calendar always name their source.",
+  "about.hello": "Hi, chingu!",
+  "about.chingu":
+    "“Chingu” is Korean for friend. That is exactly what we want KUMMIE to be: the friend you can talk to about K-pop at any time.",
+  "about.here":
+    "Follow your favourite groups here, see when the next comeback is coming and read stories from the world of K-pop. The Club is for all of us who know the chorus by heart, even when we don’t know the words.",
+  "about.you":
+    "It doesn’t matter if you have been a fan for years or heard your first song yesterday. There is a place for you here.",
+  "about.sign": "KUMMIE. Your K-pop chingu.",
+  "about.portfolio": "KUMMIE is part of the portfolio of SG Corporation Ltd.",
   "cookies.lead":
     "We keep only what the site cannot work without. There are no analytics or advertising cookies. If that changes, we will ask you first.",
   "cookies.session": "Remembers that you are signed in.",

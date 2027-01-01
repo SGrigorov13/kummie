@@ -46,6 +46,7 @@ export const ro: RoMessages = {
   footerLegal: "Informații legale",
   rights: "© KUMMIE",
   about: "Despre noi",
+  contacts: "Contact",
   withdrawal: "Retragere în 14 zile",
   returns: "Retururi",
   guarantee: "Garanție de 2 ani",
@@ -692,12 +693,15 @@ export const ro: RoMessages = {
   "shop.pageOf": "Pagina {page} din {pages}",
   "shop.searchFor": "Căutare: „{q}”",
   "shop.clearSearch": "Șterge căutarea",
-  "about.lead":
-    "KUMMIE este prietenul tău K-pop: un magazin, o revistă și un loc pentru colecționari, din Bulgaria.",
-  "about.products":
-    "La fiecare produs scrie de unde vine: oficial, licențiat, marcă proprie sau direct de la furnizor. Prețul este final, include TVA și este același în fiecare țară în care livrăm.",
-  "about.content":
-    "Revista are articole utile despre grupuri, albume și colecționare. Datele din calendarul comebackurilor au întotdeauna sursa indicată.",
+  "about.hello": "Bună, chingu!",
+  "about.chingu":
+    "„Chingu” înseamnă prieten în coreeană. Exact asta vrem să fie KUMMIE: prietenul cu care poți vorbi oricând despre K-pop.",
+  "about.here":
+    "Aici îți urmărești trupele preferate, vezi când vine următorul comeback și citești povești din lumea K-pop. În Club ne adunăm toți cei care știm refrenul pe de rost, chiar și când nu știm cuvintele.",
+  "about.you":
+    "Nu contează dacă ești fan de ani de zile sau ai auzit prima melodie abia ieri. Aici e loc și pentru tine.",
+  "about.sign": "KUMMIE. Prietenul tău K-pop.",
+  "about.portfolio": "KUMMIE face parte din portofoliul SG Corporation Ltd.",
   "cookies.lead":
     "Păstrăm doar ce este necesar pentru ca site-ul să funcționeze. Nu avem cookie-uri de analiză sau de publicitate. Dacă acest lucru se schimbă, te întrebăm mai întâi.",
   "cookies.session": "Ține minte că ești în contul tău.",
