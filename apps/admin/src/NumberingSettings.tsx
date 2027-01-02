@@ -108,6 +108,10 @@ export function NumberingSettings() {
                 {s.lastIssued ? `${t("admin.numberingOwnLast", { last: s.lastIssued })} ` : ""}
                 {t(s.series === "delivery" ? "admin.numberingDeliveryDefault" : "admin.numberingOwnDefault")}
               </p>
+            ) : s.firstNumber && !s.locked ? (
+              <p className="note">
+                {t("admin.numberingUnused", { remaining: s.remaining.toLocaleString("bg-BG") })}
+              </p>
             ) : s.lastIssued ? (
               <p className="note">
                 {t("admin.numberingState", {
@@ -124,7 +128,13 @@ export function NumberingSettings() {
             ) : null}
             {!s.sharedWith && s.remaining < size * LOW_SHARE ? (
               <p className="warning" role="alert">
-                {t("admin.numberingLow")}
+                {t(
+                  s.remaining > 0
+                    ? "admin.numberingLow"
+                    : isOwnSeries(s.series)
+                      ? "admin.numberingOwnEmpty"
+                      : "admin.numberingEmpty",
+                )}
               </p>
             ) : null}
             <div className="row">

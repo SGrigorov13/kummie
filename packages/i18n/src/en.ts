@@ -542,7 +542,11 @@ export const en: Messages = {
   "admin.numberingEnd": "To number",
   "admin.numberingDefault": "Not set — numbers start from 1.",
   "admin.numberingState": "Last issued: {last}. {remaining} numbers left.",
-  "admin.numberingLocked": "Documents exist: “From” is locked, “To” can still be extended.",
+  "admin.numberingLocked": "Numbers are already in use: “From” is locked, “To” can still be extended.",
+  "admin.numberingEmpty":
+    "The range is used up. No documents are issued from this series until you extend “To”.",
+  "admin.numberingOwnEmpty": "The range is used up and the numbers go on past its end. Extend “To”.",
+  "admin.numberingUnused": "No numbers from the range are used yet. {remaining} left.",
   "admin.numberingLow": "The range is almost used up. Extend “To”.",
   "admin.numberingSaveFailed":
     "Not saved. Check the numbers: “from” before “to”, at most 10 digits, and “to” not before the last issued number.",
