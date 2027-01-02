@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { articleProblems, groups, parseArticle, type Block } from "@kummie/core";
+import { articleProblems, groups, parseArticle, tourProblems, type Block } from "@kummie/core";
 import { describe, expect, it } from "vitest";
 import { parseArticleFile, readContent } from "./files";
 
@@ -40,6 +40,21 @@ describe("prepared content (D11)", () => {
     for (const g of content.groups) {
       expect(new Set(g.members).size).toBe(g.members.length);
       expect(g.description.bg && g.description.en).toBeTruthy();
+    }
+  });
+
+  it("has tours that could be published as they are, in three languages (D15)", async () => {
+    const { tours } = await readContent(dir);
+    const ids = new Set(groups.map((g) => g.id));
+    expect(new Set(tours.map((x) => x.key)).size).toBe(tours.length);
+    for (const { key, input } of tours) {
+      expect({ key, problems: tourProblems(input) }).toEqual({ key, problems: [] });
+      expect(ids.has(input.groupId)).toBe(true);
+      const days = input.dates.map((d) => d.date);
+      expect(days).toEqual(days.toSorted());
+      for (const text of [input.name, input.description, input.prices, ...input.dates.map((d) => d.city)])
+        if (text) expect({ key, ok: !!(text.bg && text.en && text.ro) }).toEqual({ key, ok: true });
+      expect(input.description).not.toBeNull();
     }
   });
 

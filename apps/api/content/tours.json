@@ -1,0 +1,1375 @@
+[
+  {
+    "key": "aespa-synk-complaexity",
+    "note": "Манчестър и Лондон: източникът дава само отваряне на вратите (18:30), затова часът е празен. Милано и Париж: часът не е обявен в източника.",
+    "input": {
+      "groupId": "aespa",
+      "name": {
+        "bg": "SYNK : COMPLæXITY",
+        "en": "SYNK : COMPLæXITY",
+        "ro": "SYNK : COMPLæXITY"
+      },
+      "description": {
+        "bg": "Европейската част от турнето на aespa: девет концерта в девет града, от Манчестър на 14 януари до Париж на 2 февруари 2027 г.",
+        "en": "The European leg of aespa's tour: nine shows in nine cities, from Manchester on 14 January to Paris on 2 February 2027.",
+        "ro": "Partea europeană a turneului aespa: nouă concerte în nouă orașe, de la Manchester, pe 14 ianuarie, până la Paris, pe 2 februarie 2027."
+      },
+      "prices": {
+        "bg": "Берлин: от 74,50 € по данни на залата",
+        "en": "Berlin: from €74.50, according to the venue",
+        "ro": "Berlin: de la 74,50 €, preț anunțat de sală"
+      },
+      "sourceKind": "group",
+      "sourceUrl": "https://aespaworldtour.com",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-01-14",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Манчестър",
+            "en": "Manchester",
+            "ro": "Manchester"
+          },
+          "venue": "AO Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.co.uk/event/aespa-live-tour-synk-compl%C3%A6xity-in-manchester-manchester-tickets-edp1668989"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.co.uk/event/aespa-live-tour-synk-compl%C3%A6xity-in-manchester-manchester-tickets-edp1668989",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-01-16",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "The O2",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.co.uk/event/aespa-live-tour-synk-compl%C3%A6xity-in-london-london-tickets-edp1668992"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.co.uk/event/aespa-live-tour-synk-compl%C3%A6xity-in-london-london-tickets-edp1668992",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-01-19",
+          "time": "20:00",
+          "country": "NL",
+          "city": {
+            "bg": "Амстердам",
+            "en": "Amsterdam",
+            "ro": "Amsterdam"
+          },
+          "venue": "Ziggo Dome",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.nl/event/aespa-live-tour-synk-compl%C3%A6xity-in-amsterdam-amsterdam-tickets-edp1669919"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.nl/aespa-tickets-adp1422768",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-01-22",
+          "time": "20:00",
+          "country": "SE",
+          "city": {
+            "bg": "Стокхолм",
+            "en": "Stockholm",
+            "ro": "Stockholm"
+          },
+          "venue": "Avicii Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.se/event/aespa-live-tour-synk-compl%C3%A6xity-in-stockholm-stockholm-tickets-edp1669797"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.se/event/aespa-live-tour-synk-compl%C3%A6xity-in-stockholm-stockholm-tickets-edp1669797",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-01-24",
+          "time": "20:00",
+          "country": "DK",
+          "city": {
+            "bg": "Копенхаген",
+            "en": "Copenhagen",
+            "ro": "Copenhaga"
+          },
+          "venue": "Royal Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.dk/event/aespa-live-tour-synk-compl%C3%A6xity-in-copenhagen-k%C3%B8benhavn-s-tickets-edp1669611"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.dk/aespa-tickets-adp1422768",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-01-26",
+          "time": "20:00",
+          "country": "DE",
+          "city": {
+            "bg": "Берлин",
+            "en": "Berlin",
+            "ro": "Berlin"
+          },
+          "venue": "Uber Arena",
+          "address": "Uber Platz 1, 10243 Berlin",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Uber Arena",
+              "url": "https://www.uber-arena.de/en/events/detail/aespa/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.uber-arena.de/en/events/detail/aespa/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-01-29",
+          "time": null,
+          "country": "IT",
+          "city": {
+            "bg": "Милано",
+            "en": "Milan",
+            "ro": "Milano"
+          },
+          "venue": "Unipol Dome",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.it/event/aespa-live-tour-synk-compl%C3%A6xity-in-milan-milano-tickets-edp1669719"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.it/event/aespa-live-tour-synk-compl%C3%A6xity-in-milan-milano-tickets-edp1669719",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-01-31",
+          "time": "20:00",
+          "country": "ES",
+          "city": {
+            "bg": "Барселона",
+            "en": "Barcelona",
+            "ro": "Barcelona"
+          },
+          "venue": "Palau Sant Jordi",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.es/event/aespa-live-tour-synk-compl%C3%A6xity-in-barcelona-barcelona-tickets-edp1669027"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.es/aespa-tickets-adp1422768",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-02-02",
+          "time": null,
+          "country": "FR",
+          "city": {
+            "bg": "Париж",
+            "en": "Paris",
+            "ro": "Paris"
+          },
+          "venue": "Accor Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.fr/event/aespa-live-tour-synk-compl%C3%A6xity-in-paris-paris-tickets-edp1668633"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.fr/event/aespa-live-tour-synk-compl%C3%A6xity-in-paris-paris-tickets-edp1668633",
+          "checkedOn": "2027-01-02"
+        }
+      ]
+    }
+  },
+  {
+    "key": "enhypen-blood-saga",
+    "note": "Милано: датата и статусът са от AEG, часът 19:30 е от заглавието на страницата в TicketOne (самата страница не се отвори). Париж: AEG France пише „Complet“, британската страница на AEG още показва бутон за билети. Берлин 06.03: Ticketmaster дава 20:00 само за ложите, затова часът е празен. Лондон: Ticketmaster дава 17:30, вероятно отваряне на вратите.",
+    "input": {
+      "groupId": "enhypen",
+      "name": {
+        "bg": "BLOOD SAGA",
+        "en": "BLOOD SAGA",
+        "ro": "BLOOD SAGA"
+      },
+      "description": {
+        "bg": "Европейската част от световното турне на ENHYPEN: седем концерта в пет града, от 24 февруари до 9 март 2027 г. В Берлин и Лондон групата свири по две вечери.",
+        "en": "The European leg of ENHYPEN's world tour: seven shows in five cities, from 24 February to 9 March 2027. Berlin and London get two nights each.",
+        "ro": "Partea europeană a turneului mondial ENHYPEN: șapte concerte în cinci orașe, între 24 februarie și 9 martie 2027. La Berlin și la Londra, grupul cântă câte două seri."
+      },
+      "prices": null,
+      "sourceKind": "group",
+      "sourceUrl": "https://enhypenbloodsagatour.com/",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-02-24",
+          "time": "19:30",
+          "country": "IT",
+          "city": {
+            "bg": "Милано",
+            "en": "Milan",
+            "ro": "Milano"
+          },
+          "venue": "Unipol Dome",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "TicketOne",
+              "url": "https://www.ticketone.it/artist/enhypen/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/enhypen-2026/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-02-27",
+          "time": "19:30",
+          "country": "FR",
+          "city": {
+            "bg": "Париж",
+            "en": "Paris",
+            "ro": "Paris"
+          },
+          "venue": "Plenitude Arena",
+          "address": "",
+          "status": "sold_out",
+          "tickets": [
+            {
+              "name": "AEG Presents",
+              "url": "https://www.aegpresents.fr/event/enhypen/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.fr/event/enhypen/",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-03-02",
+          "time": "19:30",
+          "country": "NL",
+          "city": {
+            "bg": "Амстердам",
+            "en": "Amsterdam",
+            "ro": "Amsterdam"
+          },
+          "venue": "Ziggo Dome",
+          "address": "",
+          "status": "sold_out",
+          "tickets": [
+            {
+              "name": "Ticketmaster",
+              "url": "https://www.ticketmaster.nl/artist/enhypen-tickets/1135464"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/enhypen-2026/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-03-05",
+          "time": "19:30",
+          "country": "DE",
+          "city": {
+            "bg": "Берлин",
+            "en": "Berlin",
+            "ro": "Berlin"
+          },
+          "venue": "Uber Arena",
+          "address": "Uber Platz 1, 10243 Berlin",
+          "status": "sold_out",
+          "tickets": [
+            {
+              "name": "AXS",
+              "url": "https://www.axs.com/events/1412412/enhypen-tickets"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/enhypen-2026/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-03-06",
+          "time": null,
+          "country": "DE",
+          "city": {
+            "bg": "Берлин",
+            "en": "Berlin",
+            "ro": "Berlin"
+          },
+          "venue": "Uber Arena",
+          "address": "Uber Platz 1, 10243 Berlin",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Eventim",
+              "url": "https://www.eventim.de/artist/enhypen/enhypen-world-tour-blood-saga-4135885/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/enhypen-2026/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-03-08",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "The O2",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "AXS",
+              "url": "https://www.axs.com/uk/events/1414873/enhypen-tickets?skin=theo2"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/enhypen-2026/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-03-09",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "The O2",
+          "address": "",
+          "status": "sold_out",
+          "tickets": [
+            {
+              "name": "AEG Presents",
+              "url": "https://www.aegpresents.co.uk/event/enhypen/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/event/enhypen/",
+          "checkedOn": "2027-01-01"
+        }
+      ]
+    }
+  },
+  {
+    "key": "babymonster-choom",
+    "note": "Амстердам: организаторът MOJO пише „Uitverkocht“, а Ticketmaster споменава продажба на 16.01.2027, 17:00. Да се провери отново след 16 януари.",
+    "input": {
+      "groupId": "babymonster",
+      "name": {
+        "bg": "CHOOM",
+        "en": "CHOOM",
+        "ro": "CHOOM"
+      },
+      "description": {
+        "bg": "Три концерта на BABYMONSTER в Европа от световното им турне: Лондон на 31 март, Брюксел на 2 април и Амстердам на 4 април 2027 г.",
+        "en": "Three BABYMONSTER shows in Europe on their world tour: London on 31 March, Brussels on 2 April and Amsterdam on 4 April 2027.",
+        "ro": "Trei concerte BABYMONSTER în Europa, parte din turneul mondial al grupului: la Londra pe 31 martie, la Bruxelles pe 2 aprilie și la Amsterdam pe 4 aprilie 2027."
+      },
+      "prices": null,
+      "sourceKind": "seller",
+      "sourceUrl": "https://www.livenation.co.uk/event/2026-27-babymonster-world-tour-choom-in-london-london-tickets-edp1716196",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-03-31",
+          "time": "19:30",
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "OVO Arena Wembley",
+          "address": "Arena Square, Engineers Way, Wembley HA9 0AA",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.co.uk/event/2026-27-babymonster-world-tour-choom-in-london-london-tickets-edp1716196"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.co.uk/event/2026-27-babymonster-world-tour-choom-in-london-london-tickets-edp1716196",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-02",
+          "time": "19:30",
+          "country": "BE",
+          "city": {
+            "bg": "Брюксел",
+            "en": "Brussels",
+            "ro": "Bruxelles"
+          },
+          "venue": "Forest National",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.be/event/2026-27-babymonster-world-tour-choom-in-brussels-brussels-tickets-edp1699648"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.be/event/2026-27-babymonster-world-tour-choom-in-brussels-brussels-tickets-edp1699648",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-04",
+          "time": "19:30",
+          "country": "NL",
+          "city": {
+            "bg": "Амстердам",
+            "en": "Amsterdam",
+            "ro": "Amsterdam"
+          },
+          "venue": "AFAS Live",
+          "address": "Johan Cruijff Boulevard 590, 1101 DS Amsterdam",
+          "status": "sold_out",
+          "tickets": [
+            {
+              "name": "Ticketmaster",
+              "url": "https://www.ticketmaster.nl/artist/babymonster-tickets/1307514"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.mojo.nl/concerten/babymonster",
+          "checkedOn": "2027-01-01"
+        }
+      ]
+    }
+  },
+  {
+    "key": "ateez-zero-to-all",
+    "note": "Лондон: Ticketmaster дава 18:00, вероятно отваряне на вратите. Антверпен: залата пише 20:00 („Timing to follow“), Ticketmaster 19:30, затова часът е празен. Амстердам: Ticketmaster пише „малко или никакви билети“; остава „в продажба“, докато продавачът не обяви друго.",
+    "input": {
+      "groupId": "ateez",
+      "name": {
+        "bg": "ZERO TO ALL",
+        "en": "ZERO TO ALL",
+        "ro": "ZERO TO ALL"
+      },
+      "description": {
+        "bg": "Европейската част от турнето на ATEEZ: десет концерта в седем града, от 31 март до 17 април 2027 г. В Лондон, Лион и Берлин има по две вечери.",
+        "en": "The European leg of ATEEZ's tour: ten shows in seven cities, from 31 March to 17 April 2027. London, Lyon and Berlin get two nights each.",
+        "ro": "Partea europeană a turneului ATEEZ: zece concerte în șapte orașe, între 31 martie și 17 aprilie 2027. La Londra, la Lyon și la Berlin, grupul cântă câte două seri."
+      },
+      "prices": {
+        "bg": "Берлин: от 81,75 € по данни на залата",
+        "en": "Berlin: from €81.75, according to the venue",
+        "ro": "Berlin: de la 81,75 €, preț anunțat de sală"
+      },
+      "sourceKind": "seller",
+      "sourceUrl": "https://www.aegpresents.co.uk/ateez-2027/",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-03-31",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "The O2",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "AXS",
+              "url": "https://www.axs.com/uk/events/1723859/ateez-weds-31st-mar-tickets"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/event/ateez/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-01",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "The O2",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "AXS",
+              "url": "https://www.axs.com/uk/events/1724242/ateez-thurs-1st-apr-tickets"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/event/ateez/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-04",
+          "time": "19:30",
+          "country": "FR",
+          "city": {
+            "bg": "Лион",
+            "en": "Lyon",
+            "ro": "Lyon"
+          },
+          "venue": "LDLC Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "AEG Presents",
+              "url": "https://www.aegpresents.fr/event/ateez/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.fr/event/ateez/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-05",
+          "time": "19:30",
+          "country": "FR",
+          "city": {
+            "bg": "Лион",
+            "en": "Lyon",
+            "ro": "Lyon"
+          },
+          "venue": "LDLC Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "AEG Presents",
+              "url": "https://www.aegpresents.fr/event/ateez/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.fr/event/ateez/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-07",
+          "time": "19:30",
+          "country": "DE",
+          "city": {
+            "bg": "Берлин",
+            "en": "Berlin",
+            "ro": "Berlin"
+          },
+          "venue": "Uber Arena",
+          "address": "Uber Platz 1, 10243 Berlin",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Uber Arena",
+              "url": "https://www.uber-arena.de/events/detail/ateez-2027"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.uber-arena.de/events/detail/ateez-2027",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-08",
+          "time": "19:30",
+          "country": "DE",
+          "city": {
+            "bg": "Берлин",
+            "en": "Berlin",
+            "ro": "Berlin"
+          },
+          "venue": "Uber Arena",
+          "address": "Uber Platz 1, 10243 Berlin",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Uber Arena",
+              "url": "https://www.uber-arena.de/events/detail/ateez-2027"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.uber-arena.de/events/detail/ateez-2027",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-10",
+          "time": null,
+          "country": "PL",
+          "city": {
+            "bg": "Краков",
+            "en": "Kraków",
+            "ro": "Cracovia"
+          },
+          "venue": "TAURON Arena Kraków",
+          "address": "",
+          "status": "sold_out",
+          "tickets": [
+            {
+              "name": "eBilet",
+              "url": "https://www.ebilet.pl/muzyka/k-pop/ateez"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.ebilet.pl/muzyka/k-pop/ateez",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-12",
+          "time": "19:30",
+          "country": "NL",
+          "city": {
+            "bg": "Амстердам",
+            "en": "Amsterdam",
+            "ro": "Amsterdam"
+          },
+          "venue": "Ziggo Dome",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Ticketmaster",
+              "url": "https://www.ticketmaster.nl/event/2027-ateez-world-tour-zero-to-all-tickets/740146934"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/ateez-2027/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-15",
+          "time": "19:30",
+          "country": "DE",
+          "city": {
+            "bg": "Кьолн",
+            "en": "Cologne",
+            "ro": "Köln"
+          },
+          "venue": "LANXESS arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "LANXESS arena",
+              "url": "https://www.lanxess-arena.de/eventdetail/1520"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.lanxess-arena.de/eventdetail/1520",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-04-17",
+          "time": null,
+          "country": "BE",
+          "city": {
+            "bg": "Антверпен",
+            "en": "Antwerp",
+            "ro": "Anvers"
+          },
+          "venue": "AFAS Dome",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Ticketmaster",
+              "url": "https://www.ticketmaster.be/event/2027-ateez-world-tour-zero-to-all-tickets/1165921075"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.aegpresents.co.uk/ateez-2027/",
+          "checkedOn": "2027-01-01"
+        }
+      ]
+    }
+  },
+  {
+    "key": "stray-kids-run-it",
+    "note": "Където часът е празен, Live Nation още не го е обявил. Лондон: известен е само краят (22:30). 27.07 в Арнем е потвърден от страницата за 28.07, която изброява и двете дати.",
+    "input": {
+      "groupId": "stray-kids",
+      "name": {
+        "bg": "RUN IT",
+        "en": "RUN IT",
+        "ro": "RUN IT"
+      },
+      "description": {
+        "bg": "Европейската част от световното турне на Stray Kids: единайсет концерта в седем града през юли 2027 г. Почти всички са на стадиони.",
+        "en": "The European leg of Stray Kids' world tour: eleven shows in seven cities in July 2027, almost all of them in stadiums.",
+        "ro": "Partea europeană a turneului mondial Stray Kids: unsprezece concerte în șapte orașe, în iulie 2027, aproape toate pe stadioane."
+      },
+      "prices": null,
+      "sourceKind": "seller",
+      "sourceUrl": "https://news.livenationentertainment.com/news/stray-kids-announce-2027-world-tour-run-it-across-north-america-europe-and-the-uk",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-07-09",
+          "time": null,
+          "country": "FR",
+          "city": {
+            "bg": "Париж",
+            "en": "Paris",
+            "ro": "Paris"
+          },
+          "venue": "Plenitude Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.fr/show/1712003/stray-kids-world-tour-run-it-paris-/nanterre/2027-07-09/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.fr/show/1712003/stray-kids-world-tour-run-it-paris-/nanterre/2027-07-09/en",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-07-10",
+          "time": null,
+          "country": "FR",
+          "city": {
+            "bg": "Париж",
+            "en": "Paris",
+            "ro": "Paris"
+          },
+          "venue": "Plenitude Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.fr/show/1714763/stray-kids-world-tour-run-it-paris-/nanterre/2027-07-10/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.fr/show/1714763/stray-kids-world-tour-run-it-paris-/nanterre/2027-07-10/en",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-07-13",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "Tottenham Hotspur Stadium",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.co.uk/show/1711648/stray-kids-world-tour-run-it-london-/london/2027-07-13/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.co.uk/show/1711648/stray-kids-world-tour-run-it-london-/london/2027-07-13/en",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-07-14",
+          "time": null,
+          "country": "GB",
+          "city": {
+            "bg": "Лондон",
+            "en": "London",
+            "ro": "Londra"
+          },
+          "venue": "Tottenham Hotspur Stadium",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.co.uk/show/1714749/stray-kids-world-tour-run-it-london-/london/2027-07-14/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.co.uk/show/1714749/stray-kids-world-tour-run-it-london-/london/2027-07-14/en",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-07-17",
+          "time": null,
+          "country": "DE",
+          "city": {
+            "bg": "Мюнхен",
+            "en": "Munich",
+            "ro": "München"
+          },
+          "venue": "Allianz Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.de/show/1712076/stray-kids-world-tour-run-it-munich-/m%C3%BCnchen/2027-07-17/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.de/show/1712076/stray-kids-world-tour-run-it-munich-/m%C3%BCnchen/2027-07-17/en",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-07-18",
+          "time": null,
+          "country": "DE",
+          "city": {
+            "bg": "Мюнхен",
+            "en": "Munich",
+            "ro": "München"
+          },
+          "venue": "Allianz Arena",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.de/show/1714765/stray-kids-world-tour-run-it-munich-/m%C3%BCnchen/2027-07-18/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.de/show/1714765/stray-kids-world-tour-run-it-munich-/m%C3%BCnchen/2027-07-18/en",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-07-21",
+          "time": null,
+          "country": "AT",
+          "city": {
+            "bg": "Виена",
+            "en": "Vienna",
+            "ro": "Viena"
+          },
+          "venue": "Ernst-Happel-Stadion",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.at/show/1712060/stray-kids-world-tour-run-it-vienna-/wien/2027-07-21/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.at/show/1712060/stray-kids-world-tour-run-it-vienna-/wien/2027-07-21/en",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-07-24",
+          "time": "19:30",
+          "country": "ES",
+          "city": {
+            "bg": "Барселона",
+            "en": "Barcelona",
+            "ro": "Barcelona"
+          },
+          "venue": "Estadi Olímpic Lluís Companys",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.es/show/1710983/stray-kids-world-tour-run-it-barcelona-/barcelona/2027-07-24/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.es/show/1710983/stray-kids-world-tour-run-it-barcelona-/barcelona/2027-07-24/en",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-07-27",
+          "time": "19:30",
+          "country": "NL",
+          "city": {
+            "bg": "Арнем",
+            "en": "Arnhem",
+            "ro": "Arnhem"
+          },
+          "venue": "GelreDome",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.nl/show/1711582/stray-kids-world-tour-run-it-arnhem-/arnhem/2027-07-27/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.nl/show/1714757/stray-kids-world-tour-run-it-arnhem-/arnhem/2027-07-28/en",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-07-28",
+          "time": "19:30",
+          "country": "NL",
+          "city": {
+            "bg": "Арнем",
+            "en": "Arnhem",
+            "ro": "Arnhem"
+          },
+          "venue": "GelreDome",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.nl/show/1714757/stray-kids-world-tour-run-it-arnhem-/arnhem/2027-07-28/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.nl/show/1714757/stray-kids-world-tour-run-it-arnhem-/arnhem/2027-07-28/en",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-07-31",
+          "time": null,
+          "country": "IT",
+          "city": {
+            "bg": "Милано",
+            "en": "Milan",
+            "ro": "Milano"
+          },
+          "venue": "San Siro",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.it/show/1711785/stray-kids-world-tour-run-it-milan-/milano/2027-07-31/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.it/show/1711785/stray-kids-world-tour-run-it-milan-/milano/2027-07-31/en",
+          "checkedOn": "2027-01-01"
+        }
+      ]
+    }
+  },
+  {
+    "key": "evnne-one-take",
+    "note": "Хелзинки (11.02), Кьолн (19.02) и Берлин (21.02) липсват: страниците на Lippu и Eventim не се отвориха за проверка. Будапеща и Париж: страницата не казва дали билетите още се продават, затова статусът е „Обявено“.",
+    "input": {
+      "groupId": "evnne",
+      "name": {
+        "bg": "ONE TAKE",
+        "en": "ONE TAKE",
+        "ro": "ONE TAKE"
+      },
+      "description": {
+        "bg": "Фен концертите на EVNNE в Европа през февруари 2027 г. В по-скъпите пакети влизат и срещи с групата, например Hi-Touch. Тук са само датите, които сме потвърдили.",
+        "en": "EVNNE's fan concerts in Europe in February 2027. The higher ticket tiers also include time with the group, such as Hi-Touch. Only the dates we have confirmed are listed here.",
+        "ro": "Concertele EVNNE pentru fani în Europa, în februarie 2027. Pachetele mai scumpe includ și momente cu grupul, de exemplu Hi-Touch. Aici apar doar concertele pe care le-am confirmat."
+      },
+      "prices": {
+        "bg": "Варшава и Амстердам: от 45 до 325 € без таксата на продавача",
+        "en": "Warsaw and Amsterdam: €45 to €325, excluding the seller's fee",
+        "ro": "Varșovia și Amsterdam: între 45 și 325 €, fără comisionul vânzătorului"
+      },
+      "sourceKind": "seller",
+      "sourceUrl": "https://my.weezevent.com/evnne-one-take-tour-budapest",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-02-08",
+          "time": "19:30",
+          "country": "HU",
+          "city": {
+            "bg": "Будапеща",
+            "en": "Budapest",
+            "ro": "Budapesta"
+          },
+          "venue": "Dürer Kert",
+          "address": "Öböl utca 1, 1117 Budapest",
+          "status": "announced",
+          "tickets": [
+            {
+              "name": "Weezevent",
+              "url": "https://my.weezevent.com/evnne-one-take-tour-budapest"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://my.weezevent.com/evnne-one-take-tour-budapest",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-02-14",
+          "time": "19:30",
+          "country": "FR",
+          "city": {
+            "bg": "Париж",
+            "en": "Paris",
+            "ro": "Paris"
+          },
+          "venue": "Le Bataclan",
+          "address": "50 Boulevard Voltaire, 75011 Paris",
+          "status": "announced",
+          "tickets": [
+            {
+              "name": "Weezevent",
+              "url": "https://my.weezevent.com/evnne-one-take-tour-paris-vip"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://my.weezevent.com/evnne-one-take-tour-paris-vip",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-02-16",
+          "time": "19:30",
+          "country": "PL",
+          "city": {
+            "bg": "Варшава",
+            "en": "Warsaw",
+            "ro": "Varșovia"
+          },
+          "venue": "Palladium",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "KPOPtouring",
+              "url": "https://kpoptouring.com/concerts/evnne-fan-concert-one-take/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://kpoptouring.com/concerts/evnne-fan-concert-one-take/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-02-17",
+          "time": "19:30",
+          "country": "NL",
+          "city": {
+            "bg": "Амстердам",
+            "en": "Amsterdam",
+            "ro": "Amsterdam"
+          },
+          "venue": "Q-Factory",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "HeyHallyu",
+              "url": "https://heyhallyu.weticket.io/evnne-one-take-fan-concert-one-take-in-amsterdam"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://heyhallyu.weticket.io/evnne-one-take-fan-concert-one-take-in-amsterdam",
+          "checkedOn": "2027-01-01"
+        }
+      ]
+    }
+  },
+  {
+    "key": "1verse-uncharted-territories",
+    "note": "Белград (19.01), Париж (28.01), Лондон (04.02) и Хускварна (06.02) липсват: официалната страница на продавача не се отвори или не е намерена. Хелзинки е само за 18+.",
+    "input": {
+      "groupId": "1verse",
+      "name": {
+        "bg": "UNCHARTED TERRITORIES",
+        "en": "UNCHARTED TERRITORIES",
+        "ro": "UNCHARTED TERRITORIES"
+      },
+      "description": {
+        "bg": "Второто световно турне на 1VERSE минава през клубове в Европа през януари и февруари 2027 г. Концертът в Хелзинки е само за навършили 18 години. Тук са само датите, които сме потвърдили.",
+        "en": "1VERSE's second world tour plays clubs across Europe in January and February 2027. The Helsinki show is for ages 18 and over only. Only the dates we have confirmed are listed here.",
+        "ro": "Al doilea turneu mondial 1VERSE trece prin cluburi din Europa în ianuarie și februarie 2027. Concertul de la Helsinki este doar pentru persoane care au împlinit 18 ani. Aici apar doar concertele pe care le-am confirmat."
+      },
+      "prices": {
+        "bg": "Берлин: 60 € по данни на залата",
+        "en": "Berlin: €60, according to the venue",
+        "ro": "Berlin: 60 €, preț anunțat de sală"
+      },
+      "sourceKind": "seller",
+      "sourceUrl": "https://www.moiio.co/event/cmwvvk3g300092un1o3qr3z28",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-01-16",
+          "time": "20:00",
+          "country": "FI",
+          "city": {
+            "bg": "Хелзинки",
+            "en": "Helsinki",
+            "ro": "Helsinki"
+          },
+          "venue": "Korjaamo",
+          "address": "Töölönkatu 51 A-B, 00250 Helsinki",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Lippu",
+              "url": "https://www.lippu.fi/artist/1verse/"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://korjaamo.fi/tapahtumat/1verse-2nd-world-tour-uncharted-territories/",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-01-22",
+          "time": "19:00",
+          "country": "DE",
+          "city": {
+            "bg": "Франкфурт",
+            "en": "Frankfurt",
+            "ro": "Frankfurt"
+          },
+          "venue": "ZOOM",
+          "address": "Carl-Benz-Straße 21, 60386 Frankfurt",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Moiio",
+              "url": "https://www.moiio.co/event/cmwvvk3g300092un1o3qr3z28"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://zoomfrankfurt.com/programm/1verse-2027",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-01-24",
+          "time": "19:00",
+          "country": "DE",
+          "city": {
+            "bg": "Мюнхен",
+            "en": "Munich",
+            "ro": "München"
+          },
+          "venue": "Hansa 39",
+          "address": "Hansastraße 39-41, 81373 München",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Moiio",
+              "url": "https://www.moiio.co/event/cmwvvk8et000b2un1o82j37ag"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.moiio.co/event/cmwvvk8et000b2un1o82j37ag",
+          "checkedOn": "2027-01-02"
+        },
+        {
+          "date": "2027-01-26",
+          "time": "19:00",
+          "country": "DE",
+          "city": {
+            "bg": "Берлин",
+            "en": "Berlin",
+            "ro": "Berlin"
+          },
+          "venue": "SO36",
+          "address": "Oranienstraße 190, 10999 Berlin",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "SO36",
+              "url": "https://www.so36.com/produkte/100495-tickets-1verse-2nd-world-tour-so36-berlin-am-26-01-2027"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.so36.com/produkte/100495-tickets-1verse-2nd-world-tour-so36-berlin-am-26-01-2027",
+          "checkedOn": "2027-01-01"
+        },
+        {
+          "date": "2027-01-31",
+          "time": "19:00",
+          "country": "NL",
+          "city": {
+            "bg": "Ротердам",
+            "en": "Rotterdam",
+            "ro": "Rotterdam"
+          },
+          "venue": "Maassilo",
+          "address": "Maashaven Zuidzijde 1-2, 3081 AE Rotterdam",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Moiio",
+              "url": "https://www.moiio.co/event/cmwvvkn2i000h2un1x3fsnozj"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.moiio.co/event/cmwvvkn2i000h2un1x3fsnozj",
+          "checkedOn": "2026-12-29"
+        },
+        {
+          "date": "2027-02-03",
+          "time": "19:00",
+          "country": "GB",
+          "city": {
+            "bg": "Манчестър",
+            "en": "Manchester",
+            "ro": "Manchester"
+          },
+          "venue": "Rebellion",
+          "address": "2B Whitworth Street West, Manchester M1 5WZ",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Moiio",
+              "url": "https://www.moiio.co/event/cmwvvks3g000j2un1hq8mef5t"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.moiio.co/event/cmwvvks3g000j2un1hq8mef5t",
+          "checkedOn": "2027-01-02"
+        }
+      ]
+    }
+  },
+  {
+    "key": "katseye-hamburg",
+    "note": "Часът не е обявен. Live Nation не дава име на турне, затова името е описателно. Участията във фестивали (Будапеща, Варшава, Единбург) не са включени.",
+    "input": {
+      "groupId": "katseye",
+      "name": {
+        "bg": "Концерт на открито в Хамбург",
+        "en": "Open-air concert in Hamburg",
+        "ro": "Concert în aer liber la Hamburg"
+      },
+      "description": {
+        "bg": "KATSEYE се връщат в Европа с голям концерт на открито в Хамбург на 17 август 2027 г.",
+        "en": "KATSEYE return to Europe with a large open-air concert in Hamburg on 17 August 2027.",
+        "ro": "KATSEYE revine în Europa cu un concert mare în aer liber la Hamburg, pe 17 august 2027."
+      },
+      "prices": null,
+      "sourceKind": "seller",
+      "sourceUrl": "https://www.livenation.de/show/1720422/katseye/hamburg/2027-08-17/en",
+      "checkedOn": "2027-01-01",
+      "dates": [
+        {
+          "date": "2027-08-17",
+          "time": null,
+          "country": "DE",
+          "city": {
+            "bg": "Хамбург",
+            "en": "Hamburg",
+            "ro": "Hamburg"
+          },
+          "venue": "TRB Open Air (Trabrennbahn Bahrenfeld)",
+          "address": "",
+          "status": "on_sale",
+          "tickets": [
+            {
+              "name": "Live Nation",
+              "url": "https://www.livenation.de/show/1720422/katseye/hamburg/2027-08-17/en"
+            }
+          ],
+          "sales": [],
+          "sourceKind": "seller",
+          "sourceUrl": "https://www.livenation.de/show/1720422/katseye/hamburg/2027-08-17/en",
+          "checkedOn": "2027-01-01"
+        }
+      ]
+    }
+  }
+]

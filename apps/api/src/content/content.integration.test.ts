@@ -5,7 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createStaff } from "../admin/staff-cli";
 import { publishArticle, returnArticle, saveArticle } from "../articles/service";
 import { createDatabase, type DatabaseHandle } from "../db/client";
-import { articles, groups, products } from "../db/schema";
+import { publishTour, saveTour, withdrawTour } from "../concerts/service";
+import { articles, groups, jobs, products, tourDates, tours } from "../db/schema";
 import { returnGroup, saveGroup } from "../groups/service";
 import { readContent, type Content } from "./files";
 import { importContent } from "./import";
@@ -58,6 +59,8 @@ describe.skipIf(!safe)("prepared content arrives in the admin for approval (D11)
     const result = await importContent(handle.db, content);
     expect(result.articles.created).toBe(15);
     expect(result.groups.created).toBe(99);
+    expect(result.tours.created).toBe(content.tours.length);
+    expect((await handle.db.select().from(tours)).every((r) => r.status === "draft")).toBe(true);
     const rows = await handle.db.select().from(articles);
     expect(rows.every((a) => a.status === "draft" && a.publishAt === null)).toBe(true);
     const all = await handle.db.select().from(groups);
@@ -71,6 +74,7 @@ describe.skipIf(!safe)("prepared content arrives in the admin for approval (D11)
     expect(result).toEqual({
       articles: { created: 0, updated: 0, kept: 15 },
       groups: { created: 0, updated: 0, kept: 99 },
+      tours: { created: 0, updated: 0, kept: content.tours.length },
     });
   });
 
@@ -96,11 +100,13 @@ describe.skipIf(!safe)("prepared content arrives in the admin for approval (D11)
         input: { ...a.input, lead: { ...a.input.lead, bg: `${a.input.lead.bg} Поправено.` } },
       })),
       groups: content.groups.map((g) => ({ ...g, agency: "Corrected" })),
+      tours: [],
     };
     const result = await importContent(handle.db, corrected, new Date(Date.now() + 1000));
     expect(result).toEqual({
       articles: { created: 0, updated: 13, kept: 2 },
       groups: { created: 0, updated: 97, kept: 2 },
+      tours: { created: 0, updated: 0, kept: 0 },
     });
     expect((await bySlug("kakvo-e-fotokarta")).title.bg).toBe("Редакция на Слави");
     expect((await bySlug("k-pop-rechnik")).lead.bg).not.toContain("Поправено.");
@@ -116,5 +122,48 @@ describe.skipIf(!safe)("prepared content arrives in the admin for approval (D11)
       note: "Провери датата",
       fixedAt: expect.any(String),
     });
+  });
+
+  it("corrects an untouched tour draft, leaves edited and published ones, and sends no e-mail", async () => {
+    const tour = async (groupId: string) => {
+      const [row] = await handle.db.select().from(tours).where(eq(tours.groupId, groupId));
+      if (!row) throw new Error(`no tour of ${groupId}`);
+      return row;
+    };
+    const inputFor = (groupId: string) => {
+      const found = content.tours.find((x) => x.input.groupId === groupId);
+      if (!found) throw new Error(`no prepared tour of ${groupId}`);
+      return found.input;
+    };
+    const staff = { id: staffId, role: "admin" };
+    await saveTour(handle.db, (await tour("ateez")).id, inputFor("ateez"), staff, "");
+    await publishTour(handle.db, (await tour("aespa")).id, staff, "");
+    await withdrawTour(handle.db, (await tour("enhypen")).id, "Провери Берлин");
+
+    const corrected: Content = {
+      articles: [],
+      groups: content.groups,
+      tours: content.tours.map((x) => ({
+        ...x,
+        input: { ...x.input, dates: x.input.dates.map((d) => ({ ...d, venue: "Corrected" })) },
+      })),
+    };
+    const result = await importContent(handle.db, corrected, new Date(Date.now() + 2000));
+    expect(result.tours).toEqual({ created: 0, updated: content.tours.length - 2, kept: 2 });
+    const venues = async (groupId: string) => {
+      const rows = await handle.db
+        .select()
+        .from(tourDates)
+        .where(eq(tourDates.tourId, (await tour(groupId)).id));
+      return { n: rows.length, corrected: rows.every((r) => r.venue === "Corrected") };
+    };
+    expect(await venues("enhypen")).toEqual({ n: inputFor("enhypen").dates.length, corrected: true });
+    expect((await venues("ateez")).corrected).toBe(false);
+    expect((await venues("aespa")).corrected).toBe(false);
+    expect((await tour("enhypen")).review).toMatchObject({
+      note: "Провери Берлин",
+      fixedAt: expect.any(String),
+    });
+    expect(await handle.db.select().from(jobs)).toHaveLength(0);
   });
 });
