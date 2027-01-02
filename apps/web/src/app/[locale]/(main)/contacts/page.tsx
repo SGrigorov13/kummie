@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { catalogue, tryCatalogue } from "@/lib/catalogue-server";
 import { localeParam } from "@/lib/paths";
 import { alternates } from "@/lib/seo";
+import { ContactForm } from "./ContactForm";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * "Контакти" (D-122): the trader's data (ЗЗП чл. 4, ЗЕТ чл. 4): who sells, how to reach them, the
+ * "Контакти" (D-122, D-128): the contact form, then the trader's data (ЗЗП чл. 4, ЗЕТ чл. 4): who sells, how to reach them, the
  * supervisory authority. All of it comes from Admin → Фирма — nothing is written in code (A4).
  */
 export default async function ContactsPage({ params }: Props) {
@@ -35,15 +36,20 @@ export default async function ContactsPage({ params }: Props) {
   return (
     <div className="wrap section prose">
       <h1>{t(locale, "contacts")}</h1>
+      <h2 className="h3">{t(locale, "contact.title")}</h2>
+      {info?.email ? <ContactForm /> : <p className="notice">{t(locale, "contact.soon")}</p>}
       <h2 className="h3">{t(locale, "trader")}</h2>
       {complete ? null : <p className="notice">{t(locale, "trader.pending")}</p>}
       <dl className="facts">
-        {rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value || "—"}</dd>
-          </div>
-        ))}
+        {/* Empty fields are left out, the phone too (owner, D-128). */}
+        {rows
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
       </dl>
       <h2 className="h3">{t(locale, "trader.authority")}</h2>
       <p>{t(locale, "trader.authorityText")}</p>

@@ -1126,6 +1126,16 @@ picture ~ .star-badge {
   background: var(--kum-white);
   color: var(--kum-ink);
 }
+.field textarea {
+  padding: calc(var(--kum-space) * 3);
+  border: 2px solid var(--kum-hairline);
+  border-radius: var(--kum-radius-sm);
+  background: var(--kum-white);
+  color: var(--kum-ink);
+  font: inherit;
+  resize: vertical;
+}
+.field textarea:hover,
 .field input:hover,
 .field select:hover {
   border-color: var(--kum-label);
