@@ -35,6 +35,7 @@ const EMPTY: ProductInput = {
   state: null,
   isLimited: false,
   exchangeOnly: false,
+  releaseDate: null,
   variants: [],
   compliance: {
     dispatchEstimate: { bg: "", en: "" },
@@ -363,6 +364,17 @@ export function ProductEditor({
               </select>
             </div>
           </div>
+          {form.state === "PRE_ORDER" ? (
+            <div className="field">
+              <label htmlFor="p-release">{t("admin.editor.releaseDate")}</label>
+              <input
+                id="p-release"
+                type="date"
+                value={form.releaseDate ?? ""}
+                onChange={(e) => set("releaseDate", e.target.value || null)}
+              />
+            </div>
+          ) : null}
           <label className="check">
             <input
               type="checkbox"

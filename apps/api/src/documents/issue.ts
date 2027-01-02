@@ -1,7 +1,14 @@
 import type { CompanySettings, InvoiceRequest } from "@kummie/contracts";
 import { businessDay, MAX_DOC_NUMBER, receiptQrContent, splitCents, vatIncludedCents } from "@kummie/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { documentSequences, orderLines, orders, salesDocuments, type DocumentSnapshot } from "../db/schema";
+import {
+  documentSequences,
+  orderLines,
+  orders,
+  salesDocuments,
+  type DocumentSnapshot,
+  type InvoiceJson,
+} from "../db/schema";
 import { orderNumber, type OrderRow, type Tx } from "../shop/basics";
 
 export type DocumentRow = typeof salesDocuments.$inferSelect;
@@ -48,13 +55,13 @@ function sellerOf(company: CompanySettings): DocumentSnapshot["seller"] {
   };
 }
 
-function buyerOf(invoice: InvoiceRequest): NonNullable<DocumentSnapshot["buyer"]> {
+function buyerOf(invoice: InvoiceJson): NonNullable<DocumentSnapshot["buyer"]> {
   return invoice.kind === "company"
     ? {
         kind: "company",
         name: invoice.name,
         address: invoice.address,
-        eik: invoice.eik,
+        ...(invoice.country === "RO" ? { cui: invoice.cui, regCom: invoice.regCom } : { eik: invoice.eik }),
         vatNumber: invoice.vatNumber,
       }
     : { kind: "person", name: invoice.name, address: invoice.address };

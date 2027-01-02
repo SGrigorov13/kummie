@@ -100,7 +100,7 @@ describe.skipIf(!safe)("M2 operations with the test partners on PostgreSQL", () 
     await seed(handle.db);
     poDir = await mkdtemp(join(tmpdir(), "kummie-ops-"));
     const accounts = { db: handle.db, email, webUrl: WEB, allowedOrigins: [WEB], cookieSecure: false };
-    const shop = { ...accounts, payments: fake, fakePayments: fake };
+    const shop = { ...accounts, payments: fake, fakePayments: fake, mediaBaseUrl: "http://localhost/media" };
     operations = {
       db: handle.db,
       webUrl: WEB,

@@ -138,7 +138,7 @@ export async function salesJournalCsv(db: Database, year: number, month: number)
       "ДДС",
       "Общо",
       "Получател",
-      "ЕИК получател",
+      "ЕИК / CUI получател",
       "ДДС № получател",
     ],
     ...rows.map(({ doc, order }) => [
@@ -154,7 +154,7 @@ export async function salesJournalCsv(db: Database, year: number, month: number)
       centsToDecimal(doc.vatCents),
       centsToDecimal(doc.totalCents),
       doc.snapshot.buyer?.name,
-      doc.snapshot.buyer?.eik,
+      doc.snapshot.buyer?.eik ?? doc.snapshot.buyer?.cui,
       doc.snapshot.buyer?.vatNumber,
     ]),
   ]);

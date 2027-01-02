@@ -1,5 +1,5 @@
 import type { ProductCard, ProductDetail, ProductListFilters } from "@kummie/contracts";
-import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { deliveryWindows } from "./delivery";
 import type { Database } from "../db/client";
 import {
@@ -28,12 +28,23 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
   const minPrice = db
     .select({
       productId: variants.productId,
-      priceCents: sql<number>`min(${variants.priceCents})`.as("price_cents"),
+      // Versions nobody can buy now do not set the price, unless none can be bought.
+      priceCents:
+        sql<number>`coalesce(min(${variants.priceCents}) filter (where ${supplierAvailable()}), min(${variants.priceCents}))`.as(
+          "price_cents",
+        ),
+      priceVaries:
+        sql<boolean>`case when bool_or(${supplierAvailable()}) then count(distinct ${variants.priceCents}) filter (where ${supplierAvailable()}) > 1 else count(distinct ${variants.priceCents}) > 1 end`.as(
+          "price_varies",
+        ),
     })
     .from(variants)
     .where(eq(variants.active, true))
     .groupBy(variants.productId)
     .as("min_price");
+
+  // `supplierAvailable` needs "variants" as its outer table.
+  const buyable = sql<boolean>`exists (select 1 from "variants" where "variants"."product_id" = "products"."id" and "variants"."active" and ${supplierAvailable()})`;
 
   function filtersToWhere(f: ProductListFilters): SQL | undefined {
     const conditions: (SQL | undefined)[] = [eq(products.status, "published")];
@@ -42,6 +53,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     if (f.gen) conditions.push(eq(groups.generation, f.gen));
     if (f.group) conditions.push(eq(products.groupId, f.group));
     if (f.limited) conditions.push(eq(products.isLimited, true));
+    if (f.inStock) conditions.push(buyable);
     if (f.q) {
       const p = likePattern(f.q);
       conditions.push(
@@ -90,6 +102,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     exchangeOnly: products.exchangeOnly,
     isDemo: products.isDemo,
     priceCents: minPrice.priceCents,
+    priceVaries: minPrice.priceVaries,
   };
 
   type CardRow = {
@@ -106,6 +119,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     exchangeOnly: boolean;
     isDemo: boolean;
     priceCents: number;
+    priceVaries: boolean;
   };
 
   function toCard(row: CardRow, img: typeof productImages.$inferSelect | undefined): ProductCard {
@@ -121,6 +135,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
       isLimited: row.isLimited,
       exchangeOnly: row.exchangeOnly,
       priceCents: Number(row.priceCents),
+      priceVaries: row.priceVaries,
       currency: "EUR",
       image: img ? image(img, row.title) : null,
       isDemo: row.isDemo,
@@ -144,8 +159,22 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
       }));
     },
 
-    async listGroups() {
-      const rows = await db.select().from(groups).orderBy(desc(groups.generation), asc(groups.name));
+    async listGroups({ withProducts } = {}) {
+      const rows = await db
+        .select()
+        .from(groups)
+        .where(
+          withProducts
+            ? inArray(
+                groups.id,
+                db
+                  .select({ id: sql<string>`${products.groupId}` })
+                  .from(products)
+                  .where(and(eq(products.status, "published"), isNotNull(products.groupId))),
+              )
+            : undefined,
+        )
+        .orderBy(desc(groups.generation), asc(groups.name));
       return rows.map((g) => ({
         id: g.id,
         name: g.name,
@@ -167,7 +196,12 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
           .where(where);
       const [rows, countRows] = await Promise.all([
         base()
-          .orderBy(desc(products.publishedAt), asc(products.title))
+          .orderBy(
+            ...(f.sort === "price_asc" ? [asc(minPrice.priceCents)] : []),
+            ...(f.sort === "price_desc" ? [desc(minPrice.priceCents)] : []),
+            desc(products.publishedAt),
+            asc(products.title),
+          )
           .limit(f.pageSize)
           .offset((f.page - 1) * f.pageSize),
         db
@@ -186,10 +220,8 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
     },
 
     async listCards(query) {
-      // `supplierAvailable` needs "variants" as its outer table.
-      const available = sql<boolean>`exists (select 1 from "variants" where "variants"."product_id" = "products"."id" and "variants"."active" and ${supplierAvailable()})`;
       const rows = await db
-        .select({ ...cardColumns, available })
+        .select({ ...cardColumns, available: buyable })
         .from(products)
         .innerJoin(subcategories, eq(subcategories.id, products.subcategoryId))
         .leftJoin(groups, eq(groups.id, products.groupId))
@@ -201,7 +233,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
             query.sourcing ? eq(products.sourcing, query.sourcing) : undefined,
             query.limited ? eq(products.isLimited, true) : undefined,
             query.exchangeOnly === undefined ? undefined : eq(products.exchangeOnly, query.exchangeOnly),
-            query.available ? available : undefined,
+            query.available ? buyable : undefined,
           ),
         )
         .orderBy(desc(products.publishedAt), asc(products.title))
@@ -217,6 +249,7 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
           summaryBg: products.summaryBg,
           summaryEn: products.summaryEn,
           summaryRo: products.summaryRo,
+          releaseDate: products.releaseDate,
         })
         .from(products)
         .innerJoin(subcategories, eq(subcategories.id, products.subcategoryId))
@@ -270,6 +303,8 @@ export function createPgCatalogueRepository(db: Database, mediaBaseUrl: string):
           returnExceptions: c.returnExceptions,
         },
         images: imageRows.map((img) => image(img, row.title)),
+        preOrder: row.state === "PRE_ORDER",
+        releaseDate: row.releaseDate,
         deliveryWindows: { BG: null, RO: null, GR: null },
       };
       const first = variantRows.find((v) => v.available) ?? variantRows[0];

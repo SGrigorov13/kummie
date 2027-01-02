@@ -25,6 +25,7 @@ import {
   parcels,
   payments,
   salesDocuments,
+  type InvoiceJson,
 } from "../db/schema";
 import { enqueue } from "../jobs/outbox";
 import { loadCompanySettings } from "../admin/settings-routes";
@@ -43,7 +44,14 @@ export type ShopDeps = AccountDeps & {
   payments: PaymentProvider;
   /** Present when PAYMENT_PROVIDER=fake: serves the hosted "pay / fail" test page. */
   fakePayments?: FakePaymentProvider;
+  /** Where product photos are served from (the small photos in the cart). */
+  mediaBaseUrl: string;
 };
+
+/** Company invoices from before MSG-010 carry no country: they are Bulgarian. */
+export function withInvoiceCountry(invoice: InvoiceJson): InvoiceRequest {
+  return invoice.kind === "company" && invoice.country !== "RO" ? { ...invoice, country: "BG" } : invoice;
+}
 
 /** Where the provider sends the browser back. Guests carry their key in the fragment. */
 function orderUrls(deps: ShopDeps, order: OrderRow, key: string | null) {
@@ -399,7 +407,7 @@ export async function orderDetail(db: Database, order: OrderRow): Promise<OrderD
     paidAt: order.paidAt?.toISOString() ?? null,
     country: order.country,
     address: order.address,
-    invoice: order.invoice ?? null,
+    invoice: order.invoice ? withInvoiceCountry(order.invoice) : null,
     lines: lines.map((l) => ({
       id: l.id,
       title: l.title,

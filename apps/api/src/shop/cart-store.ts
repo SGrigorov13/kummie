@@ -1,4 +1,4 @@
-import type { Cart, CartLine, ShippingCountry } from "@kummie/contracts";
+import type { Cart, CartLine, ProductImage, ShippingCountry } from "@kummie/contracts";
 import {
   businessDay,
   exchangeKummies,
@@ -23,7 +23,17 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { customerFromRequest } from "../accounts/context";
 import { randomToken, sha256 } from "../auth/crypto";
 import type { Database } from "../db/client";
-import { cartLines, carts, productCompliance, products, variants } from "../db/schema";
+import {
+  cartLines,
+  carts,
+  groups,
+  productCompliance,
+  productImages,
+  products,
+  subcategories,
+  variants,
+} from "../db/schema";
+import { productImageView } from "../media/urls";
 import { loadCompanySettings } from "../admin/settings-routes";
 import { supplierAvailable } from "../catalogue/availability";
 
@@ -127,7 +137,8 @@ export async function mergeGuestCart(
   await db.delete(carts).where(eq(carts.id, guest.id));
 }
 
-export type PricedLine = CartLine & { productId: string; sourcing: typeof products.$inferSelect.sourcing };
+/** The photo is added for the customer's view only (`cartView`). */
+export type PricedLine = Omit<CartLine, "image"> & { productId: string };
 
 /** Cart lines with current catalogue data; `available` says whether they can be bought for `country`. */
 export async function pricedLines(
@@ -151,6 +162,9 @@ export async function pricedLines(
       title: products.title,
       status: products.status,
       sourcing: products.sourcing,
+      state: products.state,
+      categoryId: subcategories.categoryId,
+      groupName: groups.name,
       exchangeOnly: products.exchangeOnly,
       dispatchBg: productCompliance.dispatchEstimateBg,
       dispatchEn: productCompliance.dispatchEstimateEn,
@@ -160,6 +174,8 @@ export async function pricedLines(
     .from(cartLines)
     .innerJoin(variants, eq(variants.id, cartLines.variantId))
     .innerJoin(products, eq(products.id, variants.productId))
+    .innerJoin(subcategories, eq(subcategories.id, products.subcategoryId))
+    .leftJoin(groups, eq(groups.id, products.groupId))
     .leftJoin(productCompliance, eq(productCompliance.productId, products.id))
     .where(eq(cartLines.cartId, cartId))
     .orderBy(cartLines.addedAt);
@@ -178,6 +194,9 @@ export async function pricedLines(
       version: r.version,
       sku: r.sku,
       sourcing: r.sourcing,
+      categoryId: r.categoryId,
+      groupName: r.groupName,
+      preOrder: r.state === "PRE_ORDER",
       priceCents,
       qty: r.qty,
       lineTotalCents: priceCents * r.qty,
@@ -288,8 +307,22 @@ export async function kummiesPlan(
   };
 }
 
+/** The first photo of each product. */
+async function firstPhotos(db: Database, mediaBaseUrl: string, productIds: string[]) {
+  const photos = new Map<string, ProductImage>();
+  if (productIds.length === 0) return photos;
+  const rows = await db
+    .select()
+    .from(productImages)
+    .where(inArray(productImages.productId, productIds))
+    .orderBy(productImages.position);
+  for (const row of rows)
+    if (!photos.has(row.productId)) photos.set(row.productId, productImageView(mediaBaseUrl, row));
+  return photos;
+}
+
 export async function cartView(
-  db: Database,
+  { db, mediaBaseUrl }: { db: Database; mediaBaseUrl: string },
   cart: CartRow | null,
   signedIn: boolean,
   customerId: string | null = null,
@@ -324,13 +357,18 @@ export async function cartView(
     !!drop,
     effects.earnMultiplier,
   );
+  const available = lines.filter((l) => l.available);
+  const photos = await firstPhotos(db, mediaBaseUrl, [...new Set(lines.map((l) => l.productId))]);
   return {
-    lines: lines.map(({ productId: _p, sourcing: _s, ...line }) => line),
+    lines: lines.map(({ productId, ...line }) => ({ ...line, image: photos.get(productId) ?? null })),
     country,
     markets,
     count: lines.reduce((sum, l) => sum + l.qty, 0),
     quote,
-    deliveryWindow: latestWindow(lines.filter((l) => l.available).map((l) => l.deliveryWindow)),
+    // With a pre-order whose day is not calculated, no day is promised for the whole parcel.
+    deliveryWindow: available.some((l) => l.preOrder && !l.deliveryWindow)
+      ? null
+      : latestWindow(available.map((l) => l.deliveryWindow)),
     kummies: customerId
       ? { balance: plan.balance, maxBlocks: plan.maxBlocks, blocks: plan.blocks, blockCents: plan.blockCents }
       : null,

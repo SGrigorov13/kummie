@@ -69,6 +69,16 @@ describe("productsFromCsv", () => {
     });
   });
 
+  it("reads the release date of a pre-order as Excel writes it, and refuses a day that does not exist", () => {
+    const at = (release_date: string) =>
+      productsFromCsv([header, row({ ...base, release_date })].join("\n"), ctx);
+    expect(at("14.02.2027").products[0]?.input.releaseDate).toBe("2027-02-14");
+    expect(at("2027-02-14").products[0]?.input.releaseDate).toBe("2027-02-14");
+    expect(at("31.02.2027").issues.map((i) => [i.column, i.code])).toEqual([
+      ["release_date", "invalid_value"],
+    ]);
+  });
+
   it("takes optional Romanian texts, but not half a list", () => {
     const withRo = { ...base, summary_bg: "Албум", summary_en: "Album", summary_ro: "Album RO" };
     const ok = productsFromCsv([header, row({ ...withRo, returns_ro: "Albume desigilate" })].join("\n"), ctx);
@@ -77,6 +87,7 @@ describe("productsFromCsv", () => {
     expect(ok.products[0]?.input.compliance.returnExceptions[0]?.ro).toBe("Albume desigilate");
     expect(ok.products[0]?.input.compliance.dispatchEstimate).not.toHaveProperty("ro");
     const half = productsFromCsv([header, row({ ...base, returns_ro: "a | b" })].join("\n"), ctx);
+    expect(ok.products[0]?.input.releaseDate).toBeNull();
     expect(half.issues.map((i) => [i.column, i.code])).toEqual([["returns_ro", "missing_translation"]]);
   });
 

@@ -64,7 +64,7 @@ describe.skipIf(!safe)("cart, checkout and payment on PostgreSQL", () => {
       logger: false,
       checkDb: async () => "ok",
       accounts: deps,
-      shop: { ...deps, payments: fake, fakePayments: fake },
+      shop: { ...deps, payments: fake, fakePayments: fake, mediaBaseUrl: "http://localhost/media" },
     });
     const [row] = await handle.db
       .select({ id: variants.id, priceCents: variants.priceCents, productId: variants.productId })
@@ -83,7 +83,7 @@ describe.skipIf(!safe)("cart, checkout and payment on PostgreSQL", () => {
   });
 
   const call = (
-    method: "GET" | "POST" | "PUT",
+    method: "GET" | "POST" | "PUT" | "DELETE",
     path: string,
     payload?: unknown,
     headers: Record<string, string> = {},
@@ -312,12 +312,14 @@ describe.skipIf(!safe)("cart, checkout and payment on PostgreSQL", () => {
           invoice: {
             kind: "company",
             name: "Тест ЕООД",
+            country: "BG",
             eik: "123456789",
             vatNumber: "BG123456789",
             address: "София",
           },
           acceptTerms: true,
           saveAddress: true,
+          saveInvoice: true,
         },
         { cookie: session },
       )
@@ -343,6 +345,52 @@ describe.skipIf(!safe)("cart, checkout and payment on PostgreSQL", () => {
     expect(
       (await call("GET", "/account/addresses", undefined, { cookie: session })).json().items,
     ).toHaveLength(1);
+  });
+
+  it("invoices a Romanian company and keeps both countries' data in the profile (MSG-010)", async () => {
+    const signin = await call("POST", "/auth/signin", { email: "buyer@kummie.test", password: PASSWORD });
+    const headers = { cookie: cookieOf(signin, "kummie_session") };
+    await handle.db.update(products).set({ state: "PRE_ORDER" }).where(eq(products.id, cheap.productId));
+    const cart = (await call("PUT", "/cart/lines", { variantId: cheap.id, qty: 1 }, headers)).json();
+    await handle.db.update(products).set({ state: null }).where(eq(products.id, cheap.productId));
+    expect(cart.lines[0]).toMatchObject({ preOrder: true, image: null, categoryId: expect.any(String) });
+    expect(cart.lines[0].productId).toBeUndefined();
+
+    const order = async (cui: string) =>
+      call(
+        "POST",
+        "/checkout",
+        {
+          locale: "ro",
+          address: { ...ADDRESS, country: "RO", city: "București", postcode: "010101" },
+          invoice: {
+            kind: "company",
+            country: "RO",
+            name: "Exemplu Știință SRL",
+            address: "Str. Exemplu 1, București",
+            cui,
+            regCom: "J40/1234/2020",
+            vatNumber: "RO14399840",
+          },
+          acceptTerms: true,
+          saveInvoice: true,
+        },
+        headers,
+      );
+    expect((await order("RO14399841")).statusCode).toBe(400);
+    const checkout = (await order("RO14399840")).json();
+    await payOnFakePage(checkout.redirectUrl, "pay");
+
+    const detail = (await call("GET", `/orders/${checkout.orderId}`, undefined, headers)).json();
+    expect(detail.invoice).toMatchObject({ country: "RO", cui: "14399840", regCom: "J40/1234/2020" });
+    const file = detail.documents.find((d: { kind: string }) => d.kind === "invoice");
+    const pdf = await call("GET", `/orders/${checkout.orderId}/documents/${file.id}`, undefined, headers);
+    expect(pdf.rawPayload.subarray(0, 5).toString()).toBe("%PDF-");
+
+    const saved = (await call("GET", "/account/invoices", undefined, headers)).json();
+    expect(saved).toMatchObject({ person: null, BG: { eik: "123456789" }, RO: { cui: "14399840" } });
+    const left = (await call("DELETE", "/account/invoices/BG", undefined, headers)).json();
+    expect(left).toMatchObject({ BG: null, RO: { cui: "14399840" } });
   });
 
   it("refuses checkout when a product was unpublished meanwhile", async () => {

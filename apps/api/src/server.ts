@@ -71,7 +71,9 @@ async function main() {
     `${config.API_URL.replace(/\/$/, "")}/fake-pay`,
     config.FAKE_PAYMENT_SECRET,
   );
-  const shop = accounts ? { ...accounts, payments: fakePayments, fakePayments } : undefined;
+  const shop = accounts
+    ? { ...accounts, payments: fakePayments, fakePayments, mediaBaseUrl: mediaUrlBase }
+    : undefined;
   // M2 with test partners until the distributor and courier agreements (docs/specs/M2-operations.md).
   const operations = shop
     ? {

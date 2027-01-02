@@ -204,6 +204,13 @@
       "when": 1798810486229,
       "tag": "0028_romanian",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798830025205,
+      "tag": "0029_d20_shop_invoices",
+      "breakpoints": true
     }
   ]
 }

@@ -12,9 +12,12 @@ import {
   type ShippingCountry,
 } from "@kummie/core";
 import Link from "next/link";
+import { useState } from "react";
+import { CartThumb } from "@/components/CartThumb";
 import { StaffText } from "@/components/StaffText";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
+import { MAX_LINE_QTY } from "@kummie/contracts";
 import { shopApi, useCart } from "@/lib/shop";
 import { PromoBox } from "./PromoBox";
 
@@ -94,6 +97,15 @@ export function CartTotals({ cart, signedIn }: { cart: Cart; signedIn: boolean |
           ? t("freeShipLeft", { amount: formatMoney(missingForFree, locale) })
           : t("freeShipReached")}
       </p>
+      {missingForFree > 0 && q.shippingCents > 0 ? (
+        <progress
+          className="free-bar"
+          aria-label={t("cart.freeShipBar")}
+          max={q.freeShippingFromCents}
+          value={q.kummiesBaseCents}
+        />
+      ) : null}
+      {cart.lines.some((l) => l.preOrder) ? <p className="notice">{t("cart.preOrder")}</p> : null}
       {cart.deliveryWindow ? (
         <p>
           {t("delivery.expectedTo", {
@@ -124,6 +136,8 @@ export function CartView() {
   const t = useT();
   const locale = useLocale();
   const { cart, setCart } = useCart();
+  // One change at a time, so two quick taps never undo each other.
+  const [busy, setBusy] = useState(false);
 
   if (!cart) return <p role="status">…</p>;
   if (cart.lines.length === 0) {
@@ -134,8 +148,14 @@ export function CartView() {
     );
   }
 
-  const update = (variantId: string, qty: number) =>
-    shopApi.setLine({ variantId, qty, add: false }).then(setCart, () => undefined);
+  const update = (variantId: string, qty: number) => {
+    if (busy) return;
+    setBusy(true);
+    shopApi
+      .setLine({ variantId, qty, add: false })
+      .then(setCart, () => undefined)
+      .finally(() => setBusy(false));
+  };
   const blocked = cart.lines.some((l) => !l.available);
 
   return (
@@ -143,7 +163,9 @@ export function CartView() {
       <ul className="lines">
         {cart.lines.map((line) => (
           <li key={line.variantId} className="line">
-            <div>
+            <CartThumb line={line} locale={locale} />
+            <div className="line__text">
+              {line.groupName ? <p className="label">{line.groupName}</p> : null}
               <Link href={href(locale, `/shop/${line.slug}`)}>
                 <strong>{line.title}</strong>
               </Link>
@@ -167,21 +189,32 @@ export function CartView() {
               )}
             </div>
             <div className="line__qty">
-              <label htmlFor={`qty-${line.variantId}`}>{t("qty")}</label>
-              <input
-                id={`qty-${line.variantId}`}
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={20}
-                value={line.qty}
-                onChange={(event) =>
-                  update(line.variantId, Math.max(0, Math.min(20, Number(event.target.value) || 0)))
-                }
-              />
+              <div className="stepper">
+                <button
+                  type="button"
+                  aria-label={t("cart.less", { title: line.title })}
+                  disabled={line.qty <= 1}
+                  onClick={() => update(line.variantId, line.qty - 1)}
+                >
+                  −
+                </button>
+                <span role="status">
+                  <span className="sr-only">{t("qty")}: </span>
+                  {line.qty}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t("cart.more", { title: line.title })}
+                  disabled={line.qty >= MAX_LINE_QTY}
+                  onClick={() => update(line.variantId, line.qty + 1)}
+                >
+                  +
+                </button>
+              </div>
               <button
                 type="button"
-                className="btn btn--secondary btn--small"
+                className="link-button"
+                aria-label={t("cart.removeItem", { title: line.title })}
                 onClick={() => update(line.variantId, 0)}
               >
                 {t("remove")}
@@ -220,6 +253,7 @@ export function CartView() {
             {t("shop.toCheckout")}
           </Link>
         )}
+        <p className="muted">{t("cart.payHint")}</p>
       </div>
     </div>
   );

@@ -215,7 +215,11 @@ export function OrderDetailView({ id, onClose }: { id: string; onClose: () => vo
         {order.invoice ? (
           <p className="note">
             {order.invoice.kind === "company"
-              ? `${order.invoice.name}, ЕИК ${order.invoice.eik}${order.invoice.vatNumber ? `, ${order.invoice.vatNumber}` : ""}, ${order.invoice.address}`
+              ? `${order.invoice.name}, ${
+                  order.invoice.country === "RO"
+                    ? `CUI ${order.invoice.cui}${order.invoice.regCom ? `, ${order.invoice.regCom}` : ""}`
+                    : `ЕИК ${order.invoice.eik}`
+                }${order.invoice.vatNumber ? `, ${order.invoice.vatNumber}` : ""}, ${order.invoice.address}`
               : `${order.invoice.name}, ${order.invoice.address}`}
           </p>
         ) : null}

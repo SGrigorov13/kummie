@@ -73,8 +73,13 @@ export const ProductCard = z.object({
   isLimited: z.boolean(),
   /** Exclusive Exchange: shown and bought in Kummies only (D-080). */
   exchangeOnly: z.boolean(),
-  /** Lowest active variant price, cents incl. VAT, the same in every country (D-025). */
+  /**
+   * Lowest price among the versions that can be bought now (all active ones when none can), cents
+   * incl. VAT, the same in every country (D-025). Sorting by price uses the same number.
+   */
   priceCents: z.number().int().positive(),
+  /** Those versions differ in price: the card says "от". */
+  priceVaries: z.boolean(),
   currency: z.literal("EUR"),
   image: ProductImage.nullable(),
   isDemo: z.boolean(),
@@ -110,6 +115,10 @@ export const ProductDetail = ProductCard.extend({
   variants: z.array(Variant).min(1),
   compliance: Compliance,
   images: z.array(ProductImage),
+  /** Also when the "limited" badge is the one shown. */
+  preOrder: z.boolean(),
+  /** Pre-orders: the day it comes out, when staff entered it. */
+  releaseDate: z.iso.date().nullable(),
   /** For the first available version; null where the product's own text applies (pre-orders). */
   deliveryWindows: z.object({
     BG: DeliveryWindow.nullable(),
@@ -123,12 +132,22 @@ const flag = z
   .union([z.boolean(), z.enum(["1", "0", "true", "false"])])
   .transform((v) => v === true || v === "1" || v === "true");
 
+export const ProductSort = z.enum(["new", "price_asc", "price_desc"]);
+export type ProductSort = z.infer<typeof ProductSort>;
+
+/** `withProducts`: only the groups that have a published product (the shop's filter). */
+export const GroupListQuery = z.object({ withProducts: flag.optional() });
+
 export const ProductListQuery = z.object({
   cat: z.string().min(1).optional(),
   sub: z.string().min(1).optional(),
   gen: z.coerce.number().int().min(1).max(5).optional(),
   group: z.string().min(1).optional(),
   limited: flag.optional(),
+  /** Only products with a version that can be bought now. */
+  inStock: flag.optional(),
+  /** Newest first when missing. */
+  sort: ProductSort.optional(),
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(24),

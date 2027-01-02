@@ -122,7 +122,7 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
       },
     });
     const accounts = { db: handle.db, email, webUrl: WEB, allowedOrigins: [WEB], cookieSecure: false };
-    const shop = { ...accounts, payments: fake, fakePayments: fake };
+    const shop = { ...accounts, payments: fake, fakePayments: fake, mediaBaseUrl: "http://localhost/media" };
     app = buildApp({
       logger: false,
       checkDb: async () => "ok",
@@ -212,6 +212,7 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
     const order = await guestOrder({
       kind: "company",
       name: "Тест ЕООД",
+      country: "BG",
       eik: "987654321",
       vatNumber: null,
       address: "Пловдив",
@@ -364,6 +365,7 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
     const buyer = {
       kind: "company",
       name: "Късна ЕООД",
+      country: "BG",
       eik: "112233445",
       vatNumber: null,
       address: "Варна",

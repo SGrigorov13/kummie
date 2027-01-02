@@ -6,7 +6,9 @@ import {
   productById,
   stateBadgeOf,
   subcategoryById,
+  DEFAULT_MARKETS,
 } from "@kummie/core";
+import { countryNames } from "@kummie/i18n";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { Badge } from "@/components/Badge";
@@ -74,7 +76,7 @@ export default function ProductScreen() {
           <Text style={[type.small, { color: c.muted }]}>{t("vat")}</Text>
         </Text>
         <Text style={[type.small, { color: c.muted }]}>
-          {t("priceNote")} {t("deliveryFrom")}
+          {t("priceNote", { countries: countryNames(locale, DEFAULT_MARKETS) })} {t("deliveryFrom")}
         </Text>
         <Text style={[type.body, { color: c.text }]}>{localized(product.summary, locale).text}</Text>
         <Text style={[type.small, { color: c.muted }]}>{t("mobile.buyOnWeb")}</Text>

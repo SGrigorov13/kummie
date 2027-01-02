@@ -114,7 +114,7 @@ describe.skipIf(!safe)("Order ratings (D-072) on PostgreSQL", () => {
     await seed(handle.db);
     await handle.db.insert(settings).values({ key: "company", value: { contactEmail: "hello@kummie.eu" } });
     const accounts = { db: handle.db, email, webUrl: WEB, allowedOrigins: [WEB], cookieSecure: false };
-    const shop = { ...accounts, payments: fake, fakePayments: fake };
+    const shop = { ...accounts, payments: fake, fakePayments: fake, mediaBaseUrl: "http://localhost/media" };
     app = buildApp({
       logger: false,
       checkDb: async () => "ok",

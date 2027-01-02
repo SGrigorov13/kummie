@@ -186,6 +186,8 @@ export const ProductInput = z.object({
   isLimited: z.boolean(),
   /** Exclusive Exchange: only for Kummies, members only (D-080). */
   exchangeOnly: z.boolean().default(false),
+  /** Pre-orders: the day the product comes out. */
+  releaseDate: z.iso.date().nullable().default(null),
   variants: z.array(AdminVariant).max(50),
   compliance: AdminCompliance,
 });

@@ -50,6 +50,7 @@ export async function loadAdminProduct(db: Database, id: string): Promise<AdminP
     state: p.state,
     isLimited: p.isLimited,
     exchangeOnly: p.exchangeOnly,
+    releaseDate: p.releaseDate,
     status: p.status,
     isDemo: p.isDemo,
     updatedAt: p.updatedAt.toISOString(),
@@ -99,6 +100,7 @@ export async function saveProduct(db: Database, id: string | null, input: Produc
       state: input.state,
       isLimited: input.isLimited,
       exchangeOnly: input.exchangeOnly,
+      releaseDate: input.releaseDate,
       updatedAt: now,
     };
     let productId = id;

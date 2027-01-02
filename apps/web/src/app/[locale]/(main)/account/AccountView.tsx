@@ -1,10 +1,12 @@
 "use client";
 
 import { homeCountry } from "@kummie/core";
+import { InvoiceText } from "@/components/InvoiceFields";
 import type {
   Account,
   Address,
   AddressInput,
+  SavedInvoices,
   OrderSummary,
   Preferences,
   ShippingCountry,
@@ -77,6 +79,7 @@ export function AccountView() {
       <ProfileSection account={account} onSaved={setAccount} />
       <PreferencesSection minor={account.minor} />
       <AddressesSection />
+      <InvoicesSection />
       <MyOrders />
       <PrivacySection />
       <InstallButton className="btn btn--secondary" />
@@ -265,6 +268,46 @@ function AddressesSection() {
           {t("acct.addAddress")}
         </button>
       )}
+    </section>
+  );
+}
+
+/** Invoice data kept at checkout: one for a person and one per country for a company (MSG-010). */
+function InvoicesSection() {
+  const t = useT();
+  const [saved, setSaved] = useState<SavedInvoices | null>(null);
+  useEffect(() => {
+    accountApi.savedInvoices().then(setSaved, () => undefined);
+  }, []);
+  const kept = (["person", "BG", "RO"] as const).filter((key) => saved?.[key]);
+  return (
+    <section className="panel">
+      <h2 className="h3">{t("acct.invoices")}</h2>
+      {saved && kept.length === 0 ? <p>{t("acct.noInvoices")}</p> : null}
+      {kept.map((key) => {
+        const invoice = saved?.[key];
+        return invoice ? (
+          <div key={key} className="list-row">
+            <strong>
+              {key === "person"
+                ? t("shop.invoicePerson")
+                : `${t("shop.invoiceCompany")} · ${t(`country.${key}`)}`}
+            </strong>
+            <span>
+              <InvoiceText invoice={invoice} />
+            </span>
+            <div className="row">
+              <button
+                type="button"
+                className="btn btn--secondary btn--small"
+                onClick={() => accountApi.deleteSavedInvoice(key).then(setSaved, () => undefined)}
+              >
+                {t("acct.delete")}
+              </button>
+            </div>
+          </div>
+        ) : null;
+      })}
     </section>
   );
 }

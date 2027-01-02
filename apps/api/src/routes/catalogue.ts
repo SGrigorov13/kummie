@@ -2,6 +2,7 @@ import {
   ApiError,
   CategoryList,
   GroupList,
+  GroupListQuery,
   ProductDetail,
   ProductList,
   ProductListQuery,
@@ -27,10 +28,15 @@ export function catalogueRoutes(
       return { items: await repo.listCategories() };
     });
 
-    app.get("/catalogue/groups", { schema: { response: { 200: GroupList } } }, async (_req, reply) => {
-      reply.header("cache-control", CACHE);
-      return { items: await repo.listGroups() };
-    });
+    app.get(
+      "/catalogue/groups",
+      { schema: { querystring: GroupListQuery, response: { 200: GroupList } } },
+      async (request, reply) => {
+        const { withProducts } = request.query;
+        reply.header("cache-control", CACHE);
+        return { items: withProducts && (await shopHidden()) ? [] : await repo.listGroups({ withProducts }) };
+      },
+    );
 
     app.get(
       "/catalogue/products",

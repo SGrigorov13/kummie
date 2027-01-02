@@ -1,4 +1,5 @@
 import { ApiRequestError, InvoiceRequest, type AdminOrder } from "@kummie/contracts";
+import { invoiceCountryFor, type InvoiceCountry } from "@kummie/core";
 import { useState, type FormEvent } from "react";
 import { api, useAdmin } from "./context";
 
@@ -18,7 +19,8 @@ export function IssueInvoice({ order, onIssued }: { order: AdminOrder; onIssued:
   const { t } = useAdmin();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>("company");
-  const [form, setForm] = useState({ name: "", address: "", eik: "", vatNumber: "" });
+  const [form, setForm] = useState({ name: "", address: "", eik: "", cui: "", regCom: "", vatNumber: "" });
+  const [country, setCountry] = useState<InvoiceCountry>(invoiceCountryFor(order.country));
   const [message, setMessage] = useState("");
 
   if (!open) {
@@ -41,7 +43,10 @@ export function IssueInvoice({ order, onIssued }: { order: AdminOrder; onIssued:
             kind,
             name: form.name,
             address: form.address,
-            eik: form.eik.trim(),
+            country,
+            ...(country === "RO"
+              ? { cui: form.cui, regCom: form.regCom.trim() || null }
+              : { eik: form.eik.trim() }),
             vatNumber: form.vatNumber.trim() ? form.vatNumber.trim().toUpperCase() : null,
           },
     );
@@ -90,8 +95,25 @@ export function IssueInvoice({ order, onIssued }: { order: AdminOrder; onIssued:
       <div className="grid-2">
         {input("name", t("shop.invoiceName"))}
         {input("address", t("shop.invoiceAddress"))}
-        {kind === "company" ? input("eik", t("shop.eik")) : null}
-        {kind === "company" ? input("vatNumber", t("shop.vatNumber")) : null}
+        {kind === "company" ? (
+          <div className="field">
+            <label htmlFor="late-country">{t("country")}</label>
+            <select
+              id="late-country"
+              value={country}
+              onChange={(e) => setCountry(e.target.value as InvoiceCountry)}
+            >
+              <option value="BG">{t("country.BG")}</option>
+              <option value="RO">{t("country.RO")}</option>
+            </select>
+          </div>
+        ) : null}
+        {kind === "company" && country === "BG" ? input("eik", t("shop.eik")) : null}
+        {kind === "company" && country === "RO" ? input("cui", t("shop.cui")) : null}
+        {kind === "company" && country === "RO" ? input("regCom", t("shop.regCom")) : null}
+        {kind === "company"
+          ? input("vatNumber", t(country === "RO" ? "shop.vatNumberRo" : "shop.vatNumber"))
+          : null}
       </div>
       <div className="row">
         <button type="submit" className="btn">

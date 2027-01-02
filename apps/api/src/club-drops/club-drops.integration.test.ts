@@ -105,7 +105,7 @@ describe.skipIf(!safe)("KUMMIE Club Drop (D-080, D-081) on PostgreSQL", () => {
     await migrate(handle.db, { migrationsFolder: resolve(import.meta.dirname, "../../drizzle") });
     await seed(handle.db);
     const accounts = { db: handle.db, email, webUrl: WEB, allowedOrigins: [WEB], cookieSecure: false };
-    const shop = { ...accounts, payments: fake, fakePayments: fake };
+    const shop = { ...accounts, payments: fake, fakePayments: fake, mediaBaseUrl: "http://localhost/media" };
     app = buildApp({
       logger: false,
       checkDb: async () => "ok",

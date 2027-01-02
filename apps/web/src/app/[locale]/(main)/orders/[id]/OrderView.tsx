@@ -10,13 +10,7 @@ import {
   isOffTrack,
 } from "@kummie/core";
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  EMPTY_INVOICE,
-  InvoiceFields,
-  toInvoiceRequest,
-  type InvoiceDraft,
-  type InvoiceKind,
-} from "@/components/InvoiceFields";
+import { InvoiceFields, InvoiceText, useInvoice, type InvoiceKind } from "@/components/InvoiceFields";
 import { codeOf, commonErrorKey } from "@/lib/account";
 import { ComplaintForm } from "./ComplaintForm";
 import { RatingForm } from "./RatingForm";
@@ -42,7 +36,7 @@ export function OrderView({ id }: { id: string }) {
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [invoiceKind, setInvoiceKind] = useState<InvoiceKind>("person");
-  const [invoiceDraft, setInvoiceDraft] = useState<InvoiceDraft>(EMPTY_INVOICE);
+  const invoice = useInvoice(invoiceKind, order?.country ?? "BG", false);
   const [invoiceState, setInvoiceState] = useState<"idle" | "sending" | "done">("idle");
   const [invoiceError, setInvoiceError] = useState<string | null>(null);
 
@@ -105,10 +99,11 @@ export function OrderView({ id }: { id: string }) {
   /** "Поискай фактура" after the payment (D-067): issued at once and e-mailed as PDF. */
   async function requestInvoice(event: FormEvent) {
     event.preventDefault();
-    setInvoiceError(null);
+    setInvoiceError(invoice.problem ? t(invoice.problem) : null);
+    if (invoice.problem) return;
     setInvoiceState("sending");
     try {
-      setOrder(await shopApi.requestInvoice(id, toInvoiceRequest(invoiceKind, invoiceDraft), key));
+      setOrder(await shopApi.requestInvoice(id, invoice.request(), key));
       setInvoiceState("done");
       setInvoiceOpen(false);
     } catch (e) {
@@ -329,12 +324,7 @@ export function OrderView({ id }: { id: string }) {
                     {t(kind === "person" ? "shop.invoicePerson" : "shop.invoiceCompany")}
                   </label>
                 ))}
-                <InvoiceFields
-                  kind={invoiceKind}
-                  draft={invoiceDraft}
-                  onChange={setInvoiceDraft}
-                  idPrefix="late-inv"
-                />
+                <InvoiceFields invoice={invoice} idPrefix="late-inv" />
               </fieldset>
               <div className="row">
                 <button type="submit" className="btn" disabled={invoiceState === "sending"}>
@@ -378,9 +368,7 @@ export function OrderView({ id }: { id: string }) {
         <>
           <h2 className="h3">{t("order.invoice")}</h2>
           <p>
-            {order.invoice.name}
-            {order.invoice.kind === "company" ? `, ${t("shop.eik")} ${order.invoice.eik}` : ""},{" "}
-            {order.invoice.address}
+            <InvoiceText invoice={order.invoice} />
           </p>
         </>
       ) : null}

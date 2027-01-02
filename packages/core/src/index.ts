@@ -11,6 +11,7 @@ export * from "./groups";
 export * from "./compliance";
 export * from "./age";
 export * from "./documents";
+export * from "./invoice";
 export * from "./golive";
 export * from "./batches";
 export * from "./shortages";

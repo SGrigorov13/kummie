@@ -56,6 +56,59 @@ describe.skipIf(!safe)("catalogue on PostgreSQL", () => {
     expect(wildcard.total).toBe(0);
   });
 
+  it("sorts by price, hides what cannot be bought and lists the groups with products (D20)", async () => {
+    const repo = createPgCatalogueRepository(handle.db, "/media");
+    const prices = async (sort: "price_asc" | "price_desc") =>
+      (await repo.listProducts({ sort, page: 1, pageSize: 24 })).items.map((p) => p.priceCents);
+    const up = await prices("price_asc");
+    expect(up).toEqual(up.toSorted((a, b) => a - b));
+    expect(await prices("price_desc")).toEqual(up.toReversed());
+
+    const [variant] = await handle.db.select().from(variants).where(eq(variants.sku, "DEMO-ALBUM-SKZ-1"));
+    await handle.db.insert(suppliers).values({ id: "stock-test", name: "Stock test" });
+    await handle.db.insert(supplierOffers).values({
+      variantId: variant?.id ?? "",
+      supplierId: "stock-test",
+      supplierSku: "X",
+      unitCostCents: 500,
+      active: false,
+    });
+    const buyable = await repo.listProducts({ inStock: true, page: 1, pageSize: 24 });
+    expect(buyable.total).toBe(9);
+    expect(buyable.items.map((p) => p.slug)).not.toContain("demo-album-skz");
+
+    // The price on the card: the lowest among versions that can be bought now, "от" when they differ.
+    const album = async () => {
+      const card = (await repo.getProduct("demo-album-skz")) ?? undefined;
+      return [card?.priceCents, card?.priceVaries];
+    };
+    expect(await album()).toEqual([1800, false]); // nothing can be bought: all versions count
+    const added = await handle.db
+      .insert(variants)
+      .values(
+        [2200, 2500].map((priceCents, i) => ({
+          productId: variant?.productId ?? "",
+          version: `Ver. ${i}`,
+          sku: `PRICE-${i}`,
+          priceCents,
+          position: i + 5,
+          active: true,
+        })),
+      )
+      .returning({ id: variants.id });
+    expect(await album()).toEqual([2200, true]); // the sold-out 18 € version no longer sets the price
+    await handle.db.delete(variants).where(eq(variants.id, added[1]?.id ?? ""));
+    expect(await album()).toEqual([2200, false]);
+    await handle.db.delete(variants).where(eq(variants.id, added[0]?.id ?? ""));
+    await handle.db.delete(supplierOffers).where(eq(supplierOffers.supplierId, "stock-test"));
+    await handle.db.delete(suppliers).where(eq(suppliers.id, "stock-test"));
+
+    const groups = await repo.listGroups({ withProducts: true });
+    expect(groups.map((g) => g.id)).toContain("stray-kids");
+    expect(groups.length).toBeLessThan(11);
+    expect(await repo.listGroups()).toHaveLength(99);
+  });
+
   it("returns the product page data", async () => {
     const repo = createPgCatalogueRepository(handle.db, "/media");
     const product = await repo.getProduct("demo-album-skz");

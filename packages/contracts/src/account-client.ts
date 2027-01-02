@@ -14,6 +14,7 @@ import {
   ReferralInfo,
 } from "./account";
 import { OkResponse } from "./admin";
+import { SavedInvoices, type SavedInvoiceKey } from "./shop";
 import { ApiRequestError, type FetchLike } from "./client";
 
 /**
@@ -77,6 +78,9 @@ export function createAccountClient({
     updateAddress: (id: string, input: AddressInput) =>
       call("PUT", `/account/addresses/${id}`, Address, input),
     deleteAddress: (id: string) => call("DELETE", `/account/addresses/${id}`, OkResponse),
+    /** Invoice data kept in the profile, per kind (MSG-010). */
+    savedInvoices: () => call("GET", "/account/invoices", SavedInvoices),
+    deleteSavedInvoice: (key: SavedInvoiceKey) => call("DELETE", `/account/invoices/${key}`, SavedInvoices),
     preferences: () => call("GET", "/account/preferences", Preferences),
     /** Balance, next expiry and history of the Kummies (D-075). */
     kummies: () => call("GET", "/account/kummies", KummiesAccount),
