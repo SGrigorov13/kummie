@@ -7,7 +7,6 @@
  */
 export const OFFLINE_PAGES =
   /^\/(bg|en|ro)(\/(shop(\/[a-z0-9-]+)?|magazine(\/(quiz\/)?[a-z0-9-]+)?|teen(\/[a-z0-9-]+)?|groups(\/[a-z0-9-]+)?|calendar|club|about|contacts|legal\/[a-z]+))?$/;
-  /^\/(bg|en|ro)(\/(shop(\/[a-z0-9-]+)?|magazine(\/(quiz\/)?[a-z0-9-]+)?|teen(\/[a-z0-9-]+)?|groups(\/[a-z0-9-]+)?|calendar|club|about|legal\/[a-z]+))?$/;
 
 /** Built files with a fingerprint in their name, fonts included, and our own icons. */
 export const OFFLINE_ASSETS = /^\/(_next\/static\/.+|icons\/[a-z0-9-]+\.png|icon\.svg)$/;
