@@ -50,7 +50,7 @@ gpg --quiet --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric
   for age in $(seq 31 60); do
     echo "-rm kummie-db/kummie-$(date -d "$age days ago" +%F).dump.gpg"
   done
-} | sftp -q -b - -P 23 -i "$HOME/.ssh/kummie_backup" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+} | sftp -b - -P 23 -i "$HOME/.ssh/kummie_backup" -o BatchMode=yes -o StrictHostKeyChecking=yes \
   "$STORAGE_BOX" > /dev/null 2> "$DIR/sftp.log" || {
   echo "The copy did not reach the Storage Box:" >&2
   cat "$DIR/sftp.log" >&2

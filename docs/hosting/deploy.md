@@ -101,7 +101,7 @@ GitHub → Actions → **Deploy to Bulinfo** → Run workflow (клон `main`) 
 
 **Възстановяване** (само с мен): свали файла от Storage Box, после
 `gpg --decrypt kummie-ДАТА.dump.gpg > kummie.dump` и
-`pg_restore --clean --no-owner -d <DATABASE_URL> kummie.dump`.
+`pg_restore --clean --if-exists --no-owner -d <DATABASE_URL> kummie.dump`.
 
 ## 5. Ако пътят до Node е друг
 
