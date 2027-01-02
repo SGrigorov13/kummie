@@ -896,6 +896,7 @@ export const ro: RoMessages = {
 
   // ---- Packing list in the parcel (customer's language) ----
   "packingSlip.title": "Lista coletului",
+  "packingSlip.delivery": "Livrarea nr. {number}",
   "packingSlip.order": "Comanda {number} din {date}",
   "packingSlip.for": "Pentru: {name}, {city}",
   "packingSlip.sku": "Cod",

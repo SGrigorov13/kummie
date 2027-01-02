@@ -220,6 +220,8 @@ export type PackQueue = z.infer<typeof PackQueue>;
  */
 export const PackingSlip = z.object({
   orderNumber: z.string(),
+  /** Our own delivery number; null before packing or without a range (D-134). */
+  deliveryNumber: z.string().nullable(),
   /** When the order was paid (ISO). */
   orderedAt: z.string(),
   locale: SiteLocale,
@@ -264,6 +266,8 @@ export type DeliveryFilter = z.infer<typeof DeliveryFilter>;
 /** One parcel in Admin → Доставки (D-131): no name, phone or street, so the hub role may see it. */
 export const AdminDelivery = z.object({
   id: z.string(),
+  /** Our own delivery number, when the owner set a range (D-134). */
+  number: z.string().nullable(),
   orderId: z.string(),
   orderNumber: z.string(),
   carrier: z.string(),

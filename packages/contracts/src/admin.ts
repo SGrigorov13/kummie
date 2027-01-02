@@ -1,4 +1,4 @@
-import { DOCUMENT_SERIES } from "@kummie/core";
+import { DOCUMENT_SERIES, OWN_SERIES } from "@kummie/core";
 import { z } from "zod";
 import { ShippingCountry } from "./account";
 import { Country, Localized, Sourcing } from "./catalogue";
@@ -112,10 +112,13 @@ export const EMPTY_COMPANY_SETTINGS: CompanySettings = {
 
 export const DocumentSeries = z.enum(DOCUMENT_SERIES);
 export type DocumentSeries = z.infer<typeof DocumentSeries>;
+/** The document series and our own numbers of orders, deliveries and return orders (D-134). */
+export const NumberSeries = z.enum([...DOCUMENT_SERIES, ...OWN_SERIES]);
+export type NumberSeries = z.infer<typeof NumberSeries>;
 
-/** One numbering series as the admin sees it. After its first document only the end can move. */
+/** One numbering series as the admin sees it. After its first number only the end can move. */
 export const NumberingSeries = z.object({
-  series: DocumentSeries,
+  series: NumberSeries,
   firstNumber: z.number().int().nullable(),
   endNumber: z.number().int().nullable(),
   /** Last number issued; null before the first document. */

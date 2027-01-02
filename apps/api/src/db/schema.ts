@@ -524,7 +524,7 @@ export const orders = pgTable(
   "orders",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    /** Running number for people: KUM-1001, KUM-1002 … */
+    /** Running number for people: KUM-1001, KUM-1002 …, or from the owner's range (D-134). */
     seq: bigint("seq", { mode: "number" }).generatedAlwaysAsIdentity({ startWith: 1001 }),
     customerId: uuid("customer_id").references(() => customers.id),
     /**
@@ -564,6 +564,7 @@ export const orders = pgTable(
     ...timestamps,
   },
   (t) => [
+    uniqueIndex("orders_seq_unique").on(t.seq),
     index("orders_customer_idx").on(t.customerId, t.createdAt),
     index("orders_status_idx").on(t.status),
     check(
@@ -745,8 +746,8 @@ export const documentKindEnum = pgEnum("document_kind", [
 ]);
 
 /**
- * Gapless numbering per series: "receipt" (чл. 52о documents and their storno) and "invoice"
- * (invoices and credit notes share one series, ЗДДС). The row is locked by the UPDATE inside the
+ * Numbering per series (D-131, D-134): gapless for the tax documents, and the owner's ranges for
+ * orders, deliveries and return orders. The row is locked by the UPDATE inside the
  * transaction that issues the document, so two payments never get the same number, and a rolled
  * back transaction gives its number back.
  */
@@ -1284,6 +1285,8 @@ export const parcels = pgTable(
     orderId: uuid("order_id")
       .notNull()
       .references(() => orders.id),
+    /** Our own delivery number, only when the owner set a range (D-134). */
+    number: bigint("number", { mode: "number" }),
     carrier: text("carrier").notNull(),
     trackingNumber: text("tracking_number").notNull(),
     labelPdf: bytea("label_pdf").notNull(),
@@ -1295,6 +1298,7 @@ export const parcels = pgTable(
     ...timestamps,
   },
   (t) => [
+    uniqueIndex("parcels_number_unique").on(t.number),
     uniqueIndex("parcels_tracking_unique").on(t.carrier, t.trackingNumber),
     index("parcels_order_idx").on(t.orderId),
     index("parcels_status_idx").on(t.status),

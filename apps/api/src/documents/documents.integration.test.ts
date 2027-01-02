@@ -14,6 +14,7 @@ import { createSecretBox } from "../auth/crypto";
 import { timeStep, totpCode } from "../auth/totp";
 import { createDatabase, type DatabaseHandle } from "../db/client";
 import {
+  orders as orderTable,
   documentSequences,
   orders as ordersTable,
   products,
@@ -188,7 +189,7 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
     });
     expect(res.statusCode).toBe(200);
     const series = Object.fromEntries(res.json().items.map((i: { series: string }) => [i.series, i]));
-    expect(Object.keys(series)).toHaveLength(6);
+    expect(Object.keys(series)).toHaveLength(9);
     expect(series.receipt).toMatchObject({ firstNumber: null, lastIssued: null, remaining: 9_999_999_999 });
     expect(series.invoice).toEqual({
       series: "invoice",
@@ -199,6 +200,8 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
       locked: false,
       sharedWith: null,
     });
+    expect(series.order).toMatchObject({ firstNumber: null, locked: false, sharedWith: null });
+    expect(series.delivery).toMatchObject({ lastIssued: null, locked: false });
     expect(series.storno.sharedWith).toBe("receipt");
     expect(series.return_invoice.sharedWith).toBe("invoice");
     const overlap = await admin("PUT", "/admin-api/settings/numbering/credit_note", {
@@ -505,5 +508,28 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
         ["credit_note", 6_000_000_001],
       ]),
     );
+  });
+
+  it("numbers orders from the owner's range and never stops them at its end (D-134)", async () => {
+    const staff = { cookie: staffCookie };
+    const range = (firstNumber: number, endNumber: number) =>
+      call("PUT", "/admin-api/settings/numbering/order", { firstNumber, endNumber }, staff, ADMIN);
+    const numberOf = async (orderId: string) =>
+      (await handle.db.select({ seq: orderTable.seq }).from(orderTable).where(eq(orderTable.id, orderId)))[0]
+        ?.seq;
+    const before = (await numberOf((await guestOrder()).orderId)) ?? 0;
+    // Orders from before keep their numbers, so the range starts after them.
+    expect((await range(before, before + 10)).json().error).toBe("range_used");
+    expect((await range(7_000_000_001, 7_000_000_001)).statusCode).toBe(200);
+
+    expect(await numberOf((await guestOrder()).orderId)).toBe(7_000_000_001);
+    expect(await numberOf((await guestOrder()).orderId)).toBe(7_000_000_002);
+    expect((await range(7_500_000_001, 7_999_999_999)).json().error).toBe("range_locked");
+    const list = (await range(7_000_000_001, 7_000_000_100)).json().items;
+    expect(list.find((i: { series: string }) => i.series === "order")).toMatchObject({
+      lastIssued: 7_000_000_002,
+      remaining: 98,
+      locked: true,
+    });
   });
 });
