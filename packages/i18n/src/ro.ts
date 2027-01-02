@@ -53,6 +53,7 @@ export const ro: RoMessages = {
   privacy: "Confidențialitate",
   terms: "Termeni și condiții",
   complaints: "Reclamații",
+  cookieMore: "Mai multe despre cookie-uri",
   cookieTitle: "Cookie-uri",
   cookie:
     "Folosim doar cookie-urile necesare pentru funcționarea site-ului. Nu avem analiză și nici publicitate.",
@@ -79,6 +80,7 @@ export const ro: RoMessages = {
   "install.ios3": "Atinge „Adaugă”.",
   "install.other": "Deschide meniul browserului și alege „Instalează” sau „Adaugă la ecranul principal”.",
   "offline.title": "Fără conexiune la internet",
+  "offline.lead": "Verifică Wi-Fi-ul sau datele mobile și încearcă din nou.",
   "offline.retry": "Încearcă din nou",
   "offline.recent": "Pagini deschise recent",
   "offline.cart": "Coșul tău este salvat. Pentru comandă și plată ai nevoie de conexiune.",

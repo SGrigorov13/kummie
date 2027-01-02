@@ -86,6 +86,7 @@ export function PhoneHeader({ teen = false }: { teen?: boolean }) {
     <div className={pathname === href(locale) ? "phone-header" : "phone-header phone-header--inner"}>
       <Link href={href(locale)} className="phone-header__logo" aria-label={t("homeLink")}>
         <LogoLockup size={22} tagline={false} />
+        {teen ? <span className="phone-header__teen">TEEN</span> : null}
       </Link>
       <button
         type="button"
@@ -182,7 +183,7 @@ function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     </li>
   );
   return (
-    <Sheet open={open} onClose={onClose} label={t("tab.menu")}>
+    <Sheet open={open} onClose={onClose} label={t("tab.menu")} className="sheet--menu">
       <div className="sheet__head">
         <h2 className="h3">{t("tab.menu")}</h2>
         <button type="button" className="icon-btn" aria-label={t("close")} onClick={onClose}>
@@ -205,7 +206,7 @@ function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           {link("/club", "KUMMIE Club")}
           {link("/teen", "Teen")}
         </ul>
-        <ul className="sheet__links">
+        <ul className="sheet__links sheet__links--two">
           {link("/account#orders", t("order.myOrders"))}
           {shopHidden ? null : link("/collect#wishlist", t("wishlist"))}
           <li>
