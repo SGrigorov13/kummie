@@ -6,7 +6,13 @@
  * for single strings and as `{ bg, en }` JSON for lists.
  */
 import type { Review } from "@kummie/contracts";
-import { CONCERT_SOURCES, CONCERT_STATUSES, type ConcertCountry, type ConcertSale } from "@kummie/core";
+import {
+  CONCERT_SOURCES,
+  CONCERT_STATUSES,
+  type AnnouncedDate,
+  type ConcertCountry,
+  type ConcertSale,
+} from "@kummie/core";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -1620,6 +1626,8 @@ export const tours = pgTable(
     status: tourStatusEnum("status").notNull().default("draft"),
     review: jsonb("review").$type<Review>(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** The dates as followers last heard them, so publishing again tells only what changed. */
+    announced: jsonb("announced").$type<AnnouncedDate[]>(),
     /** E-mails about changes sent after publishing. */
     corrections: integer("corrections").notNull().default(0),
     updatedBy: uuid("updated_by").references(() => staffUsers.id),

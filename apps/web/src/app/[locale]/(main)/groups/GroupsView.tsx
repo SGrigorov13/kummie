@@ -8,19 +8,25 @@ import { useDemoStore } from "@/lib/demo-store";
 import { useLocale, useT } from "@/lib/locale";
 import { href } from "@/lib/paths";
 
-/** Follow / following for one group (kept in the account for members, M3). */
-export function FollowButton({ groupId }: { groupId: string }) {
+/**
+ * Follow / following for one group (kept in the account for members, M3). With a name it is the
+ * page's main button: "Следвай {group}".
+ */
+export function FollowButton({ groupId, groupName }: { groupId: string; groupName?: string }) {
   const t = useT();
   const { state, toggleFollow } = useDemoStore();
   const following = state.follows.includes(groupId);
+  const label = groupName
+    ? t(following ? "followingGroup" : "followGroup", { group: groupName })
+    : t(following ? "following" : "follow");
   return (
     <button
       type="button"
-      className="btn btn--secondary btn--small"
+      className={groupName && !following ? "btn" : "btn btn--secondary btn--small"}
       aria-pressed={following}
       onClick={() => toggleFollow(groupId)}
     >
-      {following ? t("following") : t("follow")}
+      {label}
     </button>
   );
 }

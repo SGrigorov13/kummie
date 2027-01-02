@@ -1204,6 +1204,7 @@ export const en: Messages = {
   "admin.review.returned": "Returned",
   "admin.review.fixed": "Corrected, to review",
   "admin.review.returnedOn": "Returned on {date}",
+  "admin.review.returnedOnTour": "Returned on {date}",
   "admin.review.fixedOn": "Corrected on {date}",
   "admin.review.markFixed": "It is corrected",
   "admin.review.liveHint": "It is on the site now. Returning it takes it off until you approve it again.",
@@ -1724,6 +1725,8 @@ export const en: Messages = {
   // ---- Groups and calendar ----
   follow: "+ Follow",
   following: "Following",
+  followGroup: "Follow {group}",
+  followingGroup: "Following {group}",
   editorialCheck: "Awaiting editorial check",
   calendarNote:
     "Dates come from official sources — each entry says where from. They sometimes change; if you follow the group, we will write to you.",

@@ -122,6 +122,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <Link className="btn" href={href(locale, "/club")}>
                       {t(locale, "clubCta")}
                     </Link>
+                    <Link className="btn btn--secondary" href={href(locale, "/concerts")}>
+                      {t(locale, "concert.title")}
+                    </Link>
                     <Link className="btn btn--secondary" href={href(locale, "/magazine")}>
                       {t(locale, "magazine")}
                     </Link>

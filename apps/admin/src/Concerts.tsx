@@ -572,6 +572,7 @@ export function Concerts() {
           review={saved.review}
           live={live}
           busy={busy || dirty}
+          returnedKey="admin.review.returnedOnTour"
           onReturn={(note) => act(() => api.returnTour(saved.id, note))}
           onFixed={() => void act(() => api.submitTour(saved.id))}
         />

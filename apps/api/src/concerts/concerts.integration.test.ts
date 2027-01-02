@@ -258,5 +258,21 @@ describe.skipIf(!safe)("concerts and tours (D14) on PostgreSQL", () => {
     expect(await dates()).toEqual([]);
     await staff("admin", "POST", `${path}/publish`, {});
     expect(await tourJobs()).toHaveLength(2);
+
+    // Returned, changed and published again: one more e-mail, only with the date that moved.
+    const back = (await staff("admin", "POST", `${path}/return`, { note: "Нов час" })).json() as AdminTour;
+    const edited = toInput(back);
+    const bucharest = edited.dates.find((d) => d.country === "RO");
+    if (!bucharest) throw new Error("no date");
+    bucharest.time = "18:30";
+    await staff("content", "PUT", path, edited);
+    expect(await tourJobs()).toHaveLength(2);
+    const live = (await staff("admin", "POST", `${path}/publish`, {})).json() as AdminTour;
+    expect(live.corrections).toBe(2);
+    const all = await tourJobs();
+    expect(all).toHaveLength(3);
+    const last = JSON.stringify(all.find((m) => m.idempotencyKey?.includes(":2:"))?.payload);
+    expect(last).toContain("18:30");
+    expect(last).not.toContain("Берлин");
   });
 });
