@@ -5,6 +5,7 @@
  * Money is integer euro cents incl. VAT (D-025). Bilingual text is stored as `*_bg` / `*_en` columns
  * for single strings and as `{ bg, en }` JSON for lists.
  */
+import type { Review } from "@kummie/contracts";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -64,6 +65,8 @@ export const groups = pgTable(
     members: jsonb("members").$type<string[]>().notNull().default([]),
     description: jsonb("description").$type<Localized>().notNull().default({ bg: "", en: "" }),
     links: jsonb("links").$type<{ label: string; url: string }[]>().notNull().default([]),
+    /** Sent back by a reviewer with a note (D-127); null when there is nothing to change. */
+    review: jsonb("review").$type<Review>(),
     updatedAt: timestamp("updated_at", { withTimezone: true }),
   },
   (t) => [check("groups_generation_range", sql`${t.generation} between 1 and 5`)],
@@ -1491,6 +1494,8 @@ export const articles = pgTable(
     status: articleStatusEnum("status").notNull().default("draft"),
     publishAt: timestamp("publish_at", { withTimezone: true }),
     firstPublishedAt: timestamp("first_published_at", { withTimezone: true }),
+    /** Sent back by a reviewer with a note (D-127); null when there is nothing to change. */
+    review: jsonb("review").$type<Review>(),
     updatedBy: uuid("updated_by").references(() => staffUsers.id),
     ...timestamps,
   },

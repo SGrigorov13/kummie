@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Review } from "./review";
 import { ContentLocale, Localized, ProductImage, Sourcing } from "./catalogue";
 
 export const ArticleSection = z.enum(["magazine", "teen"]);
@@ -66,6 +67,7 @@ export const AdminArticleSummary = z.object({
   status: z.enum(["draft", "published"]),
   publishAt: z.string().nullable(),
   live: z.boolean(),
+  review: Review.nullable(),
   updatedAt: z.string(),
 });
 export const AdminArticleList = z.object({ items: z.array(AdminArticleSummary) });
@@ -97,6 +99,7 @@ export const AdminArticle = z.object({
   /** What still stops publishing (empty: ready). */
   problems: z.array(ArticleProblem),
   products: z.record(z.string(), ArticleProduct),
+  review: Review.nullable(),
   updatedAt: z.string(),
 });
 export type AdminArticle = z.infer<typeof AdminArticle>;

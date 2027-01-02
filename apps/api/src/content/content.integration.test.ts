@@ -3,10 +3,10 @@ import { eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createStaff } from "../admin/staff-cli";
-import { publishArticle, saveArticle } from "../articles/service";
+import { publishArticle, returnArticle, saveArticle } from "../articles/service";
 import { createDatabase, type DatabaseHandle } from "../db/client";
 import { articles, groups, products } from "../db/schema";
-import { saveGroup } from "../groups/service";
+import { returnGroup, saveGroup } from "../groups/service";
 import { readContent, type Content } from "./files";
 import { importContent } from "./import";
 
@@ -85,6 +85,10 @@ describe.skipIf(!safe)("prepared content arrives in the admin for approval (D11)
     };
     await save("aespa", "SM", true);
     await save("ive", "Edited", false);
+    // Returned with a note, never edited: a corrected file still replaces it and answers the note.
+    const returned = await bySlug("kakvo-e-laytstik");
+    await returnArticle(handle.db, returned.id, "По-кратко", staffId);
+    await returnGroup(handle.db, "bts", "Провери датата");
 
     const corrected: Content = {
       articles: content.articles.map((a) => ({
@@ -104,5 +108,13 @@ describe.skipIf(!safe)("prepared content arrives in the admin for approval (D11)
     expect((await group("aespa")).agency).toBe("SM");
     expect((await group("ive")).agency).toBe("Edited");
     expect((await group("bts")).agency).toBe("Corrected");
+    expect((await bySlug("kakvo-e-laytstik")).review).toMatchObject({
+      note: "По-кратко",
+      fixedAt: expect.any(String),
+    });
+    expect((await group("bts")).review).toMatchObject({
+      note: "Провери датата",
+      fixedAt: expect.any(String),
+    });
   });
 });

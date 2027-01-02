@@ -220,6 +220,19 @@ describe.skipIf(!safe)("KUMMIE Magazine and Chingu Desk articles (D-087, D-088) 
     expect(scheduled).toMatchObject({ status: "published", live: false });
     expect((await read("/articles/magazine/sledvasha?locale=bg")).statusCode).toBe(404);
 
+    // Sent back with a note: gone for readers until it is published again, which clears the note.
+    const live = "/articles/magazine/kak-se-pazyat-fotokarti?locale=bg";
+    const sentBack = (
+      await staff("POST", `/admin-api/articles/${id}/return`, { note: "Смени заглавието" })
+    ).json() as AdminArticle;
+    expect(sentBack).toMatchObject({ status: "draft", review: { note: "Смени заглавието", fixedAt: null } });
+    expect((await read(live)).statusCode).toBe(404);
+    const again = (
+      await staff("POST", `/admin-api/articles/${id}/publish`, { publishAt: null })
+    ).json() as AdminArticle;
+    expect(again).toMatchObject({ live: true, review: null });
+    expect((await read(live)).statusCode).toBe(200);
+
     // Taken off the site: gone for readers.
     await staff("POST", `/admin-api/articles/${id}/unpublish`, {});
     expect((await read("/articles/magazine/kak-se-pazyat-fotokarti?locale=bg")).statusCode).toBe(404);

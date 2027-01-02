@@ -9,9 +9,15 @@ import type { MessageKey } from "@kummie/i18n";
 import { useEffect, useState, type ChangeEvent } from "react";
 import { ArticlePreview } from "./ArticlePreview";
 import { api, useAdmin } from "./context";
+import { ReviewPanel } from "./ReviewPanel";
 
 type Locale = "bg" | "en";
 const LOCALES: Locale[] = ["bg", "en"];
+
+const FILTERS = ["all", "todo", "returned", "done"] as const;
+type Filter = (typeof FILTERS)[number];
+const groupOf = (a: AdminArticleList["items"][number]): Filter =>
+  a.status === "published" ? "done" : a.review && !a.review.fixedAt ? "returned" : "todo";
 
 const toInput = (a: AdminArticle): ArticleInput => ({
   title: a.title,
@@ -34,6 +40,7 @@ export function Articles() {
   const { t, locale } = useAdmin();
   const [list, setList] = useState<AdminArticleList | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
 
   useEffect(() => {
     if (!openId) api.articles().then(setList);
@@ -42,6 +49,7 @@ export function Articles() {
   if (openId) return <ArticleEditor id={openId} onClose={() => setOpenId(null)} />;
   if (!list) return <p>{t("admin.loading")}</p>;
   const when = (iso: string) => new Date(iso).toLocaleString(locale === "bg" ? "bg-BG" : "en-GB");
+  const shown = list.items.filter((a) => filter === "all" || groupOf(a) === filter);
 
   async function create(section: "magazine" | "teen") {
     const article = await api.newArticle(section);
@@ -59,8 +67,22 @@ export function Articles() {
           {t("admin.articles.newTeen")}
         </button>
       </div>
+      <div className="row">
+        {FILTERS.map((f) => (
+          <button
+            key={f}
+            type="button"
+            className={filter === f ? "btn" : "btn btn--secondary"}
+            aria-pressed={filter === f}
+            onClick={() => setFilter(f)}
+          >
+            {t(`admin.review.filter.${f}`)} (
+            {list.items.filter((a) => f === "all" || groupOf(a) === f).length})
+          </button>
+        ))}
+      </div>
       {list.items.length === 0 ? <p>{t("admin.articles.empty")}</p> : null}
-      {list.items.length > 0 ? (
+      {shown.length > 0 ? (
         <table className="table">
           <thead>
             <tr>
@@ -71,7 +93,7 @@ export function Articles() {
             </tr>
           </thead>
           <tbody>
-            {list.items.map((a) => (
+            {shown.map((a) => (
               <tr key={a.id}>
                 <td>{t(`admin.articles.section.${a.section}`)}</td>
                 <td>
@@ -84,7 +106,9 @@ export function Articles() {
                     ? t("admin.articles.live")
                     : a.status === "published" && a.publishAt
                       ? t("admin.articles.scheduled", { date: when(a.publishAt) })
-                      : t("admin.articles.draft")}
+                      : a.review
+                        ? t(a.review.fixedAt ? "admin.review.fixed" : "admin.review.returned")
+                        : t("admin.articles.draft")}
                 </td>
                 <td>{when(a.updatedAt)}</td>
               </tr>
@@ -154,6 +178,21 @@ function ArticleEditor({ id, onClose }: { id: string; onClose: () => void }) {
       if (dirty) await api.saveArticle(id, form);
       return api.publishArticle(id, at);
     }, t("admin.articles.publishedMsg"));
+
+  /** Returning keeps unsaved text in the form, so nothing typed is lost. */
+  async function review(action: () => Promise<AdminArticle>, done: string) {
+    setBusy(true);
+    try {
+      setArticle(await action());
+      setMessage(done);
+      return true;
+    } catch (e) {
+      setMessage(t("admin.saveFailed", { message: e instanceof Error ? e.message : String(e) }));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -343,6 +382,14 @@ function ArticleEditor({ id, onClose }: { id: string; onClose: () => void }) {
               </button>
             ) : null}
           </div>
+
+          <ReviewPanel
+            review={article.review}
+            live={article.status === "published"}
+            busy={busy}
+            onReturn={(note) => review(() => api.returnArticle(id, note), t("admin.review.returnedMsg"))}
+            onFixed={() => void review(() => api.articleFixed(id), t("admin.review.fixedMsg"))}
+          />
 
           <div className="panel stack">
             <h3>{t("admin.articles.images")}</h3>

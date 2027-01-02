@@ -19,3 +19,4 @@ export * from "./article";
 export * from "./groups";
 export * from "./interactive";
 export * from "./home";
+export * from "./review";

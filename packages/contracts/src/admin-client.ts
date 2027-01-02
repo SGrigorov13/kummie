@@ -181,6 +181,13 @@ export function createAdminClient({
       call("PUT", `/admin-api/articles/${id}`, AdminArticle, input),
     publishArticle: (id: string, publishAt: string | null) =>
       call("POST", `/admin-api/articles/${id}/publish`, AdminArticle, { publishAt }),
+    returnArticle: (id: string, note: string) =>
+      call("POST", `/admin-api/articles/${id}/return`, AdminArticle, { note }),
+    articleFixed: (id: string) => call("POST", `/admin-api/articles/${id}/fixed`, AdminArticle, {}),
+    returnGroup: (id: string, note: string) =>
+      call("POST", `/admin-api/groups/${encodeURIComponent(id)}/return`, AdminGroup, { note }),
+    groupFixed: (id: string) =>
+      call("POST", `/admin-api/groups/${encodeURIComponent(id)}/fixed`, AdminGroup, {}),
     unpublishArticle: (id: string) => call("POST", `/admin-api/articles/${id}/unpublish`, AdminArticle, {}),
     uploadArticleImage: (id: string, file: Blob) =>
       call("POST", `/admin-api/articles/${id}/images`, AdminArticle, file),

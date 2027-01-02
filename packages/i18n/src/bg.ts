@@ -1043,6 +1043,23 @@ export const bg = {
   "group.note": "Фактите са само текст и официални линкове — без снимки и лога на групата.",
   "group.open": "Към страницата",
   "admin.groups": "Групи",
+  // Returning an article or a group with a note (D-127)
+  "admin.review.title": "Преглед",
+  "admin.review.note": "Какво да се промени",
+  "admin.review.return": "Върни за промяна",
+  "admin.review.returned": "Върната",
+  "admin.review.fixed": "Поправена, за преглед",
+  "admin.review.returnedOn": "Върната на {date}",
+  "admin.review.fixedOn": "Поправена на {date}",
+  "admin.review.markFixed": "Поправено е",
+  "admin.review.liveHint": "Сега е на сайта. Ако я върнеш, се сваля, докато я одобриш отново.",
+  "admin.review.returnedMsg": "Върната с твоята бележка.",
+  "admin.review.fixedMsg": "Отбелязано. Чака нов преглед.",
+  "admin.review.filter.all": "Всички",
+  "admin.review.filter.todo": "За преглед",
+  "admin.review.filter.returned": "Върнати",
+  "admin.review.filter.done": "Одобрени",
+
   "admin.groups.lead":
     "Фактите за страниците на групите — само текст и официални линкове, без снимки и лога (CLAUDE.md). Страницата на групата излиза на сайта, когато отметнеш „Проверено“ (D-012).",
   "admin.groups.filter.todo": "За проверка",
