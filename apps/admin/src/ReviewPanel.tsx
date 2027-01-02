@@ -7,12 +7,15 @@ export function ReviewPanel({
   review,
   live,
   busy,
+  returnedKey = "admin.review.returnedOn",
   onReturn,
   onFixed,
 }: {
   review: Review | null;
   live: boolean;
   busy: boolean;
+  /** "Върната" fits an article and a group; a tour is "Върнато". */
+  returnedKey?: "admin.review.returnedOn" | "admin.review.returnedOnTour";
   onReturn: (note: string) => Promise<boolean>;
   onFixed: () => void;
 }) {
@@ -32,7 +35,7 @@ export function ReviewPanel({
           <p className={review.fixedAt ? "ok" : "error"}>
             {review.fixedAt
               ? t("admin.review.fixedOn", { date: when(review.fixedAt) })
-              : t("admin.review.returnedOn", { date: when(review.returnedAt) })}
+              : t(returnedKey, { date: when(review.returnedAt) })}
           </p>
           <p className="review-note">{review.note}</p>
           {review.fixedAt ? null : (

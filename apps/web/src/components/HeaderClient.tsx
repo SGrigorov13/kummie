@@ -89,8 +89,7 @@ export function HeaderTools() {
   );
 }
 
-/** "Концерти" joins between Magazine and Groups with its own section (D-104, task D14). */
-const NAV = ["shop", "collect", "magazine", "groups", "teen", "club"] as const;
+const NAV = ["shop", "collect", "magazine", "concerts", "groups", "teen", "club"] as const;
 /** Built from products, so they leave the menu while the shop is hidden (D-103). */
 const SHOP_NAV: readonly string[] = ["shop", "collect"];
 

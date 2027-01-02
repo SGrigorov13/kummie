@@ -39,6 +39,7 @@ import {
   type ComebackInput,
   type GroupInput,
 } from "./groups";
+import { AdminTour, AdminTourList, type TourInput } from "./concerts";
 import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } from "./complaints";
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
@@ -174,6 +175,14 @@ export function createAdminClient({
     publishComeback: (id: string) => call("POST", `/admin-api/comebacks/${id}/publish`, AdminComeback, {}),
     unpublishComeback: (id: string) =>
       call("POST", `/admin-api/comebacks/${id}/unpublish`, AdminComeback, {}),
+    tours: () => call("GET", "/admin-api/tours", AdminTourList),
+    newTour: (input: TourInput) => call("POST", "/admin-api/tours", AdminTour, input),
+    saveTour: (id: string, input: TourInput) => call("PUT", `/admin-api/tours/${id}`, AdminTour, input),
+    submitTour: (id: string) => call("POST", `/admin-api/tours/${id}/submit`, AdminTour, {}),
+    publishTour: (id: string) => call("POST", `/admin-api/tours/${id}/publish`, AdminTour, {}),
+    unpublishTour: (id: string) => call("POST", `/admin-api/tours/${id}/unpublish`, AdminTour, {}),
+    returnTour: (id: string, note: string) =>
+      call("POST", `/admin-api/tours/${id}/return`, AdminTour, { note }),
     article: (id: string) => call("GET", `/admin-api/articles/${id}`, AdminArticle),
     newArticle: (section: "magazine" | "teen") =>
       call("POST", "/admin-api/articles", AdminArticle, { section }),

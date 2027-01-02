@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { ArticleList, ArticleLookup } from "./article";
+import { ConcertList, TourPage } from "./concerts";
 import { ComebackList, GroupPage } from "./groups";
 import { QuizList, QuizView } from "./interactive";
 import {
@@ -92,6 +93,9 @@ export function createApiClient({ baseUrl, fetch: fetchImpl = fetch, headers = {
     /** Published comebacks: upcoming (from today) or the archive (`past`). */
     listComebacks: (locale: ContentLocale, past = false) =>
       get(`/comebacks?locale=${locale}${past ? "&past=1" : ""}`, ComebackList),
+    /** Published concert dates in Europe: upcoming, or the last ones (`past`). */
+    listConcerts: (past = false) => get(`/concerts${past ? "?past=1" : ""}`, ConcertList),
+    getTour: (slug: string) => get(`/concerts/${encodeURIComponent(slug)}`, TourPage),
     listQuizzes: (locale: ContentLocale) => get(`/quizzes?locale=${locale}`, QuizList),
     getQuiz: (id: string, locale: ContentLocale) =>
       get(`/quizzes/${encodeURIComponent(id)}?locale=${locale}`, QuizView),

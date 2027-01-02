@@ -1,7 +1,8 @@
 import { Star } from "@kummie/brand/react";
-import type { ArticleSummary, Comeback, HeroCard, ProductCard } from "@kummie/contracts";
+import type { ArticleSummary, Comeback, ConcertDate, HeroCard, ProductCard } from "@kummie/contracts";
 import {
   contentLocale,
+  localized,
   formatMoneyShort,
   REFERRAL_FIRST_KUMMIES,
   REFERRAL_ORDER_FROM_CENTS,
@@ -125,6 +126,32 @@ function EventCard({ event, locale }: { event: Comeback; locale: Locale }) {
   );
 }
 
+function ConcertCard({ concert, locale }: { concert: ConcertDate; locale: Locale }) {
+  const [year, month, day] = concert.date.split("-");
+  const tour = localized(concert.tourName, locale);
+  return (
+    <Link className="hero-card hero-card--event" href={href(locale, `/concerts/${concert.tourSlug}`)}>
+      <span className="label">{t(locale, "home.event")}</span>
+      <time className="hero-card__date" dateTime={concert.date}>
+        <span>
+          {day}.{month}
+        </span>
+        <small>{year}</small>
+      </time>
+      <span className="hero-card__body">
+        <strong className="hero-card__title">{concert.groupName}</strong>
+        <span lang={tour.lang}>{tour.text}</span>
+        <span>
+          {localized(concert.city, locale).text}, {t(locale, `country.${concert.country}`)}
+        </span>
+        <span className="hero-card__note">
+          {t(locale, "home.event.concert")} · {t(locale, `concert.status.${concert.status}`)}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function ArticleCard({ article, locale }: { article: ArticleSummary; locale: Locale }) {
   return (
     <Link className="hero-card hero-card--article" href={href(locale, `/magazine/${article.slug}`)}>
@@ -179,6 +206,8 @@ export function HeroCards({ cards, locale }: { cards: readonly HeroCard[]; local
                 <PickCard product={card.product} available={card.available} locale={locale} />
               ) : card.kind === "event" ? (
                 <EventCard event={card.event} locale={locale} />
+              ) : card.kind === "concert" ? (
+                <ConcertCard concert={card.concert} locale={locale} />
               ) : (
                 <ArticleCard article={card.article} locale={locale} />
               )}

@@ -9,6 +9,8 @@ export const HOME_PRODUCTS = 4;
 export const HOME_ARTICLES = 3;
 /** Rows of the comeback calendar on the home page. */
 export const HOME_COMEBACKS = 3;
+/** Rows of "Концерти в Европа". */
+export const HOME_CONCERTS = 3;
 export const HOME_GROUPS = 6;
 
 /** The pinned product while it is published, else the newest KUMMIE Original in stock, else the newest in stock. */
@@ -22,7 +24,7 @@ export function heroProduct<P>(input: {
 
 /**
  * The pinned event while it is still ahead, else the nearest one that matters to a buyer: a comeback
- * with a pre-order (concerts join with task D14). `events` are published and sorted by date.
+ * with a pre-order or a concert in Europe. `events` are published and sorted by date.
  */
 export function heroEvent<E extends { id: string; kind: string; date: string }>(
   pinnedId: string | null,
@@ -30,7 +32,11 @@ export function heroEvent<E extends { id: string; kind: string; date: string }>(
   today: string,
 ): E | null {
   const ahead = events.filter((e) => e.date >= today);
-  return ahead.find((e) => e.id === pinnedId) ?? ahead.find((e) => e.kind === "preorder") ?? null;
+  return (
+    ahead.find((e) => e.id === pinnedId) ??
+    ahead.find((e) => e.kind === "preorder" || e.kind === "concert") ??
+    null
+  );
 }
 
 export type HeroSide<P, E, A> =

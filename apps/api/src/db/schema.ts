@@ -6,6 +6,13 @@
  * for single strings and as `{ bg, en }` JSON for lists.
  */
 import type { Review } from "@kummie/contracts";
+import {
+  CONCERT_SOURCES,
+  CONCERT_STATUSES,
+  type AnnouncedDate,
+  type ConcertCountry,
+  type ConcertSale,
+} from "@kummie/core";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -1586,6 +1593,72 @@ export const comebacks = pgTable(
     ...timestamps,
   },
   (t) => [index("comebacks_date_idx").on(t.status, t.date), index("comebacks_group_idx").on(t.groupId)],
+);
+
+// ---------- Concerts and tours (D14, D-129) ----------
+
+export const tourStatusEnum = pgEnum("tour_status", ["draft", "review", "published"]);
+export const concertStatusEnum = pgEnum("concert_status", CONCERT_STATUSES);
+export const concertSourceEnum = pgEnum("concert_source", CONCERT_SOURCES);
+
+const sourced = {
+  sourceKind: concertSourceEnum("source_kind").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  /** The day staff compared the entry with the source; required before publishing. */
+  checkedOn: date("checked_on", { mode: "string" }),
+};
+
+/** A tour in Europe. Dates come only from official sources (CLAUDE.md). */
+export const tours = pgTable(
+  "tours",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Page address; stays the same when the name changes. */
+    slug: text("slug").notNull().unique(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id),
+    name: jsonb("name").$type<Localized>().notNull(),
+    description: jsonb("description").$type<Localized>(),
+    /** Ticket prices in words, as the seller gives them. */
+    prices: jsonb("prices").$type<Localized>(),
+    ...sourced,
+    status: tourStatusEnum("status").notNull().default("draft"),
+    review: jsonb("review").$type<Review>(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** The dates as followers last heard them, so publishing again tells only what changed. */
+    announced: jsonb("announced").$type<AnnouncedDate[]>(),
+    /** E-mails about changes sent after publishing. */
+    corrections: integer("corrections").notNull().default(0),
+    updatedBy: uuid("updated_by").references(() => staffUsers.id),
+    ...timestamps,
+  },
+  (t) => [index("tours_group_idx").on(t.groupId)],
+);
+
+export const tourDates = pgTable(
+  "tour_dates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tourId: uuid("tour_id")
+      .notNull()
+      .references(() => tours.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    /** "HH:MM" local time, when known; the time zone follows the country. */
+    time: text("time"),
+    country: text("country").$type<ConcertCountry>().notNull(),
+    city: jsonb("city").$type<Localized>().notNull(),
+    venue: text("venue").notNull(),
+    address: text("address").notNull().default(""),
+    status: concertStatusEnum("status").notNull(),
+    /** Official sellers only. */
+    tickets: jsonb("tickets").$type<{ name: string; url: string }[]>().notNull().default([]),
+    /** When sales open, Bulgarian time. */
+    sales: jsonb("sales").$type<ConcertSale[]>().notNull().default([]),
+    ...sourced,
+    ...timestamps,
+  },
+  (t) => [index("tour_dates_date_idx").on(t.date), index("tour_dates_tour_idx").on(t.tourId)],
 );
 
 // ---------- Polls and quizzes in KUMMIE Magazine (M4 part 4, D-087, D-088) ----------
