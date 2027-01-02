@@ -14,6 +14,7 @@ import { createSecretBox } from "../auth/crypto";
 import { timeStep, totpCode } from "../auth/totp";
 import { createDatabase, type DatabaseHandle } from "../db/client";
 import {
+  documentSequences,
   orderEvents,
   orderLines,
   orders,
@@ -256,9 +257,13 @@ describe.skipIf(!safe)("Withdrawal and returns (D-070) on PostgreSQL", () => {
     );
 
     // The last unit: the delivery goes back too and the order ends as refunded.
+    // From here on return orders are numbered in the owner's range (D-134).
+    await handle.db
+      .insert(documentSequences)
+      .values({ series: "return_order", firstNumber: 9_000_000_001, lastNumber: 9_000_000_000 });
     await call("POST", `/orders/${order.orderId}/returns`, { ...one, courier: "boxnow" }, order.key);
     list = (await staff("GET", "/admin-api/hub/returns")).json() as ReturnList;
-    const second = list.items.find((r) => r.number === "RET-0002");
+    const second = list.items.find((r) => r.number === "RET-9000000001");
     await staff("POST", `/admin-api/hub/returns/${second?.id}/received`, {});
     list = (
       await staff("PUT", `/admin-api/hub/returns/${second?.id}/decision`, {

@@ -1,5 +1,5 @@
 import { ApiRequestError, NumberingRangeInput, type NumberingSeries } from "@kummie/contracts";
-import { formatDocNumber } from "@kummie/core";
+import { formatDocNumber, isOwnSeries } from "@kummie/core";
 import { useEffect, useState } from "react";
 import { api, useAdmin } from "./context";
 
@@ -51,8 +51,16 @@ export function NumberingSettings() {
       setItems((await api.saveNumbering(series, checked.data)).items);
       say(t("admin.saved"));
     } catch (e) {
-      const overlap = e instanceof ApiRequestError && e.body?.error === "range_overlap";
-      say(t(overlap ? "admin.numberingOverlap" : "admin.numberingSaveFailed"));
+      const code = e instanceof ApiRequestError ? e.body?.error : null;
+      say(
+        t(
+          code === "range_overlap"
+            ? "admin.numberingOverlap"
+            : code === "range_used"
+              ? "admin.numberingUsed"
+              : "admin.numberingSaveFailed",
+        ),
+      );
     }
   }
 
@@ -65,6 +73,12 @@ export function NumberingSettings() {
         const size = (s.endNumber ?? 9_999_999_999) - (s.firstNumber ?? 1) + 1;
         return (
           <div key={s.series} className="stack">
+            {s.series === "order" ? (
+              <>
+                <h2>{t("admin.numberingOwnTitle")}</h2>
+                <p className="note">{t("admin.numberingOwnLead")}</p>
+              </>
+            ) : null}
             <h3>{t(`admin.numberingSeries.${s.series}`)}</h3>
             {s.series === "debit_note" ? <p className="note">{t("admin.numberingDebitNote")}</p> : null}
             {s.locked ? <p className="note">{t("admin.numberingLocked")}</p> : null}
@@ -89,10 +103,15 @@ export function NumberingSettings() {
                 />
               </div>
             </div>
-            {s.lastIssued ? (
+            {isOwnSeries(s.series) && !s.firstNumber ? (
+              <p className="note">
+                {s.lastIssued ? `${t("admin.numberingOwnLast", { last: s.lastIssued })} ` : ""}
+                {t(s.series === "delivery" ? "admin.numberingDeliveryDefault" : "admin.numberingOwnDefault")}
+              </p>
+            ) : s.lastIssued ? (
               <p className="note">
                 {t("admin.numberingState", {
-                  last: formatDocNumber(s.lastIssued),
+                  last: isOwnSeries(s.series) ? s.lastIssued : formatDocNumber(s.lastIssued),
                   remaining: s.remaining.toLocaleString("bg-BG"),
                 })}
               </p>

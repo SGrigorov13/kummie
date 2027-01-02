@@ -27,6 +27,7 @@ import { addWorkingDays, businessDay, estimateDelivery } from "@kummie/core";
 import sharp from "sharp";
 import {
   batches,
+  documentSequences,
   orderEvents,
   orderLines,
   orders,
@@ -342,6 +343,10 @@ describe.skipIf(!safe)("M2 operations with the test partners on PostgreSQL", () 
       true,
     );
     expect(wrong.statusCode).toBe(422);
+    // Deliveries get our own number once the owner gives them a range (D-134).
+    await handle.db
+      .insert(documentSequences)
+      .values({ series: "delivery", firstNumber: 8_000_000_001, lastNumber: 8_000_000_000 });
     const queue = (
       await call(
         "POST",
@@ -353,6 +358,8 @@ describe.skipIf(!safe)("M2 operations with the test partners on PostgreSQL", () 
     const parcel = queue.items.find((o) => o.id === id)?.parcel;
     expect(parcel?.carrier).toBe("fake");
     expect(await status(id)).toBe("packed");
+    const packed = await call("GET", `/admin-api/hub/orders/${id}/packing-slip`, undefined, true);
+    expect(packed.json().deliveryNumber).toBe("8000000001");
     const label = await call("GET", `/admin-api/hub/parcels/${parcel?.id}/label`, undefined, true);
     expect(label.headers["content-type"]).toBe("application/pdf");
 
@@ -369,7 +376,13 @@ describe.skipIf(!safe)("M2 operations with the test partners on PostgreSQL", () 
     const deliveries = async (query: string) =>
       (await call("GET", `/admin-api/deliveries?${query}`, undefined, true)).json().items;
     const [delivery] = await deliveries(`show=open&q=${parcel?.trackingNumber}`);
-    expect(delivery).toMatchObject({ orderId: id, status: "handed_over", deliveredAt: null });
+    expect((await deliveries("show=open&q=8000000001"))[0]?.id).toBe(delivery.id);
+    expect(delivery).toMatchObject({
+      orderId: id,
+      number: "8000000001",
+      status: "handed_over",
+      deliveredAt: null,
+    });
     expect(delivery.expectedBy).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(await deliveries("show=delivered")).toEqual([]);
     expect(await deliveries("show=open&q=nope")).toEqual([]);

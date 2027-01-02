@@ -20,6 +20,7 @@ export function PackingSlipPrint({ slip }: { slip: PackingSlip }) {
         <strong className="print-slip__brand">KUMMIE</strong>
         <h1>{t("packingSlip.title")}</h1>
         <p>{t("packingSlip.order", { number: slip.orderNumber, date })}</p>
+        {slip.deliveryNumber ? <p>{t("packingSlip.delivery", { number: slip.deliveryNumber })}</p> : null}
         <p>
           {t("packingSlip.for", { name: slip.recipient.name, city: slip.recipient.city })},{" "}
           {t(`country.${slip.recipient.country}` as MessageKey)}

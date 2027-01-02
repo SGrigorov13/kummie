@@ -46,6 +46,7 @@ import {
 import { orderNumber, type OrderRow, type Tx } from "../shop/basics";
 import { queueStatusEmail } from "../shop/lifecycle";
 import { orderLink, transition } from "../shop/orders";
+import { nextOwnNumber } from "../shop/own-numbers";
 import { enqueue } from "../jobs/outbox";
 import { t } from "@kummie/i18n";
 
@@ -700,6 +701,7 @@ export async function packOrder(deps: OperationsDeps, orderId: string, input: Pa
         throw new OperationsError("not_allowed", "Changed meanwhile");
       await tx.insert(parcels).values({
         id: parcelId,
+        number: await nextOwnNumber(tx, "delivery"),
         orderId,
         carrier: carrier.name,
         trackingNumber: label.trackingNumber,
@@ -821,8 +823,12 @@ export async function packingSlip(deps: OperationsDeps, orderId: string): Promis
     return [{ title: lines.find((l) => l.productId === productId)?.title ?? "", info, warnings }];
   });
   const site = `${deps.webUrl.replace(/\/$/, "")}/${locale}`;
+  const [parcel] = queued.parcel
+    ? await db.select({ number: parcels.number }).from(parcels).where(eq(parcels.id, queued.parcel.id))
+    : [];
   return {
     orderNumber: orderNumber(order.seq),
+    deliveryNumber: parcel?.number ? String(parcel.number) : null,
     orderedAt: (order.paidAt ?? order.createdAt).toISOString(),
     locale,
     recipient: { name: order.address.name, city: order.address.city, country: order.country },
