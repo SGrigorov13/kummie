@@ -1,4 +1,4 @@
-import { NumberingRangeInput, type NumberingSeries } from "@kummie/contracts";
+import { ApiRequestError, NumberingRangeInput, type NumberingSeries } from "@kummie/contracts";
 import { formatDocNumber } from "@kummie/core";
 import { useEffect, useState } from "react";
 import { api, useAdmin } from "./context";
@@ -7,14 +7,14 @@ import { api, useAdmin } from "./context";
 const LOW_SHARE = 0.05;
 
 /**
- * Settings → Company → Document numbering (D-067): the accountant's range for each series, set
- * before the first document and locked after it.
+ * Settings → Company → Document numbering (D-067, D-131): the owner's range for each series. Until a
+ * series has its own, it shares the numbers of another; after its first document only the end moves.
  */
 export function NumberingSettings() {
   const { t } = useAdmin();
   const [items, setItems] = useState<NumberingSeries[] | null>(null);
   const [drafts, setDrafts] = useState<Record<string, { first: string; end: string }>>({});
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{ series: NumberingSeries["series"]; text: string } | null>(null);
 
   useEffect(() => {
     api.getNumbering().then((list) => {
@@ -36,20 +36,23 @@ export function NumberingSettings() {
   if (!items) return <p>{t("admin.loading")}</p>;
 
   async function save(series: NumberingSeries["series"]) {
+    const say = (text: string) => setMessage({ series, text });
     const draft = drafts[series];
     const checked = NumberingRangeInput.safeParse({
-      firstNumber: Number(draft?.first),
+      // A series that started without a range started from 1.
+      firstNumber: Number(draft?.first || (items?.find((s) => s.series === series)?.locked ? 1 : 0)),
       endNumber: Number(draft?.end),
     });
     if (!checked.success) {
-      setMessage(t("admin.numberingSaveFailed"));
+      say(t("admin.numberingSaveFailed"));
       return;
     }
     try {
       setItems((await api.saveNumbering(series, checked.data)).items);
-      setMessage(t("admin.saved"));
-    } catch {
-      setMessage(t("admin.numberingSaveFailed"));
+      say(t("admin.saved"));
+    } catch (e) {
+      const overlap = e instanceof ApiRequestError && e.body?.error === "range_overlap";
+      say(t(overlap ? "admin.numberingOverlap" : "admin.numberingSaveFailed"));
     }
   }
 
@@ -63,37 +66,29 @@ export function NumberingSettings() {
         return (
           <div key={s.series} className="stack">
             <h3>{t(`admin.numberingSeries.${s.series}`)}</h3>
-            {s.locked ? (
-              <p>
-                {s.firstNumber && s.endNumber
-                  ? `${formatDocNumber(s.firstNumber)} – ${formatDocNumber(s.endNumber)}. `
-                  : `${t("admin.numberingDefault")} `}
-                {t("admin.numberingLocked")}
-              </p>
-            ) : (
-              <div className="grid-2">
-                <div className="field">
-                  <label htmlFor={`num-${s.series}-first`}>{t("admin.numberingFirst")}</label>
-                  <input
-                    id={`num-${s.series}-first`}
-                    inputMode="numeric"
-                    value={draft.first}
-                    onChange={(e) =>
-                      setDrafts({ ...drafts, [s.series]: { ...draft, first: e.target.value } })
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor={`num-${s.series}-end`}>{t("admin.numberingEnd")}</label>
-                  <input
-                    id={`num-${s.series}-end`}
-                    inputMode="numeric"
-                    value={draft.end}
-                    onChange={(e) => setDrafts({ ...drafts, [s.series]: { ...draft, end: e.target.value } })}
-                  />
-                </div>
+            {s.series === "debit_note" ? <p className="note">{t("admin.numberingDebitNote")}</p> : null}
+            {s.locked ? <p className="note">{t("admin.numberingLocked")}</p> : null}
+            <div className="grid-2">
+              <div className="field">
+                <label htmlFor={`num-${s.series}-first`}>{t("admin.numberingFirst")}</label>
+                <input
+                  id={`num-${s.series}-first`}
+                  inputMode="numeric"
+                  value={s.locked && !draft.first ? "1" : draft.first}
+                  readOnly={s.locked}
+                  onChange={(e) => setDrafts({ ...drafts, [s.series]: { ...draft, first: e.target.value } })}
+                />
               </div>
-            )}
+              <div className="field">
+                <label htmlFor={`num-${s.series}-end`}>{t("admin.numberingEnd")}</label>
+                <input
+                  id={`num-${s.series}-end`}
+                  inputMode="numeric"
+                  value={draft.end}
+                  onChange={(e) => setDrafts({ ...drafts, [s.series]: { ...draft, end: e.target.value } })}
+                />
+              </div>
+            </div>
             {s.lastIssued ? (
               <p className="note">
                 {t("admin.numberingState", {
@@ -101,25 +96,27 @@ export function NumberingSettings() {
                   remaining: s.remaining.toLocaleString("bg-BG"),
                 })}
               </p>
-            ) : !s.locked && !s.firstNumber ? (
+            ) : s.sharedWith ? (
+              <p className="note">
+                {t("admin.numberingShared", { series: t(`admin.numberingSeries.${s.sharedWith}`) })}
+              </p>
+            ) : !s.firstNumber ? (
               <p className="note">{t("admin.numberingDefault")}</p>
             ) : null}
-            {s.remaining < size * LOW_SHARE ? (
+            {!s.sharedWith && s.remaining < size * LOW_SHARE ? (
               <p className="warning" role="alert">
                 {t("admin.numberingLow")}
               </p>
             ) : null}
-            {s.locked ? null : (
-              <div className="row">
-                <button type="button" className="btn" onClick={() => save(s.series)}>
-                  {t("admin.save")}
-                </button>
-              </div>
-            )}
+            <div className="row">
+              <button type="button" className="btn btn--secondary" onClick={() => save(s.series)}>
+                {t("admin.save")}
+              </button>
+            </div>
+            {message?.series === s.series ? <p role="status">{message.text}</p> : null}
           </div>
         );
       })}
-      {message ? <p role="status">{message}</p> : null}
     </section>
   );
 }

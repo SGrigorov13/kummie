@@ -1,3 +1,4 @@
+import { DOCUMENT_SERIES } from "@kummie/core";
 import { z } from "zod";
 import { ShippingCountry } from "./account";
 import { Country, Localized, Sourcing } from "./catalogue";
@@ -109,10 +110,10 @@ export const EMPTY_COMPANY_SETTINGS: CompanySettings = {
 
 // ---------- Document numbering ranges (D-067) ----------
 
-export const DocumentSeries = z.enum(["receipt", "invoice"]);
+export const DocumentSeries = z.enum(DOCUMENT_SERIES);
 export type DocumentSeries = z.infer<typeof DocumentSeries>;
 
-/** One numbering series as the admin sees it. A range can be set only before its first document. */
+/** One numbering series as the admin sees it. After its first document only the end can move. */
 export const NumberingSeries = z.object({
   series: DocumentSeries,
   firstNumber: z.number().int().nullable(),
@@ -122,6 +123,8 @@ export const NumberingSeries = z.object({
   /** Numbers left in the range. */
   remaining: z.number().int(),
   locked: z.boolean(),
+  /** Without its own range the numbers come from this series (D-131). */
+  sharedWith: DocumentSeries.nullable(),
 });
 export type NumberingSeries = z.infer<typeof NumberingSeries>;
 export const NumberingList = z.object({ items: z.array(NumberingSeries) });

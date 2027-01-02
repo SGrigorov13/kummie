@@ -59,6 +59,9 @@ h1 {
   background: transparent;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
 .link-button {
   min-height: 44px;
   padding: 0 calc(var(--kum-space) * 2);

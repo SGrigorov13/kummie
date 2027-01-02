@@ -5,7 +5,7 @@ import {
   NumberingList,
   NumberingRangeInput,
 } from "@kummie/contracts";
-import { MAX_DOC_NUMBER, normaliseMarkets } from "@kummie/core";
+import { MAX_DOC_NUMBER, normaliseMarkets, numberingSeries, overlappingSeries } from "@kummie/core";
 import { count, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
@@ -28,15 +28,17 @@ export async function loadCompanySettings(db: Database): Promise<CompanySettings
   });
 }
 
-/** Both numbering series with their range and how much of it is left (D-067). */
+/** Every numbering series with its range and how much of it is left (D-067, D-131). */
 export async function loadNumbering(db: Database): Promise<NumberingList> {
   const rows = await db.select().from(documentSequences);
   const issued = await db
     .select({ series: salesDocuments.series, n: count() })
     .from(salesDocuments)
     .groupBy(salesDocuments.series);
+  const ranges = Object.fromEntries(rows.map((r) => [r.series, r]));
   return {
     items: DocumentSeries.options.map((series) => {
+      const source = numberingSeries(series, ranges);
       const row = rows.find((r) => r.series === series);
       const docs = issued.find((i) => i.series === series)?.n ?? 0;
       const first = row?.firstNumber ?? null;
@@ -49,6 +51,7 @@ export async function loadNumbering(db: Database): Promise<NumberingList> {
         lastIssued: docs > 0 ? (row?.lastNumber ?? null) : null,
         remaining: Math.max(0, (end ?? MAX_DOC_NUMBER) - next + 1),
         locked: docs > 0,
+        sharedWith: source === series ? null : source,
       };
     }),
   };
@@ -85,7 +88,7 @@ export function settingsRoutes({ db }: AdminDeps): FastifyPluginAsyncZod {
       async (request, reply) => {
         const { series } = request.params;
         const { firstNumber, endNumber } = request.body;
-        const changed = await db.transaction(async (tx) => {
+        const refused = await db.transaction(async (tx) => {
           // Lock the series row (or create it) so no document is numbered while the range changes.
           await tx.insert(documentSequences).values({ series, lastNumber: 0 }).onConflictDoNothing();
           await tx.select().from(documentSequences).where(eq(documentSequences.series, series)).for("update");
@@ -93,17 +96,37 @@ export function settingsRoutes({ db }: AdminDeps): FastifyPluginAsyncZod {
             .select({ n: count() })
             .from(salesDocuments)
             .where(eq(salesDocuments.series, series));
-          if ((issued?.n ?? 0) > 0) return false;
+          const rows = await tx.select().from(documentSequences);
+          const ranges = Object.fromEntries(rows.map((r) => [r.series, r]));
+          const clash = overlappingSeries(series, firstNumber, endNumber, ranges);
+          if (clash) return { clash };
+          if ((issued?.n ?? 0) > 0) {
+            // Numbers are in use: the range may only get longer or shorter at its end.
+            const row = ranges[series];
+            if (!row || firstNumber !== (row.firstNumber ?? 1) || endNumber < row.lastNumber)
+              return { locked: true };
+            await tx
+              .update(documentSequences)
+              .set({ firstNumber, endNumber })
+              .where(eq(documentSequences.series, series));
+            return null;
+          }
           await tx
             .update(documentSequences)
             .set({ firstNumber, endNumber, lastNumber: firstNumber - 1 })
             .where(eq(documentSequences.series, series));
-          return true;
+          return null;
         });
-        if (!changed) {
+        if (refused?.clash) {
+          return reply.code(409).send({
+            error: "range_overlap",
+            message: `The range shares numbers with the series "${refused.clash}"`,
+          });
+        }
+        if (refused) {
           return reply.code(409).send({
             error: "range_locked",
-            message: "Documents of this series exist; the range can no longer change",
+            message: "Documents of this series exist; only the end of the range can change",
           });
         }
         await audit(db, request.staff?.id ?? null, "settings.numbering_set", "settings", series, {

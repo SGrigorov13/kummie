@@ -31,6 +31,67 @@ export function isValidNumberRange(first: number, last: number): boolean {
 }
 
 /**
+ * The numbering series the owner controls in the admin (D-131). `receipt` is the чл. 52о sale
+ * document, `return_invoice` the credit note for goods the customer sent back.
+ */
+export const DOCUMENT_SERIES = [
+  "receipt",
+  "storno",
+  "invoice",
+  "credit_note",
+  "debit_note",
+  "return_invoice",
+] as const;
+export type DocumentSeries = (typeof DOCUMENT_SERIES)[number];
+
+/** Without its own range a series takes its numbers from this one. Null: starts from 1 by itself. */
+const SHARED_WITH: Record<DocumentSeries, DocumentSeries | null> = {
+  receipt: null,
+  storno: "receipt",
+  invoice: null,
+  credit_note: "invoice",
+  debit_note: "invoice",
+  return_invoice: "credit_note",
+};
+
+type SeriesRange = { firstNumber: number | null; endNumber: number | null };
+
+/** The series a document's number really comes from: its own when it has a range, else the shared. */
+export function numberingSeries(
+  series: DocumentSeries,
+  ranges: Partial<Record<DocumentSeries, SeriesRange>>,
+): DocumentSeries {
+  const shared = SHARED_WITH[series];
+  return shared === null || ranges[series]?.firstNumber ? series : numberingSeries(shared, ranges);
+}
+
+const rootOf = (series: DocumentSeries): DocumentSeries => {
+  const shared = SHARED_WITH[series];
+  return shared === null ? series : rootOf(shared);
+};
+
+/**
+ * The series whose range would give out the same number twice: invoices and their notes may not
+ * share a number, nor may sale documents and their storno. A base series without a range counts as
+ * the whole span from 1, so it gets its own range first.
+ */
+export function overlappingSeries(
+  series: DocumentSeries,
+  first: number,
+  last: number,
+  ranges: Partial<Record<DocumentSeries, SeriesRange>>,
+): DocumentSeries | null {
+  return (
+    DOCUMENT_SERIES.find((other) => {
+      if (other === series || rootOf(other) !== rootOf(series)) return false;
+      const range = ranges[other];
+      if (!range?.firstNumber && SHARED_WITH[other] !== null) return false;
+      return first <= (range?.endNumber ?? MAX_DOC_NUMBER) && last >= (range?.firstNumber ?? 1);
+    }) ?? null
+  );
+}
+
+/**
  * Last day (Sofia) on which a customer may still ask for an invoice for a sale paid on `paidDay`
  * (ЗДДС чл. 113, ал. 4: an invoice within 5 days of the tax event; the number of days is a setting).
  */

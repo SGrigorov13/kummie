@@ -1,4 +1,6 @@
 import {
+  AdminDelivery,
+  AdminDeliveryList,
   BatchDetail,
   BatchList,
   BatchOrdered,
@@ -6,6 +8,7 @@ import {
   BatchShipped,
   MarginReport,
   DamageInput,
+  DeliveryFilter,
   HandOverInput,
   HandOverResult,
   IdParams,
@@ -55,6 +58,7 @@ import {
   writeHubAddress,
   type OperationsDeps,
 } from "../operations/service";
+import { checkDelivery, listDeliveries } from "../operations/deliveries";
 import { ACCEPTED_TYPES } from "../media/images";
 import { marginCsv, marginReport, setBatchCosts } from "../reports/margin";
 import { decideReturn, listReturns, markReturnReceived, refundReturn, ReturnError } from "../returns/service";
@@ -718,6 +722,29 @@ export function operationsRoutes(deps: AdminDeps & { operations: OperationsDeps 
           .header("cache-control", "no-store")
           .send(Buffer.from(label.pdf));
       },
+    );
+
+    // ---------- Доставки (D-131) ----------
+
+    app.get(
+      "/admin-api/deliveries",
+      {
+        preHandler: hubStaff,
+        schema: {
+          querystring: z.object({ show: DeliveryFilter.default("open"), q: z.string().max(80).default("") }),
+          response: { 200: AdminDeliveryList },
+        },
+      },
+      async (request) => ({ items: await listDeliveries(db, request.query) }),
+    );
+
+    app.post(
+      "/admin-api/deliveries/:id/check",
+      {
+        preHandler: hubStaff,
+        schema: { params: IdParams, response: { 200: AdminDelivery, 404: ApiError, 409: ApiError } },
+      },
+      async (request) => checkDelivery(operations, request.params.id),
     );
 
     app.post(

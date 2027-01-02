@@ -3,7 +3,7 @@ import type { OrderStatus } from "@kummie/contracts";
 import { t, type MessageKey, type Locale } from "@kummie/i18n";
 import { and, eq, inArray } from "drizzle-orm";
 import { kummiesLedger, orders, payments, refunds } from "../db/schema";
-import { issueRefundDocuments } from "../documents/issue";
+import { assertRefundNumbers, issueRefundDocuments } from "../documents/issue";
 import { restoreForOrder } from "../kummies/service";
 import { revokeReferralReward } from "../referrals/service";
 import { enqueue } from "../jobs/outbox";
@@ -103,6 +103,12 @@ async function cancel(deps: ShopDeps, order: OrderRow, actor: string, note: stri
     .where(and(eq(payments.orderId, order.id), inArray(payments.status, ["captured", "authorized"])));
   if (!payment?.providerPaymentId)
     throw new StatusChangeError("refund_failed", "No captured payment to refund");
+  // No free document number: stop before the money moves (D-131).
+  try {
+    await assertRefundNumbers(db, order.id, "cancelled");
+  } catch (error) {
+    throw new StatusChangeError("refund_failed", error instanceof Error ? error.message : String(error));
+  }
   const idempotencyKey = `refund:${order.id}:full`;
   let providerRefund: { refundId: string; status: "succeeded" | "pending" | "failed" };
   try {
