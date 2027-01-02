@@ -1,6 +1,6 @@
 import type { AdminDelivery, CompanySettings, DeliveryFilter } from "@kummie/contracts";
 import { addWorkingDays, businessDay } from "@kummie/core";
-import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or } from "drizzle-orm";
 import { loadCompanySettings } from "../admin/settings-routes";
 import type { Database } from "../db/client";
 import { orders, parcels } from "../db/schema";
@@ -13,6 +13,7 @@ const WITH_COURIER: readonly string[] = ["handed_over", "out_for_delivery"];
 const FIELDS = {
   parcel: {
     id: parcels.id,
+    number: parcels.number,
     orderId: parcels.orderId,
     carrier: parcels.carrier,
     trackingNumber: parcels.trackingNumber,
@@ -29,6 +30,7 @@ type Row = {
   parcel: Pick<
     typeof parcels.$inferSelect,
     | "id"
+    | "number"
     | "orderId"
     | "carrier"
     | "trackingNumber"
@@ -49,6 +51,7 @@ function toDelivery(row: Row, company: CompanySettings, now: Date): AdminDeliver
     : null;
   return {
     id: parcel.id,
+    number: parcel.number === null ? null : String(parcel.number),
     orderId: parcel.orderId,
     orderNumber: orderNumber(row.seq),
     carrier: parcel.carrier,
@@ -86,7 +89,8 @@ export async function listDeliveries(
         q
           ? or(
               ilike(parcels.trackingNumber, `%${q}%`),
-              digits && digits.length < 10 ? sql`${orders.seq} = ${Number(digits)}` : undefined,
+              digits && digits.length <= 12 ? eq(orders.seq, Number(digits)) : undefined,
+              digits && digits.length <= 12 ? eq(parcels.number, Number(digits)) : undefined,
             )
           : undefined,
       ),

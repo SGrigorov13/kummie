@@ -11,7 +11,7 @@ import {
   ProductImportReport,
   SalesReadiness,
   Staff,
-  type DocumentSeries,
+  type NumberSeries,
   type NumberingRangeInput,
   type ProductInput,
 } from "./admin";
@@ -129,7 +129,7 @@ export function createAdminClient({
       call("PUT", "/admin-api/settings/company", CompanySettings, settings),
     /** Numbering ranges of the documents (D-067); a range is locked after its first document. */
     getNumbering: () => call("GET", "/admin-api/settings/numbering", NumberingList),
-    saveNumbering: (series: DocumentSeries, range: NumberingRangeInput) =>
+    saveNumbering: (series: NumberSeries, range: NumberingRangeInput) =>
       call("PUT", `/admin-api/settings/numbering/${series}`, NumberingList, range),
     listProducts: (q?: string) =>
       call("GET", `/admin-api/products${q ? `?q=${encodeURIComponent(q)}` : ""}`, AdminProductList),

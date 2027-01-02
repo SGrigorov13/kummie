@@ -97,6 +97,7 @@ export function Deliveries({ onOpenOrder }: { onOpenOrder: ((id: string) => void
                   )}
                 </td>
                 <td>
+                  {d.number ? <div>№ {d.number}</div> : null}
                   {d.carrier} · {d.trackingNumber}
                 </td>
                 <td>

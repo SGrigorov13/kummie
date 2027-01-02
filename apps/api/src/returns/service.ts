@@ -8,6 +8,7 @@ import { orderLines, orders, returnLines, returns } from "../db/schema";
 import { enqueue } from "../jobs/outbox";
 import { readHubAddress } from "../operations/service";
 import { orderNumber, type OrderRow, type Tx } from "../shop/basics";
+import { nextOwnNumber } from "../shop/own-numbers";
 import { orderLink, type ShopDeps } from "../shop/orders";
 import { PartialRefundError, refundUnits } from "../shop/partial-refund";
 import { withdrawalInfo } from "./view";
@@ -45,9 +46,12 @@ export async function requestReturn(deps: Deps, order: OrderRow, request: Return
   const company = await loadCompanySettings(db);
   const today = businessDay(new Date());
   await db.transaction(async (tx) => {
+    const ownNumber = await nextOwnNumber(tx, "return_order");
     const [ret] = await tx
       .insert(returns)
+      .overridingSystemValue()
       .values({
+        ...(ownNumber === null ? {} : { seq: ownNumber }),
         orderId: order.id,
         courier: request.courier,
         reason: request.reason,

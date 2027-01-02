@@ -60,6 +60,7 @@ import { ComplaintError, fileCustomerComplaint } from "../complaints/service";
 import { rateOrder, RatingError } from "../ratings/service";
 import { requestReturn, ReturnError } from "../returns/service";
 import { InvoiceNotPossible, NumberRangeExhausted } from "../documents/issue";
+import { nextOwnNumber } from "./own-numbers";
 import {
   confirmFreeOrder,
   orderDetail,
@@ -376,9 +377,12 @@ export function shopRoutes(deps: ShopDeps): FastifyPluginAsyncZod {
                 lines.map((l) => ({ variantId: l.variantId, qty: l.qty })),
               );
             }
+            const ownNumber = await nextOwnNumber(tx, "order");
             const [created] = await tx
               .insert(orders)
+              .overridingSystemValue()
               .values({
+                ...(ownNumber === null ? {} : { seq: ownNumber }),
                 customerId: customer?.id ?? null,
                 accessKey: key,
                 cartId: cart.id,

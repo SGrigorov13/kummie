@@ -136,6 +136,7 @@ function OrderParcels({ order }: { order: AdminOrder }) {
       <ul>
         {items.map((d) => (
           <li key={d.id}>
+            {d.number ? `№ ${d.number} · ` : ""}
             {d.carrier} · {d.trackingNumber} · {t(`admin.deliveries.status.${d.status}`)}
           </li>
         ))}

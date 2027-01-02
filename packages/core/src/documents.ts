@@ -44,6 +44,16 @@ export const DOCUMENT_SERIES = [
 ] as const;
 export type DocumentSeries = (typeof DOCUMENT_SERIES)[number];
 
+/**
+ * Our own numbers that are not tax documents: orders (KUM-…), deliveries and return orders (RET-…)
+ * (D-134). They may have gaps, and past the end of their range they go on, because a used-up range
+ * must never stop a customer from ordering or returning.
+ */
+export const OWN_SERIES = ["order", "delivery", "return_order"] as const;
+export type OwnSeries = (typeof OWN_SERIES)[number];
+export const isOwnSeries = (series: string): series is OwnSeries =>
+  (OWN_SERIES as readonly string[]).includes(series);
+
 /** Without its own range a series takes its numbers from this one. Null: starts from 1 by itself. */
 const SHARED_WITH: Record<DocumentSeries, DocumentSeries | null> = {
   receipt: null,
