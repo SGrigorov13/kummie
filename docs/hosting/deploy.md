@@ -26,12 +26,9 @@
 2. **Ключ за качване** — на твоя компютър:
    `ssh-keygen -t ed25519 -f $HOME\.ssh\kummie_deploy -C "github-deploy"` (без парола на ключа).
    Публичния ключ (`kummie_deploy.pub`) — cPanel → SSH Access → Import Key → Authorize.
-3. **Тайни в GitHub** — Settings → Environments → нова среда `production`. Не включвай „Required
-   reviewers“: тогава и сутрешното копие на базата ще чака ръчно одобрение. В нея Secrets:
+3. **Тайни в GitHub** — Settings → Environments → нова среда `production`. В нея Secrets:
    - `BULINFO_SSH_KEY` — съдържанието на частния ключ `kummie_deploy`;
-   - `BULINFO_KNOWN_HOSTS` — резултатът от `ssh-keyscan -p 1022 87.121.18.11`;
-   - `BACKUP_PASSPHRASE` — дълга фраза за криптиране на копията на базата. **Запиши я в
-     мениджъра на пароли** — без нея копието не може да се отвори.
+   - `BULINFO_KNOWN_HOSTS` — резултатът от `ssh-keyscan -p 1022 87.121.18.11`.
 4. **Две Node приложения** — cPanel → Setup Node.js App → Create Application, и за двете Node
    **24.24.0**, режим Production:
    - kummie.eu: Application root `apps/web`, Application URL `kummie.eu`, Startup file `app.js`;
@@ -60,6 +57,22 @@
    ```
    cd ~/apps/api && /opt/alt/alt-nodejs24/root/usr/bin/node current/dist/staff.js --email <твоят имейл> --name "Слави" --role admin
    ```
+8. **Копия на базата в Hetzner** (Storage Box, Германия, D-130). Правим го заедно, преди първия истински
+   потребител:
+   1. При поръчката избери място в **Германия**. В настройките включи „SSH Support“ (порт 23) и достъпа от
+      външни мрежи, и пусни автоматични снимки (snapshots), ако планът ги има.
+   2. На сървъра, през SSH, ключ само за копията:
+      `ssh-keygen -t ed25519 -f ~/.ssh/kummie_backup -N "" -C "kummie-backup"`.
+      Публичният ключ `~/.ssh/kummie_backup.pub` се добавя в Storage Box.
+   3. Отпечатъкът на Hetzner: `ssh-keyscan -p 23 <хост> >> ~/.ssh/known_hosts`. Сравняваме го с този в
+      документацията на Hetzner.
+   4. Файл `~/.kummie-backup.env` с два реда: `STORAGE_BOX=<потребител>@<хост>` и
+      `BACKUP_PASSPHRASE=<дълга фраза>`, после `chmod 600 ~/.kummie-backup.env`. **Запиши фразата в мениджъра
+      на пароли**: без нея копието не може да се отвори. Данните за достъп не се пращат в чата и не влизат в GitHub.
+   5. Проба: `bash ~/apps/deploy/backup-db.sh` не показва нищо, а в Storage Box има `kummie-db/kummie-ДАТА.dump.gpg`.
+      След това правим едно пробно възстановяване в празна база.
+
+   За проверка тогава: дали Bulinfo пуска изходяща връзка по порт 23 и дали на сървъра има `gpg` и `sftp`.
 
 ## 2. Всяко качване
 
@@ -81,11 +94,12 @@ GitHub → Actions → **Deploy to Bulinfo** → Run workflow (клон `main`) 
 ## 4. Копия на базата
 
 - Всяка нощ в 03:30 сървърът прави копие в `~/backups/` и пази 30 дни.
-- Всяка сутрин в 06:15 (българско време) GitHub взима най-новото, криптира го с
-  `BACKUP_PASSPHRASE` и го пази 30 дни като файл в Actions → „Database copy off the server“.
+- Веднага след това сървърът криптира копието и го праща направо в Hetzner Storage Box в Германия, папка
+  `kummie-db`, където също стои 30 дни. Личните данни не минават през GitHub (D-130).
+- Ако пращането не успее, cron изпраща имейл с причината. Копието на сървъра остава.
 - Плюс JetBackup на Bulinfo — 7 дни.
 
-**Възстановяване** (само с мен): свали файла от Actions, после
+**Възстановяване** (само с мен): свали файла от Storage Box, после
 `gpg --decrypt kummie-ДАТА.dump.gpg > kummie.dump` и
 `pg_restore --clean --no-owner -d <DATABASE_URL> kummie.dump`.
 

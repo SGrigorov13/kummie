@@ -38,7 +38,7 @@ Checked by the owner in cPanel (task D3). These are the values the deploy (task 
 | Node.js | 14.21.3, 16.20.2, 18.20.8, 19.9.0, 20.20.2, 22.24.0, **24.24.0** — we use **24.24.0** for web and API; no applications created yet |
 | Cron | no jobs yet; Cron Email is the owner's real address, so **every job writes output only on an error** (otherwise each 5-minute run would send an e-mail) |
 | Photos (`MEDIA_DIR`) | **`/storage/kummieeu/kummie-media`** — created, empty; outside every document root and release folder (D-061) |
-| Backups | JetBackup 5: full incremental copies every day at about 08:30, kept 7 days; our nightly `pg_dump` kept 30 days and copied off the server |
+| Backups | JetBackup 5: full incremental copies every day at about 08:30, kept 7 days; our nightly `pg_dump` kept 30 days and copied encrypted to Hetzner, Germany (D-130) |
 | Data centre | Sofia, Bulgaria |
 
 ## Owner actions before the first upload
