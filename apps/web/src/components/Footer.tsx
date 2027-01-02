@@ -36,7 +36,7 @@ function Column({
 
 /**
  * Rendered on every page, Teen included: the six legal pages (CLAUDE.md), payment & delivery and
- * cookies. The trader's data is on "За нас", one click away (document 2, step 2.4).
+ * cookies. The trader's data is on "Контакти", one click away (document 2, step 2.4).
  */
 export function Footer({ locale }: { locale: Locale }) {
   return (
@@ -69,6 +69,7 @@ export function Footer({ locale }: { locale: Locale }) {
             { path: "/calendar", label: "calendar" },
             { path: "/club", label: "club" },
             { path: "/about", label: "about" },
+            { path: "/contacts", label: "contacts" },
           ]}
         />
         <Column

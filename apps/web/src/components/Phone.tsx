@@ -214,6 +214,7 @@ function MenuSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           {link("/legal/delivery", t("deliveryPage"))}
           {link("/legal/complaints", t("menu.help"))}
           {link("/about", t("about"))}
+          {link("/contacts", t("contacts"))}
         </ul>
       </nav>
       {cart && !shopHidden ? (

@@ -46,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/legal/delivery",
     "/legal/cookies",
     "/about",
+    "/contacts",
   ])
     out.push(...entry(same(path)));
   for (const path of ["/magazine", "/teen"]) out.push(...entry(bgEn(path)));
