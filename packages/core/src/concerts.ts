@@ -177,7 +177,9 @@ export function tourProblems(tour: TourDraft, now = new Date()): TourProblem[] {
   ];
 }
 
-type Followed = Pick<TourDateDraft, "date" | "time" | "country" | "city" | "venue" | "status">;
+/** What followers plan by. */
+export type Followed = Pick<TourDateDraft, "date" | "time" | "country" | "city" | "venue" | "status">;
+export type AnnouncedDate = Followed & { id: string };
 
 /**
  * Dates followers hear about after a published tour is saved: new ones, and those with another day,

@@ -136,7 +136,7 @@ export default async function TourPageView({ params }: Props) {
             · {concertDay(tour.checkedOn)}
           </p>
           <div className="row">
-            <FollowButton groupId={tour.groupId} />
+            <FollowButton groupId={tour.groupId} groupName={tour.groupName} />
             {tour.groupPage ? (
               <Link className="btn btn--secondary btn--small" href={href(locale, `/groups/${tour.groupId}`)}>
                 {t(locale, "concert.groupPage")}

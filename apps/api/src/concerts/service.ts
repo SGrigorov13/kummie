@@ -10,6 +10,7 @@ import {
   saleStart,
   slugify,
   tourProblems,
+  type AnnouncedDate,
 } from "@kummie/core";
 import { t, type Locale } from "@kummie/i18n";
 import { and, asc, desc, eq, gte, inArray, lt, notInArray } from "drizzle-orm";
@@ -334,12 +335,14 @@ export async function saveTour(
   await db.transaction(async (tx) => {
     const before = await datesOf(tx, id);
     await writeDates(tx, id, input.dates, now);
-    const changed = live ? changedDates(before, await datesOf(tx, id), businessDay(now)) : [];
+    const after = await datesOf(tx, id);
+    const changed = live ? changedDates(before, after, businessDay(now)) : [];
     const [updated] = await tx
       .update(tours)
       .set({
         ...factsOf(input),
         corrections: changed.length ? row.corrections + 1 : row.corrections,
+        ...(live && { announced: announcedDates(after) }),
         updatedBy: editor?.id ?? null,
         updatedAt: now,
       })
@@ -360,7 +363,22 @@ export async function submitTour(db: Database, id: string, now = new Date()) {
   return toAdmin(db, await load(db, id), now);
 }
 
-/** Publishes the tour and e-mails the group's followers once. */
+/** The facts followers hear about, as they are now. */
+const announcedDates = (dates: readonly DateRow[]): AnnouncedDate[] =>
+  dates.map(({ id, date, time, country, city, venue, status }) => ({
+    id,
+    date,
+    time,
+    country,
+    city,
+    venue,
+    status,
+  }));
+
+/**
+ * Publishes the tour and e-mails the group's followers once. Taken down and published again, they
+ * hear only about dates that are new or different since the last e-mail.
+ */
 export async function publishTour(
   db: Database,
   id: string,
@@ -372,11 +390,19 @@ export async function publishTour(
   const dates = await datesOf(db, id);
   const problems = tourProblems({ ...row, dates }, now);
   if (problems.length) throw new TourError("has_problems", "The tour is not complete", problems);
+  const today = businessDay(now);
+  const again = row.announced !== null;
+  const news = row.announced
+    ? changedDates(row.announced, dates, today)
+    : dates.filter((d) => d.date >= today && d.status !== "cancelled");
+  const corrections = row.corrections + (again && news.length ? 1 : 0);
   await db.transaction(async (tx) => {
     const [updated] = await tx
       .update(tours)
       .set({
         status: "published",
+        announced: announcedDates(dates),
+        corrections,
         review: null,
         publishedAt: row.publishedAt ?? now,
         updatedBy: editor?.id ?? null,
@@ -384,9 +410,7 @@ export async function publishTour(
       })
       .where(and(eq(tours.id, id), inArray(tours.status, ["draft", "review"])))
       .returning();
-    // Taken down and back up: the first announcement's keys stop repeats.
-    const ahead = dates.filter((d) => d.date >= businessDay(now) && d.status !== "cancelled");
-    if (updated) await queueTourEmails(tx, updated, ahead, webUrl, 0, now);
+    if (updated) await queueTourEmails(tx, updated, news, webUrl, again ? corrections : 0, now);
   });
   return toAdmin(db, await load(db, id), now);
 }

@@ -225,6 +225,13 @@
       "when": 1798844826894,
       "tag": "0031_concerts",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798869893867,
+      "tag": "0032_tours_announced",
+      "breakpoints": true
     }
   ]
 }
