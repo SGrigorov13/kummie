@@ -1,6 +1,6 @@
 import type { AdminDelivery, CompanySettings, DeliveryFilter } from "@kummie/contracts";
 import { addWorkingDays, businessDay } from "@kummie/core";
-import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { loadCompanySettings } from "../admin/settings-routes";
 import type { Database } from "../db/client";
 import { orders, parcels } from "../db/schema";
@@ -91,7 +91,12 @@ export async function listDeliveries(
           : undefined,
       ),
     )
-    .orderBy(desc(parcels.createdAt))
+    .orderBy(
+      // Problems, then the longest on their way: with many open parcels the late ones are never cut off.
+      ...(query.show === "problem"
+        ? [desc(eq(parcels.status, "exception")), asc(parcels.handedOverAt)]
+        : [desc(parcels.createdAt)]),
+    )
     .limit(300);
   const company = await loadCompanySettings(db);
   const items = rows.map((r) => toDelivery(r, company, now));

@@ -247,6 +247,11 @@ textarea {
   min-height: 88px;
   resize: vertical;
 }
+/* Shown for information: not for typing. */
+input[readonly] {
+  border-style: dashed;
+  background: var(--kum-paper);
+}
 input[type="checkbox"] {
   min-height: auto;
   width: 20px;
