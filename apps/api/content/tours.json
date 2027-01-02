@@ -17,7 +17,7 @@
       "prices": {
         "bg": "Берлин: от 74,50 € по данни на залата",
         "en": "Berlin: from €74.50, according to the venue",
-        "ro": "Berlin: de la 74,50 €, conform sălii"
+        "ro": "Berlin: de la 74,50 €, preț anunțat de sală"
       },
       "sourceKind": "group",
       "sourceUrl": "https://aespaworldtour.com",
@@ -246,7 +246,7 @@
       "description": {
         "bg": "Европейската част от световното турне на ENHYPEN: седем концерта в пет града, от 24 февруари до 9 март 2027 г. В Берлин и Лондон групата свири по две вечери.",
         "en": "The European leg of ENHYPEN's world tour: seven shows in five cities, from 24 February to 9 March 2027. Berlin and London get two nights each.",
-        "ro": "Partea europeană a turneului mondial ENHYPEN: șapte concerte în cinci orașe, între 24 februarie și 9 martie 2027. La Berlin și la Londra sunt câte două seri."
+        "ro": "Partea europeană a turneului mondial ENHYPEN: șapte concerte în cinci orașe, între 24 februarie și 9 martie 2027. La Berlin și la Londra, grupul cântă câte două seri."
       },
       "prices": null,
       "sourceKind": "group",
@@ -430,7 +430,7 @@
       "description": {
         "bg": "Три концерта на BABYMONSTER в Европа от световното им турне: Лондон на 31 март, Брюксел на 2 април и Амстердам на 4 април 2027 г.",
         "en": "Three BABYMONSTER shows in Europe on their world tour: London on 31 March, Brussels on 2 April and Amsterdam on 4 April 2027.",
-        "ro": "Trei concerte BABYMONSTER în Europa, parte din turneul lor mondial: Londra pe 31 martie, Bruxelles pe 2 aprilie și Amsterdam pe 4 aprilie 2027."
+        "ro": "Trei concerte BABYMONSTER în Europa, parte din turneul mondial al grupului: la Londra pe 31 martie, la Bruxelles pe 2 aprilie și la Amsterdam pe 4 aprilie 2027."
       },
       "prices": null,
       "sourceKind": "seller",
@@ -522,12 +522,12 @@
       "description": {
         "bg": "Европейската част от турнето на ATEEZ: десет концерта в седем града, от 31 март до 17 април 2027 г. В Лондон, Лион и Берлин има по две вечери.",
         "en": "The European leg of ATEEZ's tour: ten shows in seven cities, from 31 March to 17 April 2027. London, Lyon and Berlin get two nights each.",
-        "ro": "Partea europeană a turneului ATEEZ: zece concerte în șapte orașe, între 31 martie și 17 aprilie 2027. La Londra, Lyon și Berlin sunt câte două seri."
+        "ro": "Partea europeană a turneului ATEEZ: zece concerte în șapte orașe, între 31 martie și 17 aprilie 2027. La Londra, la Lyon și la Berlin, grupul cântă câte două seri."
       },
       "prices": {
         "bg": "Берлин: от 81,75 € по данни на залата",
         "en": "Berlin: from €81.75, according to the venue",
-        "ro": "Berlin: de la 81,75 €, conform sălii"
+        "ro": "Berlin: de la 81,75 €, preț anunțat de sală"
       },
       "sourceKind": "seller",
       "sourceUrl": "https://www.aegpresents.co.uk/ateez-2027/",
@@ -1055,12 +1055,12 @@
       "description": {
         "bg": "Фен концертите на EVNNE в Европа през февруари 2027 г. В по-скъпите пакети влизат и срещи с групата, например Hi-Touch. Тук са само датите, които сме потвърдили.",
         "en": "EVNNE's fan concerts in Europe in February 2027. The higher ticket tiers also include time with the group, such as Hi-Touch. Only the dates we have confirmed are listed here.",
-        "ro": "Concertele EVNNE pentru fani în Europa, în februarie 2027. Pachetele mai scumpe includ și momente cu grupul, de exemplu Hi-Touch. Aici sunt doar datele pe care le-am confirmat."
+        "ro": "Concertele EVNNE pentru fani în Europa, în februarie 2027. Pachetele mai scumpe includ și momente cu grupul, de exemplu Hi-Touch. Aici apar doar concertele pe care le-am confirmat."
       },
       "prices": {
         "bg": "Варшава и Амстердам: от 45 до 325 € без таксата на продавача",
         "en": "Warsaw and Amsterdam: €45 to €325, excluding the seller's fee",
-        "ro": "Varșovia și Amsterdam: între 45 și 325 €, fără taxa vânzătorului"
+        "ro": "Varșovia și Amsterdam: între 45 și 325 €, fără comisionul vânzătorului"
       },
       "sourceKind": "seller",
       "sourceUrl": "https://my.weezevent.com/evnne-one-take-tour-budapest",
@@ -1174,12 +1174,12 @@
       "description": {
         "bg": "Второто световно турне на 1VERSE минава през клубове в Европа през януари и февруари 2027 г. Концертът в Хелзинки е само за навършили 18 години. Тук са само датите, които сме потвърдили.",
         "en": "1VERSE's second world tour plays clubs across Europe in January and February 2027. The Helsinki show is for ages 18 and over only. Only the dates we have confirmed are listed here.",
-        "ro": "Al doilea turneu mondial 1VERSE trece prin cluburi din Europa în ianuarie și februarie 2027. Concertul de la Helsinki este doar pentru persoane de cel puțin 18 ani. Aici sunt doar datele pe care le-am confirmat."
+        "ro": "Al doilea turneu mondial 1VERSE trece prin cluburi din Europa în ianuarie și februarie 2027. Concertul de la Helsinki este doar pentru persoane care au împlinit 18 ani. Aici apar doar concertele pe care le-am confirmat."
       },
       "prices": {
         "bg": "Берлин: 60 € по данни на залата",
         "en": "Berlin: €60, according to the venue",
-        "ro": "Berlin: 60 €, conform sălii"
+        "ro": "Berlin: 60 €, preț anunțat de sală"
       },
       "sourceKind": "seller",
       "sourceUrl": "https://www.moiio.co/event/cmwvvk3g300092un1o3qr3z28",
@@ -1339,7 +1339,7 @@
       "description": {
         "bg": "KATSEYE се връщат в Европа с голям концерт на открито в Хамбург на 17 август 2027 г.",
         "en": "KATSEYE return to Europe with a large open-air concert in Hamburg on 17 August 2027.",
-        "ro": "KATSEYE revin în Europa cu un concert mare în aer liber la Hamburg, pe 17 august 2027."
+        "ro": "KATSEYE revine în Europa cu un concert mare în aer liber la Hamburg, pe 17 august 2027."
       },
       "prices": null,
       "sourceKind": "seller",
