@@ -593,7 +593,7 @@ export const en: Messages = {
   "email.complaintClosed.subject": "Answer to complaint {number}",
   "email.complaintClosed.resolved": "Hi {name},\n\nYour complaint No. {number} is accepted.\n\n{outcome}",
   "email.complaintClosed.rejected":
-    "Hi {name},\n\nWe reviewed your complaint No. {number} and cannot accept it.\n\nReason: {outcome}\n\nIf you disagree, you can contact the Bulgarian Consumer Protection Commission (kzp.bg) or the EU online dispute resolution platform.",
+    "Hi {name},\n\nWe reviewed your complaint No. {number} and cannot accept it.\n\nReason: {outcome}\n\nIf you disagree, you can contact the Bulgarian Consumer Protection Commission (kzp.bg).",
   "admin.complaints": "Complaints",
   "admin.complaints.lead":
     "Complaints register (Consumer Protection Act, art. 127). Each complaint has a number and a one-month deadline; we e-mail you 7 days and 1 day before it and on the last day.",
