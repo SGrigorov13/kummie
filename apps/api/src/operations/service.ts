@@ -845,6 +845,20 @@ async function allParcelsAt(tx: Tx, orderId: string, status: "out_for_delivery" 
   return rows.length > 0 && rows.every((r) => done.includes(r.status));
 }
 
+/** True when the order's problem came from the courier after its last parcel had left. */
+async function stoppedOnTheWay(tx: Tx, orderId: string) {
+  const [last] = await tx
+    .select({ type: orderEvents.type, from: orderEvents.fromStatus })
+    .from(orderEvents)
+    .where(and(eq(orderEvents.orderId, orderId), eq(orderEvents.toStatus, "exception")))
+    .orderBy(desc(orderEvents.at))
+    .limit(1);
+  return (
+    last?.type === "carrier_exception" &&
+    (last.from === "handed_to_carrier" || last.from === "out_for_delivery")
+  );
+}
+
 /** "Изпратихме част от поръчката" with what is inside and the tracking number (D-073). */
 async function queuePartialEmail(
   deps: OperationsDeps,
@@ -968,6 +982,15 @@ export async function trackParcel(
     ) {
       // An order made of parts moves on only when its parcels all got there (D-073).
       await advance(deps, tx, order, next);
+    } else if (
+      order.status === "exception" &&
+      next === "delivered" &&
+      (await stoppedOnTheWay(tx, order.id)) &&
+      (await allParcelsAt(tx, order.id, next))
+    ) {
+      // The courier solved its own problem: the order is not stuck with it.
+      await transition(tx, order, next, "system", "operations", { trackingNumber: parcel.trackingNumber });
+      await queueStatusEmail(deps, tx, order, next);
     }
     changed = true;
   });

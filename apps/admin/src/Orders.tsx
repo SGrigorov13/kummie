@@ -119,7 +119,6 @@ export function Orders({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-/** One order: lines, totals, addresses, payments, refunds, full history and the status change. */
 /** The order's parcels and where they are; the whole list is in "Доставки" (D-131). */
 function OrderParcels({ order }: { order: AdminOrder }) {
   const { t } = useAdmin();
@@ -145,6 +144,7 @@ function OrderParcels({ order }: { order: AdminOrder }) {
   );
 }
 
+/** One order: lines, totals, addresses, payments, refunds, full history and the status change. */
 export function OrderDetailView({ id, onClose }: { id: string; onClose: () => void }) {
   const { t, locale, staff } = useAdmin();
   const [order, setOrder] = useState<AdminOrder | null>(null);

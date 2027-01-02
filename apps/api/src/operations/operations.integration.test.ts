@@ -27,6 +27,7 @@ import { addWorkingDays, businessDay, estimateDelivery } from "@kummie/core";
 import sharp from "sharp";
 import {
   batches,
+  orderEvents,
   orderLines,
   orders,
   parcels,
@@ -383,6 +384,22 @@ describe.skipIf(!safe)("M2 operations with the test partners on PostgreSQL", () 
     );
     clock = new Date("2026-11-26T13:00:00Z"); // label + 26 h
     await runOperations(operations, clock);
+    expect(await status(id)).toBe("delivered");
+
+    // A parcel that had a problem with the courier and arrived after all takes its order along (D-131).
+    await handle.db.update(parcels).set({ status: "exception" }).where(eq(parcels.id, delivery.id));
+    await handle.db.update(orders).set({ status: "exception" }).where(eq(orders.id, id));
+    const problem = (type: string, from: "packed" | "handed_to_carrier") =>
+      handle.db
+        .insert(orderEvents)
+        .values({ orderId: id, type, fromStatus: from, toStatus: "exception", actor: "system" });
+    await problem("carrier_exception", "packed"); // a part had not left yet: stays for the staff
+    await call("POST", `/admin-api/deliveries/${delivery.id}/check`, {}, true);
+    expect(await status(id)).toBe("exception");
+    await handle.db.update(parcels).set({ status: "exception" }).where(eq(parcels.id, delivery.id));
+    await problem("carrier_exception", "handed_to_carrier");
+    expect((await deliveries("show=problem")).map((d: { id: string }) => d.id)).toEqual([delivery.id]);
+    await call("POST", `/admin-api/deliveries/${delivery.id}/check`, {}, true);
     expect(await status(id)).toBe("delivered");
 
     // The customer saw every step by e-mail and sees the tracking number.
