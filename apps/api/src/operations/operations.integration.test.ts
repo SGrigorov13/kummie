@@ -27,8 +27,10 @@ import { addWorkingDays, businessDay, estimateDelivery } from "@kummie/core";
 import sharp from "sharp";
 import {
   batches,
+  orderEvents,
   orderLines,
   orders,
+  parcels,
   payments,
   productCompliance,
   products,
@@ -363,12 +365,41 @@ describe.skipIf(!safe)("M2 operations with the test partners on PostgreSQL", () 
     );
     expect(handed.statusCode).toBe(200);
     expect(await status(id)).toBe("handed_to_carrier");
+    // Admin → Доставки (D-131).
+    const deliveries = async (query: string) =>
+      (await call("GET", `/admin-api/deliveries?${query}`, undefined, true)).json().items;
+    const [delivery] = await deliveries(`show=open&q=${parcel?.trackingNumber}`);
+    expect(delivery).toMatchObject({ orderId: id, status: "handed_over", deliveredAt: null });
+    expect(delivery.expectedBy).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(await deliveries("show=delivered")).toEqual([]);
+    expect(await deliveries("show=open&q=nope")).toEqual([]);
+    const checked = await call("POST", `/admin-api/deliveries/${delivery.id}/check`, {}, true);
+    expect(checked.json().lastTrackedAt).toBeTruthy();
+    // The button uses the real clock, this test its own: let the regular round ask again.
+    await handle.db.update(parcels).set({ lastTrackedAt: null }).where(eq(parcels.id, delivery.id));
+    expect((await call("GET", "/admin-api/deliveries")).statusCode).toBe(401);
     // Once with the courier, the parcel's packing list is no longer available at the hub.
     expect((await call("GET", `/admin-api/hub/orders/${id}/packing-slip`, undefined, true)).statusCode).toBe(
       409,
     );
     clock = new Date("2026-11-26T13:00:00Z"); // label + 26 h
     await runOperations(operations, clock);
+    expect(await status(id)).toBe("delivered");
+
+    // A parcel that had a problem with the courier and arrived after all takes its order along (D-131).
+    await handle.db.update(parcels).set({ status: "exception" }).where(eq(parcels.id, delivery.id));
+    await handle.db.update(orders).set({ status: "exception" }).where(eq(orders.id, id));
+    const problem = (type: string, from: "packed" | "handed_to_carrier") =>
+      handle.db
+        .insert(orderEvents)
+        .values({ orderId: id, type, fromStatus: from, toStatus: "exception", actor: "system" });
+    await problem("carrier_exception", "packed"); // a part had not left yet: stays for the staff
+    await call("POST", `/admin-api/deliveries/${delivery.id}/check`, {}, true);
+    expect(await status(id)).toBe("exception");
+    await handle.db.update(parcels).set({ status: "exception" }).where(eq(parcels.id, delivery.id));
+    await problem("carrier_exception", "handed_to_carrier");
+    expect((await deliveries("show=problem")).map((d: { id: string }) => d.id)).toEqual([delivery.id]);
+    await call("POST", `/admin-api/deliveries/${delivery.id}/check`, {}, true);
     expect(await status(id)).toBe("delivered");
 
     // The customer saw every step by e-mail and sees the tracking number.

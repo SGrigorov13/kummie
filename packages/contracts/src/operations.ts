@@ -250,11 +250,43 @@ export type PackInput = z.infer<typeof PackInput>;
 export const HandOverInput = z.object({ trackingNumber: z.string().trim().min(1).max(80) });
 export const HandOverResult = z.object({ orderNumber: z.string(), trackingNumber: z.string() });
 
+export const ParcelStatus = z.enum([
+  "labelled",
+  "handed_over",
+  "out_for_delivery",
+  "delivered",
+  "exception",
+  "cancelled",
+]);
+export const DeliveryFilter = z.enum(["open", "problem", "delivered", "all"]);
+export type DeliveryFilter = z.infer<typeof DeliveryFilter>;
+
+/** One parcel in Admin → Доставки (D-131): no name, phone or street, so the hub role may see it. */
+export const AdminDelivery = z.object({
+  id: z.string(),
+  orderId: z.string(),
+  orderNumber: z.string(),
+  carrier: z.string(),
+  trackingNumber: z.string(),
+  country: z.string(),
+  city: z.string(),
+  status: ParcelStatus,
+  handedOverAt: z.string().nullable(),
+  deliveredAt: z.string().nullable(),
+  lastTrackedAt: z.string().nullable(),
+  /** Last day by the courier's working days (Admin → Фирма), once it has the parcel. */
+  expectedBy: z.string().nullable(),
+  late: z.boolean(),
+});
+export type AdminDelivery = z.infer<typeof AdminDelivery>;
+export const AdminDeliveryList = z.object({ items: z.array(AdminDelivery) });
+export type AdminDeliveryList = z.infer<typeof AdminDeliveryList>;
+
 /** What the customer sees once the parcel is with the courier. */
 export const ParcelTracking = z.object({
   carrier: z.string(),
   trackingNumber: z.string(),
-  status: z.enum(["labelled", "handed_over", "out_for_delivery", "delivered", "exception", "cancelled"]),
+  status: ParcelStatus,
   /** What is inside — an order can come in parts (D-073). */
   lines: z.array(z.object({ title: z.string(), version: z.string(), qty: z.number().int() })),
 });

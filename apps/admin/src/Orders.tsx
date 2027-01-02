@@ -1,5 +1,6 @@
 import {
   ApiRequestError,
+  type AdminDelivery,
   type AdminOrder,
   type AdminOrderSummary,
   type OrderStatus,
@@ -115,6 +116,31 @@ export function Orders({ onOpen }: { onOpen: (id: string) => void }) {
         </table>
       )}
     </div>
+  );
+}
+
+/** The order's parcels and where they are; the whole list is in "Доставки" (D-131). */
+function OrderParcels({ order }: { order: AdminOrder }) {
+  const { t } = useAdmin();
+  const [items, setItems] = useState<AdminDelivery[]>([]);
+  useEffect(() => {
+    api.deliveries("all", order.number).then(
+      (r) => setItems(r.items.filter((d) => d.orderId === order.id)),
+      () => setItems([]),
+    );
+  }, [order]);
+  if (items.length === 0) return null;
+  return (
+    <>
+      <h2>{t("admin.deliveries")}</h2>
+      <ul>
+        {items.map((d) => (
+          <li key={d.id}>
+            {d.carrier} · {d.trackingNumber} · {t(`admin.deliveries.status.${d.status}`)}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -302,6 +328,7 @@ export function OrderDetailView({ id, onClose }: { id: string; onClose: () => vo
         {staff.role === "admin" && canIssueInvoice(order) ? (
           <IssueInvoice order={order} onIssued={setOrder} />
         ) : null}
+        <OrderParcels order={order} />
         <h2>{t("admin.order.payments")}</h2>
         <ul>
           {order.payments.map((p, i) => (

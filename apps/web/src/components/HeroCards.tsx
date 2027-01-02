@@ -15,6 +15,7 @@ import Link from "next/link";
 import { href } from "@/lib/paths";
 import { Price } from "./Price";
 import { ProductPhoto } from "./ProductShot";
+import { ReferFriends } from "./ReferFriends";
 import { ReferLink } from "./ReferLink";
 import { ShopOnly } from "./ShopOnly";
 import { LangTag } from "./StaffText";
@@ -34,7 +35,9 @@ function ReferralCard({ card, locale }: { card: Extract<HeroCard, { kind: "refer
             eager
             className="hero-card__photo"
           />
-        ) : null}
+        ) : (
+          <ReferFriends className="hero-card__photo" />
+        )}
         <span className="star-badge">
           <Star className="star-badge__star" />
           <span className="star-badge__text">

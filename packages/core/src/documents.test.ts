@@ -5,6 +5,8 @@ import {
   invoiceRequestUntil,
   isValidNumberRange,
   napAuditXml,
+  numberingSeries,
+  overlappingSeries,
   receiptQrContent,
   sofiaDateTime,
   toWindows1251,
@@ -134,5 +136,28 @@ describe("toWindows1251", () => {
     expect([...toWindows1251("Аа Яя €„“")]).toEqual([0xc0, 0xe0, 0x20, 0xdf, 0xff, 0x20, 0x88, 0x84, 0x93]);
     expect([...toWindows1251("KUM-1")]).toEqual([75, 85, 77, 45, 49]);
     expect([...toWindows1251("中")]).toEqual([0x3f]);
+  });
+});
+
+describe("the owner's own number series (D-131)", () => {
+  const ranges = {
+    invoice: { firstNumber: 2_000_000_001, endNumber: 2_999_999_999 },
+    credit_note: { firstNumber: 3_000_000_001, endNumber: 3_999_999_999 },
+  };
+
+  it("shares numbers until a series gets its own range", () => {
+    expect(numberingSeries("storno", {})).toBe("receipt");
+    expect(numberingSeries("return_invoice", {})).toBe("invoice");
+    expect(numberingSeries("return_invoice", ranges)).toBe("credit_note");
+    expect(numberingSeries("debit_note", ranges)).toBe("invoice");
+    expect(numberingSeries("credit_note", ranges)).toBe("credit_note");
+  });
+
+  it("refuses a range that could repeat a number", () => {
+    expect(overlappingSeries("debit_note", 3_500_000_000, 4_000_000_000, ranges)).toBe("credit_note");
+    expect(overlappingSeries("debit_note", 4_000_000_001, 4_999_999_999, ranges)).toBeNull();
+    // Sale documents without a range start from 1 and reach the end, so they go first.
+    expect(overlappingSeries("storno", 5_000_000_001, 5_999_999_999, ranges)).toBe("receipt");
+    expect(overlappingSeries("receipt", 1, 999_999_999, ranges)).toBeNull();
   });
 });

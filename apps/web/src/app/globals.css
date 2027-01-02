@@ -703,6 +703,189 @@ code {
   font-size: 20px;
 }
 
+/* The "Доведи приятел" drawing: 4.8 seconds of motion, then still. */
+.kum-friends {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[data-replay] .kum-friends * {
+  animation-name: none !important;
+}
+.kum-friends .blink,
+.kum-friends .n1,
+.kum-friends .n2,
+.kum-friends .e {
+  transform-box: fill-box;
+}
+.kum-friends g[class],
+.kum-friends rect[class] {
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-iteration-count: var(--c, 1);
+  animation-duration: calc(4.8s / var(--c, 1));
+}
+.kum-friends .ha {
+  --c: 6;
+  animation-name: kf-ha;
+  transform-box: view-box;
+  transform-origin: 108px 262px;
+}
+.kum-friends .hb {
+  --c: 3;
+  animation-name: kf-hb;
+  transform-box: view-box;
+  transform-origin: 199px 210px;
+}
+.kum-friends .hc {
+  --c: 3;
+  animation-name: kf-hc;
+  transform-box: view-box;
+  transform-origin: 289px 262px;
+}
+.kum-friends .wave {
+  --c: 4;
+  animation-name: kf-wave;
+  transform-box: view-box;
+  transform-origin: 367px 356px;
+}
+.kum-friends .pull {
+  animation-name: kf-pull;
+  transform-box: view-box;
+  transform-origin: 87px 387px;
+}
+.kum-friends .blink {
+  --c: 2;
+  animation-name: kf-blink;
+  transform-origin: center;
+}
+.kum-friends .b2 {
+  --c: 1;
+}
+.kum-friends .rock {
+  --c: 2;
+  animation-name: kf-rock;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.kum-friends .tw {
+  --c: 2;
+  animation-name: kf-tw;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.kum-friends .n1 {
+  --c: 2;
+  animation-name: kf-note;
+}
+.kum-friends .n2 {
+  --c: 2;
+  animation-name: kf-note2;
+}
+.kum-friends .e {
+  --c: 8;
+  animation-name: kf-eq;
+  transform-origin: center;
+}
+.kum-friends .e1,
+.kum-friends .e4 {
+  --c: 6;
+  animation-name: kf-eq2;
+}
+.kum-friends .e2 {
+  --c: 10;
+}
+@keyframes kf-ha {
+  50% {
+    transform: rotate(-5deg) translateY(3px);
+  }
+}
+@keyframes kf-hb {
+  30% {
+    transform: rotate(-5deg);
+  }
+  65% {
+    transform: rotate(3deg) translateY(-3px);
+  }
+}
+@keyframes kf-hc {
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes kf-wave {
+  30% {
+    transform: rotate(-7deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes kf-pull {
+  8% {
+    transform: none;
+  }
+  26% {
+    transform: translate(3px, -42px) rotate(8deg);
+  }
+  40% {
+    transform: translate(1px, -38px) rotate(-7deg);
+  }
+  54% {
+    transform: translate(3px, -42px) rotate(7deg);
+  }
+  72%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kf-blink {
+  0%,
+  42%,
+  50%,
+  100% {
+    transform: none;
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes kf-rock {
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes kf-tw {
+  50% {
+    transform: scale(0.55);
+  }
+}
+@keyframes kf-note {
+  40% {
+    transform: translate(-5px, -12px) rotate(-10deg);
+  }
+}
+@keyframes kf-note2 {
+  60% {
+    transform: translate(5px, -10px) rotate(10deg);
+  }
+}
+@keyframes kf-eq {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+@keyframes kf-eq2 {
+  50% {
+    transform: scaleY(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kum-friends g[class],
+  .kum-friends rect[class] {
+    animation: none !important;
+  }
+}
+
 /* "+60 KUMMIES" on a star, upright for reading. */
 .star-badge {
   position: relative;

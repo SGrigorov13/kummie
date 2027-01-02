@@ -59,6 +59,9 @@ h1 {
   background: transparent;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
 .link-button {
   min-height: 44px;
   padding: 0 calc(var(--kum-space) * 2);
@@ -243,6 +246,11 @@ textarea {
 textarea {
   min-height: 88px;
   resize: vertical;
+}
+/* Shown for information: not for typing. */
+input[readonly] {
+  border-style: dashed;
+  background: var(--kum-paper);
 }
 input[type="checkbox"] {
   min-height: auto;
