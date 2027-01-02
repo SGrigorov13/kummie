@@ -2516,6 +2516,21 @@ html:has(.sheet[open]) {
   gap: calc(var(--kum-space) * 4);
   margin-bottom: calc(var(--kum-space) * 8);
 }
+@media (max-width: 767px) {
+  /* One row to slide, out to the edges of the screen. */
+  .tour-cards {
+    grid-auto-flow: column;
+    grid-auto-columns: 78%;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .tour-card {
+    scroll-snap-align: start;
+  }
+}
 .tour-card {
   position: relative;
   display: grid;
@@ -2623,8 +2638,9 @@ html:has(.sheet[open]) {
   gap: calc(var(--kum-space) * 3) calc(var(--kum-space) * 6);
   margin-block: calc(var(--kum-space) * 8);
   padding: calc(var(--kum-space) * 6);
+  border: 1px solid var(--kum-hairline);
   border-radius: var(--kum-radius-md);
-  background: var(--kum-spotlight);
+  background: var(--kum-white);
 }
 .tour-shop :is(h2, p) {
   margin: 0;

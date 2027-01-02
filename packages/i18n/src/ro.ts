@@ -914,6 +914,8 @@ export const ro: RoMessages = {
   // ---- Groups, Ask KUMMIE ----
   follow: "+ Urmărește",
   following: "Urmărești",
+  followGroup: "Urmărește {group}",
+  followingGroup: "Urmărești {group}",
   editorialCheck: "Așteaptă verificarea redacției",
   calendarNote:
     "Datele vin din surse oficiale, iar la fiecare scrie de unde. Uneori se schimbă; dacă urmărești grupul, îți scriem.",

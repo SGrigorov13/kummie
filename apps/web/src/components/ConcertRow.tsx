@@ -137,9 +137,12 @@ export function ConcertRow({
         </p>
       </div>
       <div className="concert__action">
-        <span className={`concert__status concert__status--${c.status}`}>
-          {t(locale, `concert.status.${c.status}`)}
-        </span>
+        {/* After the day "on sale" or "sold out" is no longer true; what did not happen still is. */}
+        {!past || c.status === "cancelled" || c.status === "postponed" ? (
+          <span className={`concert__status concert__status--${c.status}`}>
+            {t(locale, `concert.status.${c.status}`)}
+          </span>
+        ) : null}
         {past ? null : <Action concert={c} locale={locale} />}
       </div>
     </article>

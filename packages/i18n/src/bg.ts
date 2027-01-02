@@ -1199,6 +1199,7 @@ export const bg = {
   "admin.review.returned": "Върната",
   "admin.review.fixed": "Поправена, за преглед",
   "admin.review.returnedOn": "Върната на {date}",
+  "admin.review.returnedOnTour": "Върнато на {date}",
   "admin.review.fixedOn": "Поправена на {date}",
   "admin.review.markFixed": "Поправено е",
   "admin.review.liveHint": "Сега е на сайта. Ако я върнеш, се сваля, докато я одобриш отново.",
@@ -1722,6 +1723,8 @@ export const bg = {
   // ---- Groups and calendar ----
   follow: "+ Следвай",
   following: "Следваш",
+  followGroup: "Следвай {group}",
+  followingGroup: "Следваш {group}",
   editorialCheck: "Чака редакторска проверка",
   calendarNote:
     "Датите са от официални източници — при всеки запис е посочено откъде. Понякога се променят; ако следваш групата, ще ти пишем.",
