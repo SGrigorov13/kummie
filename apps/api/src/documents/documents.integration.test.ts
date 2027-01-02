@@ -187,24 +187,25 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
       endNumber: 2_000_000_004,
     });
     expect(res.statusCode).toBe(200);
-    expect(res.json().items).toEqual([
-      {
-        series: "receipt",
-        firstNumber: null,
-        endNumber: null,
-        lastIssued: null,
-        remaining: 9_999_999_999,
-        locked: false,
-      },
-      {
-        series: "invoice",
-        firstNumber: 2_000_000_001,
-        endNumber: 2_000_000_004,
-        lastIssued: null,
-        remaining: 4,
-        locked: false,
-      },
-    ]);
+    const series = Object.fromEntries(res.json().items.map((i: { series: string }) => [i.series, i]));
+    expect(Object.keys(series)).toHaveLength(6);
+    expect(series.receipt).toMatchObject({ firstNumber: null, lastIssued: null, remaining: 9_999_999_999 });
+    expect(series.invoice).toEqual({
+      series: "invoice",
+      firstNumber: 2_000_000_001,
+      endNumber: 2_000_000_004,
+      lastIssued: null,
+      remaining: 4,
+      locked: false,
+      sharedWith: null,
+    });
+    expect(series.storno.sharedWith).toBe("receipt");
+    expect(series.return_invoice.sharedWith).toBe("invoice");
+    const overlap = await admin("PUT", "/admin-api/settings/numbering/credit_note", {
+      firstNumber: 2_000_000_003,
+      endNumber: 2_000_000_009,
+    });
+    expect(overlap.json().error).toBe("range_overlap");
     expect((await call("GET", "/admin-api/settings/numbering")).statusCode).toBe(401);
   });
 
@@ -425,7 +426,11 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
       .where(eq(documentSequences.series, "invoice"));
     expect(seq?.lastNumber).toBe(2_000_000_004);
     const numbering = (await call("GET", "/admin-api/settings/numbering", undefined, staff, ADMIN)).json();
-    expect(numbering.items[1]).toMatchObject({ locked: true, lastIssued: 2_000_000_004, remaining: 0 });
+    expect(numbering.items.find((i: { series: string }) => i.series === "invoice")).toMatchObject({
+      locked: true,
+      lastIssued: 2_000_000_004,
+      remaining: 0,
+    });
     expect(
       (
         await call(
@@ -438,11 +443,17 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
       ).json().error,
     ).toBe("range_locked");
 
-    // A wider range (set directly here; in real life a new series agreed with the accountant).
-    await handle.db
-      .update(documentSequences)
-      .set({ endNumber: 2_000_000_010 })
-      .where(eq(documentSequences.series, "invoice"));
+    // The owner moves the end of the range; the numbers go on from the last one.
+    const range = (endNumber: number) =>
+      call(
+        "PUT",
+        "/admin-api/settings/numbering/invoice",
+        { firstNumber: 2_000_000_001, endNumber },
+        staff,
+        ADMIN,
+      );
+    expect((await range(2_000_000_003)).json().error).toBe("range_locked");
+    expect((await range(2_000_000_010)).statusCode).toBe(200);
     const issued = await call("POST", `/admin-api/orders/${order.orderId}/invoice`, buyer, staff, ADMIN);
     expect(issued.statusCode).toBe(200);
     expect(issued.json().documents.find((d: { kind: string }) => d.kind === "invoice").number).toBe(
@@ -451,5 +462,48 @@ describe.skipIf(!safe)("Н-18 sales documents and reports on PostgreSQL", () => 
     expect(
       (await call("POST", `/admin-api/orders/${order.orderId}/invoice`, buyer, staff, ADMIN)).json().error,
     ).toBe("already_invoiced");
+  });
+
+  it("numbers storno and credit notes in their own series once they have a range (D-131)", async () => {
+    const staff = { cookie: staffCookie };
+    const range = (series: string, firstNumber: number, endNumber: number) =>
+      call("PUT", `/admin-api/settings/numbering/${series}`, { firstNumber, endNumber }, staff, ADMIN);
+    // Sale documents began without a range: close theirs first, then the storno series fits after it.
+    expect((await range("storno", 5_000_000_001, 5_000_000_001)).json().error).toBe("range_overlap");
+    expect((await range("receipt", 1, 999_999_999)).statusCode).toBe(200);
+    expect((await range("storno", 5_000_000_001, 5_000_000_001)).statusCode).toBe(200);
+    expect((await range("credit_note", 6_000_000_001, 6_000_000_009)).statusCode).toBe(200);
+
+    const cancel = async (order: Awaited<ReturnType<typeof guestOrder>>) =>
+      call("POST", `/orders/${order.orderId}/cancel`, {}, { "x-order-key": order.orderKey });
+    const docsOf = (orderId: string) =>
+      handle.db.select().from(salesDocuments).where(eq(salesDocuments.orderId, orderId));
+
+    // Cancelled before an invoice: only a storno, with its own number.
+    const plain = await guestOrder();
+    await pay(plain.redirectUrl);
+    expect((await cancel(plain)).statusCode).toBe(200);
+    const docs = await docsOf(plain.orderId);
+    expect(docs.map((d) => d.kind).toSorted()).toEqual(["receipt", "receipt_storno"]);
+    expect(docs.find((d) => d.kind === "receipt_storno")).toMatchObject({
+      series: "storno",
+      number: 5_000_000_001,
+    });
+
+    // With an invoice: a credit note too. The used-up storno range stops it before money moves.
+    const invoiced = await guestOrder({ kind: "person", name: "Мария Петрова", address: "Бургас" });
+    await pay(invoiced.redirectUrl);
+    expect((await cancel(invoiced)).statusCode).not.toBe(200);
+    expect(await docsOf(invoiced.orderId)).toHaveLength(2);
+    expect((await range("storno", 5_000_000_001, 5_000_000_009)).statusCode).toBe(200);
+    expect((await cancel(invoiced)).statusCode).toBe(200);
+    expect(
+      (await docsOf(invoiced.orderId)).filter((d) => d.totalCents < 0).map((d) => [d.series, d.number]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["storno", 5_000_000_002],
+        ["credit_note", 6_000_000_001],
+      ]),
+    );
   });
 });

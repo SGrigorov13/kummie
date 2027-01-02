@@ -44,6 +44,8 @@ import { ComplaintList, type ComplaintResolution, type StaffComplaintInput } fro
 import { RatingList, type RatingHandledInput } from "./ratings";
 import { ReturnList, type ReturnDecisionInput } from "./returns";
 import {
+  AdminDelivery,
+  AdminDeliveryList,
   BatchDetail,
   BatchList,
   MarginReport,
@@ -60,6 +62,7 @@ import {
   SupplierOfferList,
   type BatchCosts,
   type DamageInput,
+  type DeliveryFilter,
   type HubAddress,
   type PackInput,
   type SupplierOfferInput,
@@ -325,6 +328,10 @@ export function createAdminClient({
     cancelParcel: (id: string) => call("POST", `/admin-api/hub/parcels/${id}/cancel`, PackQueue, {}),
     /** Label PDF (direct link; the staff cookie goes along). */
     labelUrl: (parcelId: string) => `${base}/admin-api/hub/parcels/${parcelId}/label`,
+    deliveries: (show: DeliveryFilter, q = "") =>
+      call("GET", `/admin-api/deliveries?${new URLSearchParams({ show, q })}`, AdminDeliveryList),
+    /** Asks the courier about this parcel now. */
+    checkDelivery: (id: string) => call("POST", `/admin-api/deliveries/${id}/check`, AdminDelivery, {}),
     handOver: (trackingNumber: string) =>
       call("POST", "/admin-api/hub/handover", HandOverResult, { trackingNumber }),
     categories: () => call("GET", "/catalogue/categories", CategoryList),

@@ -1,26 +1,61 @@
 import type { CompanySettings, InvoiceRequest } from "@kummie/contracts";
-import { businessDay, MAX_DOC_NUMBER, receiptQrContent, splitCents, vatIncludedCents } from "@kummie/core";
+import {
+  businessDay,
+  MAX_DOC_NUMBER,
+  numberingSeries,
+  receiptQrContent,
+  splitCents,
+  vatIncludedCents,
+  type DocumentSeries,
+} from "@kummie/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   documentSequences,
   orderLines,
   orders,
+  refunds,
   salesDocuments,
   type DocumentSnapshot,
   type InvoiceJson,
 } from "../db/schema";
+import type { Database } from "../db/client";
 import { orderNumber, type OrderRow, type Tx } from "../shop/basics";
+
+type Db = Database | Tx;
 
 export type DocumentRow = typeof salesDocuments.$inferSelect;
 type PaymentInfo = { terminalId: string | null; authCode: string | null; transactionRef: string | null };
-
-export type DocumentSeries = "receipt" | "invoice";
 
 /** The series' range is used up: no document can be issued until the accountant sets a new one. */
 export class NumberRangeExhausted extends Error {
   constructor(readonly series: DocumentSeries) {
     super(`The ${series} number range is used up`);
     this.name = "NumberRangeExhausted";
+  }
+}
+
+/** The series the number comes from: the document's own when the owner gave it a range (D-131). */
+async function seriesFor(tx: Db, series: DocumentSeries): Promise<DocumentSeries> {
+  const rows = await tx.select().from(documentSequences);
+  return numberingSeries(series, Object.fromEntries(rows.map((r) => [r.series, r])));
+}
+
+type RefundReason = (typeof refunds.$inferSelect)["reason"];
+
+/** Storno for the sale document; a credit note for the invoice, in its own series for returns. */
+const correctionSeries = (original: DocumentRow["kind"], reason: RefundReason): DocumentSeries =>
+  original === "receipt" ? "storno" : reason === "withdrawal" ? "return_invoice" : "credit_note";
+
+/** Before money goes back: throws when a document for the refund could not get a number. */
+export async function assertRefundNumbers(db: Db, orderId: string, reason: RefundReason): Promise<void> {
+  const originals = await db
+    .select({ kind: salesDocuments.kind })
+    .from(salesDocuments)
+    .where(and(eq(salesDocuments.orderId, orderId), inArray(salesDocuments.kind, ["receipt", "invoice"])));
+  for (const { kind } of originals) {
+    const series = await seriesFor(db, correctionSeries(kind, reason));
+    const [row] = await db.select().from(documentSequences).where(eq(documentSequences.series, series));
+    if (row && row.lastNumber >= (row.endNumber ?? MAX_DOC_NUMBER)) throw new NumberRangeExhausted(series);
   }
 }
 
@@ -246,7 +281,7 @@ export async function issueLateInvoice(
 }
 
 /**
- * On a full refund: a storno of the receipt and, if there was an invoice, a credit note — both
+ * On a cancelled order: a storno of the receipt and, if there was an invoice, a credit note — both
  * with negative amounts and a reference to the original document.
  */
 export async function issueRefundDocuments(
@@ -261,7 +296,7 @@ export async function issueRefundDocuments(
     .where(and(eq(salesDocuments.orderId, order.id), inArray(salesDocuments.kind, ["receipt", "invoice"])));
   const issued: DocumentRow[] = [];
   for (const original of originals) {
-    const series = original.kind === "receipt" ? "receipt" : "invoice";
+    const series = await seriesFor(tx, correctionSeries(original.kind, "cancelled"));
     const kind = original.kind === "receipt" ? "receipt_storno" : "credit_note";
     const number = await nextDocumentNumber(tx, series);
     const [doc] = await tx
@@ -305,6 +340,7 @@ export async function issuePartialRefundDocuments(
   refundId: string,
   lines: DocumentSnapshot["lines"],
   reason: string,
+  refundReason: RefundReason,
   issuedAt = new Date(),
 ): Promise<DocumentRow[]> {
   const originals = await tx
@@ -315,7 +351,7 @@ export async function issuePartialRefundDocuments(
   const vatCents = lines.reduce((sum, l) => sum + l.vatCents, 0);
   const issued: DocumentRow[] = [];
   for (const original of originals) {
-    const series = original.kind === "receipt" ? "receipt" : "invoice";
+    const series = await seriesFor(tx, correctionSeries(original.kind, refundReason));
     const kind = original.kind === "receipt" ? "receipt_storno" : "credit_note";
     const number = await nextDocumentNumber(tx, series);
     const [doc] = await tx

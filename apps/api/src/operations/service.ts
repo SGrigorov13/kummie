@@ -920,42 +920,57 @@ export async function trackParcels(deps: OperationsDeps, now = new Date()): Prom
   let changed = 0;
   for (const parcel of due) {
     const carrier = deps.carriers.find((c) => c.name === parcel.carrier);
-    if (!carrier) continue;
-    const events = await carrier.track(parcel.trackingNumber);
-    const latest = events.at(-1);
-    const next = latest ? PARCEL_FROM_TRACKING[latest.status] : undefined;
-    await db.transaction(async (tx) => {
-      await tx.update(parcels).set({ lastTrackedAt: now }).where(eq(parcels.id, parcel.id));
-      if (!next || next === parcel.status) return;
-      await tx
-        .update(parcels)
-        .set({
-          status: next,
-          updatedAt: now,
-          ...(next === "delivered" ? { deliveredAt: latest?.at ?? now } : {}),
-        })
-        .where(eq(parcels.id, parcel.id));
-      const [order] = await tx.select().from(orders).where(eq(orders.id, parcel.orderId)).for("update");
-      if (!order) return;
-      if (next === "exception") {
-        if (order.status !== "exception") {
-          await transition(tx, order, "exception", "system", "carrier_exception", {
-            trackingNumber: parcel.trackingNumber,
-          });
-          await queueStatusEmail(deps, tx, order, "exception");
-        }
-      } else if (
-        // Only after the last parcel left (the order is with the courier) and all got there.
-        (order.status === "handed_to_carrier" || order.status === "out_for_delivery") &&
-        (await allParcelsAt(tx, order.id, next))
-      ) {
-        // An order made of parts moves on only when its parcels all got there (D-073).
-        await advance(deps, tx, order, next);
-      }
-      changed += 1;
-    });
+    if (carrier && (await trackParcel(deps, carrier, parcel, now))) changed += 1;
   }
   if (changed > 0) deps.kick?.();
+  return changed;
+}
+
+/** One parcel: what the courier says now, and the order with it. True when something changed. */
+export async function trackParcel(
+  deps: OperationsDeps,
+  carrier: CarrierAdapter,
+  parcel: typeof parcels.$inferSelect,
+  now: Date,
+): Promise<boolean> {
+  const { db } = deps;
+  let changed = false;
+  const events = await carrier.track(parcel.trackingNumber);
+  const latest = events.at(-1);
+  const next = latest ? PARCEL_FROM_TRACKING[latest.status] : undefined;
+  await db.transaction(async (tx) => {
+    await tx.update(parcels).set({ lastTrackedAt: now }).where(eq(parcels.id, parcel.id));
+    if (!next || next === parcel.status) return;
+    const [moved] = await tx
+      .update(parcels)
+      .set({
+        status: next,
+        updatedAt: now,
+        ...(next === "delivered" ? { deliveredAt: latest?.at ?? now } : {}),
+      })
+      // "Провери сега" and the regular round may ask at the same time: only the first one counts.
+      .where(and(eq(parcels.id, parcel.id), eq(parcels.status, parcel.status)))
+      .returning({ id: parcels.id });
+    if (!moved) return;
+    const [order] = await tx.select().from(orders).where(eq(orders.id, parcel.orderId)).for("update");
+    if (!order) return;
+    if (next === "exception") {
+      if (order.status !== "exception") {
+        await transition(tx, order, "exception", "system", "carrier_exception", {
+          trackingNumber: parcel.trackingNumber,
+        });
+        await queueStatusEmail(deps, tx, order, "exception");
+      }
+    } else if (
+      // Only after the last parcel left (the order is with the courier) and all got there.
+      (order.status === "handed_to_carrier" || order.status === "out_for_delivery") &&
+      (await allParcelsAt(tx, order.id, next))
+    ) {
+      // An order made of parts moves on only when its parcels all got there (D-073).
+      await advance(deps, tx, order, next);
+    }
+    changed = true;
+  });
   return changed;
 }
 

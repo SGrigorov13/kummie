@@ -13,6 +13,7 @@ import { ClubDrops } from "./ClubDrops";
 import { Tombolas } from "./Tombolas";
 import { PromoCodes } from "./PromoCodes";
 import { Articles } from "./Articles";
+import { Deliveries } from "./Deliveries";
 import { Groups } from "./Groups";
 import { HomeSettings } from "./HomeSettings";
 import { Calendar } from "./Calendar";
@@ -30,6 +31,7 @@ type Section =
   | "catalog"
   | "company"
   | "orders"
+  | "deliveries"
   | "complaints"
   | "ratings"
   | "referrals"
@@ -57,6 +59,7 @@ const NAV: { id: Section; label: MessageKey; roles?: Staff["role"][] }[] = [
   { id: "concerts", label: "admin.concerts", roles: ["admin", "content"] },
   { id: "interactive", label: "admin.interactive", roles: ["admin", "content"] },
   { id: "orders", label: "admin.orders" },
+  { id: "deliveries", label: "admin.deliveries", roles: ["admin", "hub"] },
   { id: "complaints", label: "admin.complaints", roles: ["admin"] },
   { id: "ratings", label: "admin.ratings", roles: ["admin"] },
   { id: "referrals", label: "admin.referrals", roles: ["admin"] },
@@ -175,6 +178,18 @@ function Shell({ langButton, onSignOut }: { langButton: React.ReactNode; onSignO
         {section === "orders" && !openOrder ? <Orders onOpen={setOpenOrder} /> : null}
         {section === "orders" && openOrder ? (
           <OrderDetailView id={openOrder} onClose={() => setOpenOrder(null)} />
+        ) : null}
+        {section === "deliveries" ? (
+          <Deliveries
+            onOpenOrder={
+              staff.role === "admin"
+                ? (id) => {
+                    setSection("orders");
+                    setOpenOrder(id);
+                  }
+                : null
+            }
+          />
         ) : null}
         {section === "batches" ? <Batches /> : null}
         {section === "hub" ? <Hub /> : null}

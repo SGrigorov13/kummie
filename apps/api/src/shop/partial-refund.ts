@@ -2,7 +2,7 @@ import { kummiesAfterRefund, kummiesForDiscount, refundOfUnits } from "@kummie/c
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { RefundInput } from "../adapters/payment";
 import { kummiesLedger, orderLines, orders, payments, refunds } from "../db/schema";
-import { issuePartialRefundDocuments } from "../documents/issue";
+import { assertRefundNumbers, issuePartialRefundDocuments } from "../documents/issue";
 import { restoreForOrder } from "../kummies/service";
 import { revokeReferralReward } from "../referrals/service";
 import type { OrderRow, Tx } from "./basics";
@@ -87,6 +87,13 @@ export async function refundUnits(
     .where(and(eq(refunds.orderId, order.id), inArray(refunds.status, ["succeeded", "pending"])));
   if (done + amountCents > payment.amountCents)
     throw new PartialRefundError("not_allowed", "More than the payment would be refunded");
+
+  // No free document number: stop before the money moves (D-131).
+  try {
+    await assertRefundNumbers(db, order.id, input.reason);
+  } catch (error) {
+    throw new PartialRefundError("refund_failed", error instanceof Error ? error.message : String(error));
+  }
 
   let providerRefund: { refundId: string; status: "succeeded" | "pending" | "failed" };
   try {
@@ -198,6 +205,7 @@ export async function refundUnits(
       refund.id,
       docLines,
       input.documentReason,
+      input.reason,
     );
     const documentIds = documents.map((d) => d.id);
     if (whole) {
