@@ -4,15 +4,17 @@ import { groups as seedGroups } from "@kummie/core";
 import { eq } from "drizzle-orm";
 import { readSetting, writeSetting } from "../admin/golive";
 import { articleFixed, createArticle, saveArticle } from "../articles/service";
+import { createTour, saveTour } from "../concerts/service";
 import { loadConfig } from "../config";
 import { createDatabase, type Database } from "../db/client";
-import { articles, groups } from "../db/schema";
+import { articles, groups, tours } from "../db/schema";
 import { isMain } from "../is-main";
 import { readContent, type Content } from "./files";
 
 /**
- * Puts the prepared content into the admin panel for approval (task D11). Nothing becomes public
- * here: articles arrive as drafts and groups stay "for checking" until staff approve them.
+ * Puts the prepared content into the admin panel for approval (tasks D11 and D15). Nothing
+ * becomes public here: articles and tours arrive as drafts and groups stay "for checking" until staff
+ * approve them.
  *
  * Runs after every deploy and is safe to repeat. A corrected file updates its draft or group only
  * while nobody has touched it in the admin, and a note it was returned with is marked as dealt with
@@ -21,12 +23,15 @@ import { readContent, type Content } from "./files";
 export type ImportResult = {
   articles: { created: number; updated: number; kept: number };
   groups: { created: number; updated: number; kept: number };
+  tours: { created: number; updated: number; kept: number };
 };
 
 /** What was written last, per file key or group id: how we recognise our own untouched version. */
 type State = {
   articles: Record<string, { id: string; hash: string }>;
   groups: Record<string, { hash: string; at: string }>;
+  /** Missing in what releases before D15 wrote. */
+  tours?: Record<string, { id: string; hash: string }>;
 };
 const STATE_KEY = "prepared_content";
 
@@ -36,6 +41,7 @@ export async function importContent(db: Database, content: Content, now = new Da
   const result: ImportResult = {
     articles: { created: 0, updated: 0, kept: 0 },
     groups: { created: 0, updated: 0, kept: 0 },
+    tours: { created: 0, updated: 0, kept: 0 },
   };
   const state = await readSetting<State>(db, STATE_KEY, { articles: {}, groups: {} });
   // Saved after every item, so an interrupted run never creates the same article twice.
@@ -113,6 +119,35 @@ export async function importContent(db: Database, content: Content, now = new Da
       result.groups.updated += 1;
     }
     state.groups[seed.id] = { hash, at: now.toISOString() };
+    await remember();
+  }
+
+  // After the groups: a tour points to its group.
+  const knownTours = (state.tours ??= {});
+  for (const { key, input } of content.tours) {
+    const hash = hashOf(input);
+    const known = knownTours[key];
+    if (known) {
+      const [row] = await db.select().from(tours).where(eq(tours.id, known.id));
+      const untouched = row && row.status !== "published" && !row.updatedBy && !row.publishedAt;
+      if (!untouched || known.hash === hash) {
+        result.tours.kept += 1;
+        continue;
+      }
+      // Not published, so no e-mail is queued and the site address is never used.
+      await saveTour(db, known.id, input, null, "", now);
+      if (row.review)
+        await db
+          .update(tours)
+          .set({ review: { ...row.review, fixedAt: now.toISOString() } })
+          .where(eq(tours.id, known.id));
+      result.tours.updated += 1;
+      knownTours[key] = { id: known.id, hash };
+    } else {
+      const tour = await createTour(db, input, null, now);
+      knownTours[key] = { id: tour.id, hash };
+      result.tours.created += 1;
+    }
     await remember();
   }
   return result;

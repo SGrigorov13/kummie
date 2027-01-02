@@ -1,10 +1,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { ArticleInput, ArticleSection, GroupInput } from "@kummie/contracts";
+import { ArticleInput, ArticleSection, GroupInput, TourInput } from "@kummie/contracts";
 import { z } from "zod";
 
 /**
- * Content prepared in the repository (task D11): `content/articles/*.md` and `content/groups.json`.
+ * Content prepared in the repository (task D11): `content/articles/*.md` and `content/groups.json`;
+ * tours in Europe (task D15): `content/tours.json`.
  * An article file has a front matter block, the Bulgarian text, a line `<!-- en -->` and the English text.
  */
 export type PreparedArticle = { key: string; section: ArticleSection; input: ArticleInput };
@@ -57,6 +58,10 @@ const PreparedGroup = GroupInput.omit({ name: true, aka: true, generation: true,
 });
 export type PreparedGroup = z.infer<typeof PreparedGroup>;
 
+/** A tour with its dates. `key` never changes: it is how the import finds its own draft again. */
+const PreparedTour = z.strictObject({ key: z.string().min(1), note: z.string(), input: TourInput.strict() });
+export type PreparedTour = z.infer<typeof PreparedTour>;
+
 export async function readContent(dir: string) {
   const names = (await readdir(join(dir, "articles"))).filter((name) => name.endsWith(".md")).toSorted();
   const articles = await Promise.all(
@@ -65,6 +70,7 @@ export async function readContent(dir: string) {
     ),
   );
   const groups = z.array(PreparedGroup).parse(JSON.parse(await readFile(join(dir, "groups.json"), "utf8")));
-  return { articles, groups };
+  const tours = z.array(PreparedTour).parse(JSON.parse(await readFile(join(dir, "tours.json"), "utf8")));
+  return { articles, groups, tours };
 }
 export type Content = Awaited<ReturnType<typeof readContent>>;
